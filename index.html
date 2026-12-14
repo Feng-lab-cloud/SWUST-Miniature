@@ -6147,9 +6147,54 @@ function layerReady(l,p){
  const a=l.area;
  return a.x<=p.x-p.ww/2+.01&&a.y<=p.y-p.wh/2+.01&&a.x+a.w>=p.x+p.ww/2-.01&&a.y+a.h>=p.y+p.wh/2-.01
 }
+// 自动步行已有路线。沿折线找下一处尚无底图的位置，让同一块底图覆盖转弯前后。
+// 只读路径，不改小人的落点、速度和镜头。预绘使用地面的实际高度，避免上台阶时漏掉上沿。
+function trailAhead(p,l){
+ const speed=walkPace(roam.fast);
+ const seconds=clamp(.00155*max(typicalBake,l.elapsed||0)+.32,1.18,2.22);
+ const lead=seconds*speed;
+ // 长边不多画，窄边至多补到能容纳一次预绘所需的距离。
+ const reach=min(lead,1.8*speed);
+ const spanX=max(p.area.w-p.ww,reach+6),spanY=max(p.area.h-p.wh,.73*reach+6);
+ const stride=clamp(min(spanX,spanY/.73)*.088,1.2,6);
+ const limit=lead+1.35*hypot(spanX,spanY/.73);
+ let x=roam.x,y=roam.y,dist=0,prev=p,opening=false;
+ let left,right,top,bottom;
+ scan:for(let j=roam.next;j<roam.route.length;j++){
+  const [a,b]=roam.route[j],dx=a-x,dy=b-y,leg=hypot(dx,dy/.73);
+  const n=ceil(leg/stride);
+  for(let i=1;i<=n;i++){
+   dist+=leg/n;
+   if(!opening&&dist>lead+stride)return;
+   if(dist>limit)break scan;
+   const u=x+dx*i/n,v=y+dy*i/n;
+   const at=cameraPlan(u,floorY(u,v)-3.4,cam.zoom);
+   if(!opening){
+    if(layerReady(l,at)||layerCache.some(tile=>tile!==l&&layerReady(tile,at))){prev=at;continue}
+    // 下一帧可能刚好跨过一级台阶，先保证缺图处在预绘范围内。
+    left=right=abs(at.x-prev.x)<=spanX-3?prev.x:at.x;
+    top=bottom=abs(at.y-prev.y)<=spanY-3?prev.y:at.y;
+    opening=true
+   }
+   const L=min(left,at.x),R=max(right,at.x),T=min(top,at.y),B=max(bottom,at.y);
+   if(R-L>spanX-3||B-T>spanY-3)break scan;
+   left=L;right=R;top=T;bottom=B
+  }
+  x=a;y=b
+ }
+ if(!opening)return;
+ requestWalkLayer(p,left,top,right,bottom,true)
+}
+// 首块地面在方向未知时给四边留出起跑余量。后续地块只按前方路径的范围扩展。
+function requestWalkLayer(p,left,top,right,bottom,ahead){
+ const w=max(p.area.w,ceil(p.ww+right-left+3)),h=max(p.area.h,ceil(p.wh+bottom-top+3));
+ const area={x:floor((left+right-w)*.5),y:floor((top+bottom-h)*.5),w,h};
+ requestLayer({area,q:min(p.q,sqrt(3400000/(w*h))),season,mini:false,ahead})
+}
 // 跟随时在当前缓存用完前，按最近的移动方向预画下一块，避免经过边界短暂退回全校缩略图。
 function walkAhead(p,detail){
  if(!p||!roam.active||!roam.follow||!roam.moving||transit||!painter||!detail)return;
+ if(roam.goal&&!roam.search&&roam.next<roam.route.length)return trailAhead(p,detail);
  let vx=roam.vx,vy=roam.vy;
  const seek=clamp((max(typicalBake,detail.elapsed||150)*1.27+178)*.001,.33,1.04);
  const dx=clamp(vx*seek,-p.ww*.27,p.ww*.27),dy=clamp(vy*seek,-p.wh*.18,p.wh*.18);
@@ -6298,7 +6343,8 @@ function cameraLayer(now){
  }else if(!busy){
   const available=transit?layerCache.some(l=>layerReady(l,goal)):ready;
   if(goal&&!available&&now>=redrawAt){
-   requestLayer({area:goal.area,q:goal.q,season,mini:false})
+   if(roam.active&&roam.follow)requestWalkLayer(goal,goal.x-32,goal.y-26,goal.x+32,goal.y+26,false)
+   else requestLayer({area:goal.area,q:goal.q,season,mini:false})
   }else if(overview?.season!==season){
    requestLayer({area:full,q:.72,season,mini:true})
   }else if(!transit&&aim)steerLayer(now,p,aim,ready);
@@ -10040,6 +10086,7 @@ function shiftPlayer(dx,dy,sliding){
  }
  return false
 }
+function walkPace(fast){return fast?28:13.6}
 function moveSteps(dt){
  if(!roam.active)return;
  if(closet.open||panel||transit){roam.moving=false;return}
@@ -10054,7 +10101,7 @@ function moveSteps(dt){
  let dx=roam.padX+held('d','arrowright')-held('a','arrowleft'),dy=roam.padY+held('s','arrowdown')-held('w','arrowup');
  let input=hypot(dx,dy),manual=input>.055,beforeX=roam.x,beforeY=roam.y;
  if(manual){if(roam.goal||!roam.follow)requestManual();dx/=input;dy/=input}
- let fast=roam.run||roam.keys.has('shift'),budget=(fast?28:13.6)*dt*(manual?min(1,input):1);
+ let fast=roam.run||roam.keys.has('shift'),budget=walkPace(fast)*dt*(manual?min(1,input):1);
  if(manual){
   let proj=hypot(dx,dy/.73);
   while(budget>.00001){

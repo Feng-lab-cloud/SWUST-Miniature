@@ -140,6 +140,7 @@ function shiftPlayer(dx,dy,sliding){
  }
  return false
 }
+function walkPace(fast){return fast?28:13.6}
 function moveSteps(dt){
  if(!roam.active)return;
  if(closet.open||panel||transit){roam.moving=false;return}
@@ -154,7 +155,7 @@ function moveSteps(dt){
  let dx=roam.padX+held('d','arrowright')-held('a','arrowleft'),dy=roam.padY+held('s','arrowdown')-held('w','arrowup');
  let input=hypot(dx,dy),manual=input>.055,beforeX=roam.x,beforeY=roam.y;
  if(manual){if(roam.goal||!roam.follow)requestManual();dx/=input;dy/=input}
- let fast=roam.run||roam.keys.has('shift'),budget=(fast?28:13.6)*dt*(manual?min(1,input):1);
+ let fast=roam.run||roam.keys.has('shift'),budget=walkPace(fast)*dt*(manual?min(1,input):1);
  if(manual){
   let proj=hypot(dx,dy/.73);
   while(budget>.00001){
