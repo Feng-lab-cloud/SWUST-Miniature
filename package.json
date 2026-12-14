@@ -1,0 +1,35 @@
+{
+  "name": "swust-miniature",
+  "version": "13.0.0",
+  "private": true,
+  "description": "西科校园 · 青义湖畔",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node tests/run.cjs",
+    "poster": "node build.cjs && node tools/poster.cjs",
+    "compare": "node build.cjs && node tools/compare.cjs",
+    "catalog": "node tools/catalog.cjs",
+    "architecture": "node build.cjs && node tools/architecture12.cjs before mainland,eight,library,gym,teaching,west1,admin,west && node tools/architecture12.cjs after mainland,eight,library,gym,teaching,west1,admin,west && node tools/review12.cjs",
+    "bench": "node build.cjs && node tests/pace.cjs old,new compare desktop 3500",
+    "bench:mobile": "node build.cjs && node tests/pace.cjs old,new compare-mobile phone 3500",
+    "daycard": "node build.cjs && node tools/daycard.cjs",
+    "light:preview": "node build.cjs && node tools/lightfilm.cjs preview",
+    "light": "node build.cjs && node tools/lightfilm.cjs",
+    "site": "node build.cjs && node tools/site.cjs",
+    "share": "node build.cjs && node tools/shareposter13.cjs",
+    "stairs:preview": "node build.cjs && node tools/stairtour13.cjs preview",
+    "stairs": "node build.cjs && node tools/stairtour13.cjs",
+    "lake:preview": "node build.cjs && node tools/laketour12.cjs preview",
+    "lake": "node build.cjs && node tools/laketour12.cjs",
+    "walk:preview": "node build.cjs && node tools/walkvideo.cjs preview",
+    "walk": "node build.cjs && node tools/walkvideo.cjs",
+    "audit": "node tools/audit8.cjs",
+    "audit:check": "node tools/review-test.cjs",
+    "review": "node build.cjs && node tools/compare6.cjs both",
+    "film:preview": "node build.cjs && node tools/film.cjs preview",
+    "film": "node build.cjs && node tools/film.cjs && node tools/mix.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

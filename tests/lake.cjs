@@ -1,0 +1,82 @@
+// 只访问本地页。检查新首页、小地图、键盘搜索、手机端和每一条导览视角码。
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),{pathToFileURL}=require('node:url')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
+ try{
+ const errors=[],codes=fs.readFileSync(fs.existsSync('西科校园-地点索引.csv')?'西科校园-地点索引.csv':'outputs/西科校园-地点索引.csv','utf8').trim().split(/\r?\n/).slice(1).map(a=>a.slice(1,-1).split('","'))
+ for(const [width,height] of [[1440,900],[390,844]]){
+  const touch=width<600;
+  const p=await browser.newPage({offline:true,reducedMotion:'reduce',viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'zh-CN'})
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,230))})
+  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+  const ev=(f,a)=>p.evaluate(f,a),ready=()=>p.waitForFunction(()=>!firstPaint&&!transit&&!busy&&!dirty&&activeLayer&&overview&&activeLayer.season===season&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
+  const tap=s=>touch?p.tap(s):p.click(s),snap=k=>p.screenshot({path:'work/tests/lake-'+width+'-'+k+'.png'})
+  await p.goto(pathToFileURL('index.html').href);await ready()
+  assert(await ev(()=>minutes===1031&&season===0&&cam.x===1194&&cam.y===866&&cam.zoom===1.235))
+  assert(await ev(rows=>sites.length===rows.length&&rows.every((row,i)=>{
+   const [name,a,b,c]=sites[i],p=decodeView(row[6])
+   return row[1]===name&&p.x===a&&p.y===b&&p.z===c&&row[2]===siteInfo(i)[0]
+  }),codes))
+  await snap('open')
+  assert.equal(await p.locator('#inset').isVisible(),!touch)
+  const walkToIsland=()=>ev(()=>[roam.active,roam.goalTitle,roam.moving])
+  if(!touch){
+   assert.equal(await p.locator('#miniZone').textContent(),'四海湖畔')
+   // 用实际相机转换和小地图绘制流程检查每一个地点。视角在校界被裁切后也应保留选中楼名。
+   const mismatches=await ev(rows=>{
+    const err=[],zone=$('miniZone');
+    function check(name,kind){
+     if(transit)moveCamera(performance.now()+3000);
+     viewport();updateInset();
+     if(zone.textContent!==name||zone.scrollWidth>zone.clientWidth+1)err.push({kind,name,seen:zone.textContent,width:zone.scrollWidth,max:zone.clientWidth})
+    }
+    rows.forEach((row,i)=>{
+     jump(i,false);check(row[1],'search');
+     receiveView(row[6]);check(row[1],'code')
+    });
+    home();check('四海湖畔','home');dirty=true;
+    return err
+   },codes)
+   assert.deepEqual(mismatches,[])
+   await ready()
+   const scr=await ev(()=>[(1186-worldLeft)/worldWidth*innerWidth,(866.5-worldTop)/worldHeight*innerHeight])
+   await p.mouse.move(...scr)
+   assert.equal(await p.locator('#toolTip').textContent(),'东八舞池')
+   await tap('#miniTitle');await ready();assert(await ev(()=>cam.overall))
+   assert(!await p.locator('#inset').isVisible())
+   await tap('#home');await ready()
+   const aim=async(x,y)=>ev(([a,b])=>{let r=$('miniPlot').getBoundingClientRect();return [r.x+(iiX+(a-leftEdge)*iiRatio)*r.width/iiWidth,r.y+(iiY+b*iiRatio)*r.height/iiHeight]},[x,y])
+   const pt=await aim(668,625);await p.mouse.click(...pt);await ready()
+   assert(await ev(()=>hypot(cam.x-668,cam.y-625)<22&&$('miniZone').textContent==='西苑'))
+   await tap('#home');await ready()
+   await p.keyboard.press('/')
+  }else await tap('#quickFind')
+  assert(await ev(()=>panel==='tour'&&document.activeElement===$('placeQuery')))
+  await p.fill('#placeQuery','清华楼');await snap('find');await p.keyboard.press('Enter');await ready()
+  assert(await ev(()=>!panel&&hypot(cam.x-567,cam.y-562)<8&&$('toast').textContent.includes('石砌楼')))
+  if(!touch)assert.equal(await p.locator('#miniZone').textContent(),'清华楼')
+  await snap('qing')
+  await tap('#quickFind');await p.fill('#placeQuery','东苑二十五');await tap('#startFound')
+  assert(await ev(()=>closet.open&&sites[+$('spawn').value][0]==='东苑25号楼'))
+  await tap('#beginWalk');await ready();assert(await ev(()=>roam.active&&sites[roam.nearest][0]==='东苑25号楼'))
+  if(!touch){
+   assert.equal(await p.locator('#miniZone').textContent(),'东苑25号楼')
+   const r=await ev(()=>['miniJump','miniTitle','stick','goRun','sayHello'].map(k=>{const b=$(k).getBoundingClientRect();return $(k).contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}))
+   assert(r.every(Boolean))
+  }
+  await tap('#chooseGoal');await p.fill('#placeQuery','二食堂');await tap('#modeWalk');await tap('#places button:visible')
+  await p.waitForFunction(()=>roam.moving&&roam.goalTitle==='龙山苑'&&roam.route.length>4)
+  await p.waitForTimeout(450)
+  if(!touch)assert(await ev(()=>$('miniZone').textContent==='去 龙山苑'&&insetRoute===roam.route))
+  await snap('trail')
+  await tap('#cancelTrail');await ready()
+  assert(await ev(()=>!roam.goal))
+  await tap('#quitWalk');await ready()
+  await tap('#home');await ready();await tap('#quickFind');await p.fill('#placeQuery','一食堂');await p.keyboard.press('Enter');await ready()
+  assert(await ev(()=>hypot(cam.x-486,cam.y-660)<10))
+  await tap('#clean');assert(!await p.locator('#inset').isVisible());await tap('#show')
+  await p.close();console.log(width,'lake scene, '+codes.length+' view codes, search, inset and walk passed')
+ }
+ assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})()

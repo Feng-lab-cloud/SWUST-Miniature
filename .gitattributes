@@ -1,0 +1,6 @@
+# Preserve the previous release byte for byte including mixed line endings.
+* -text
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.zip binary

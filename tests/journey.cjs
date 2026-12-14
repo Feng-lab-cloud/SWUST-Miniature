@@ -1,0 +1,36 @@
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
+ let errors=[]
+ try{
+  const page=await browser.newPage({viewport:{width:1380,height:865}})
+  const ev=(fn,a)=>page.evaluate(fn,a),clk=id=>page.click('#'+id),ready=()=>page.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!transit&&!activeLayer.mini&&canDraw(activeLayer))
+  page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
+  await page.goto(pathToFileURL('index.html').href)
+  await ready()
+  await clk('brand');await clk('seasonTour')
+  await ready();await clk('routePause')
+  const a=await ev(()=>tourElapsed);await page.waitForTimeout(300);assert.equal(await ev(()=>tourElapsed),a)
+  await clk('routeNext');await ready();assert.equal(await ev(()=>destination),1)
+  await clk('routeBack');await ready();assert.equal(await ev(()=>destination),0)
+  await clk('routePause')
+  for(let i=0;i<8;i++){
+   await page.waitForFunction(n=>tourHandle===2&&destination===n,i)
+   await ready()
+   let d=await ev(()=>[destination,season,weather,minutes.toFixed(2),activeLayer.season,layerCache.length,performance.now().toFixed(1)])
+   assert.equal(d[0],i);assert.equal(d[1],d[4])
+   await page.waitForTimeout(450)
+   console.log(d)
+   if(i===2||i===5||i===7)await page.screenshot({path:'work/tests/route'+i+'.png'})
+   if(!process.argv.includes('real'))await ev(()=>tourElapsed=6.34)
+  }
+  await page.waitForFunction(()=>!tourHandle)
+  await page.setViewportSize({width:360,height:740})
+  await page.keyboard.press('r');await ready();await page.screenshot({path:'work/tests/route-mobile.png'})
+  await clk('routeNext');await ready();await clk('timeIcon')
+  assert.equal(await ev(()=>tourHandle),0)
+  await page.keyboard.press('r');await ready();await page.mouse.click(197,410)
+  assert.equal(await ev(()=>tourHandle),0)
+  console.log('Errors',errors);assert.equal(errors.length,0)
+ }finally{await browser.close()}
+})()

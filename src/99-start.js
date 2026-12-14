@@ -1,0 +1,2 @@
+setupWalkControls();
+start();
