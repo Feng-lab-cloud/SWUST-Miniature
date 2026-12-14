@@ -6,14 +6,16 @@ assert(rev.split(',').every(k=>['old','new'].includes(k)))
 const phone=mode.includes('phone'),width=phone?390:mode.includes('big')?1920:1366,height=phone?844:mode.includes('big')?1080:800
 const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
 ;(async()=>{
- const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
+ let browser
  const results=[],errors=[],log=p=>console.log(JSON.stringify(p))
  try{
  for(let i=0;i<Number(repeat);i++)for(let src of (i%2?rev.split(',').reverse():rev.split(','))){
+ // 各轮使用独立浏览器，避免前一版本预热渐变与图像缓存。
+ browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const p=await browser.newPage({viewport:{width,height},offline:true,deviceScaleFactor:phone?2:1,hasTouch:phone,isMobile:phone,reducedMotion:'reduce'})
  p.setDefaultTimeout(46000);p.on('pageerror',e=>{if(errors.length<2)console.error(e.stack.slice(0,320));errors.push(e.message)})
  const ev=(fn,v)=>p.evaluate(fn,v),ready=()=>p.waitForFunction(()=>activeLayer&&overview&&!dirty&&!busy&&!transit&&activeLayer.season===season&&(cam.overall?activeLayer.mini:layerReady(activeLayer,cameraPlan(cam.x,cam.y,cam.zoom))))
- const file=src==='new'?'index.html':'history/v81/campus.html'
+ const file=src==='new'?'index.html':process.env.SWUST_BASELINE||'history/v81/campus.html'
  await p.goto(pathToFileURL(file).href);await ready()
  await ev(m=>{
    window.metrics={};window.sample=null;window.panSweep=null;
@@ -81,8 +83,8 @@ const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
   log(score)
   fs.writeFileSync(dir+label+'.json',JSON.stringify(results))
  }
- await p.close()
+ await p.close();await browser.close();browser=null
  }
  assert.deepEqual(errors,[])
- }finally{await browser.close()}
+ }finally{await browser?.close()}
 })()

@@ -220,20 +220,53 @@ function survey(now,p){
  const factor=1-Math.exp(-dt/38);
  const dx=lerp(old.dx,(x-old.x)/dt,factor),dy=lerp(old.dy,(y-old.y)/dt,factor);
  const dz=lerp(old.dz,Math.log(z/old.z)/dt,factor);
- flight={x,y,z,time:now,dx,dy,dz};
+ // 比较连续帧的速度变化，区分加速扫动与匀速微调。
+ const gain=max((abs(dx)-abs(old.dx))/p.ww,(abs(dy)-abs(old.dy))/p.wh)/dt;
+ flight={x,y,z,time:now,dx,dy,dz,gain};
  if(max(abs(dx)/p.ww,abs(dy)/p.wh,abs(dz))<.000054)return null;
- const horizon=clamp(typicalBake*1.85+216,310,798);
+ const horizon=clamp(typicalBake*2.1+270,380,1020);
  // 各方向按同一段时间外推，避免横纵轴分别截断时改变拖动方向。
  const dtAhead=min(horizon*(p.wh>p.ww?1.34:1),.46*p.ww/(abs(dx)||.00001),.38*p.wh/(abs(dy)||.00001));
  const a=dx*dtAhead,b=dy*dtAhead;
  // 缩小需要画更多的地物，上一帧近景的耗时会低估远景开销。
- const lead=dz<0?clamp(typicalBake*2.25+418,650,1080):horizon*.49;
+ const lead=dz<0?clamp(typicalBake*2.32+660,918,1540):horizon*.41;
  const k=clamp(z*Math.exp(clamp(dz*lead,-.83,.42)),fitScale/baseScale,5);
  return cameraPlan(x+a,y+b,k)||(dz<0?cameraPlan(x+a,y+b,max(k,1.04/baseScale)):null)
 }
 function steerLayer(now,p,aim,ready){
  if(!p||!aim||now-lastPaintRequest<80)return false;
- const readyAhead=layerCache.some(l=>layerReady(l,aim));
+ // 起拖时速度尚未稳定。只沿手势方向多看一段，避免等到接缝才开始预绘。
+ const panning=abs(flight.dz)<.000035;
+ let probe=aim;
+ if(panning){
+  // 小幅微调如果仍能由当前图覆盖，避免为轻触或找准门口空画一大块。
+  const {dx:vx,dy:vy}=flight;
+  const pace=max(abs(vx)/(p.area.w-p.ww),abs(vy)/(p.area.h-p.wh));
+  const accelerating=flight.gain>.00000046;
+  if(ready&&pace<.000342&&!accelerating){
+   const lead=clamp(typicalBake*1.26+80,270,670);
+   const near=cameraPlan(p.x+vx*lead,p.y+vy*lead,cam.zoom);
+   if(layerCache.some(l=>layerReady(l,near)))return false
+  }
+  const dx=aim.x-p.x,dy=aim.y-p.y;
+  const r=max(abs(dx)/p.ww,abs(dy)/p.wh);
+  if(r>(accelerating?.021:.034)&&r<.23){
+   const t=min(accelerating?8.6:2.71,.23/r);
+   probe=cameraPlan(p.x+dx*t,p.y+dy*t,cam.zoom)||aim
+  }
+ }
+ // 连续缩小时，若中间倍率已经有图，提前接上下一档。反向放大时仍可复用它。
+ if(ready&&flight.dz<-.00025&&aim.ww>p.ww*1.23){
+  const ratio=p.ww<400?2.95:2.33;
+  const mid=cameraPlan(aim.x,aim.y,cam.zoom/1.55);
+  if(mid&&layerCache.some(l=>layerReady(l,mid))){
+   const next=cameraPlan(aim.x,aim.y,max(1.19/baseScale,cam.zoom/ratio));
+   if(next&&!layerCache.some(l=>layerReady(l,next))){
+    requestLayer({area:next.area,q:next.q,season,mini:false,ahead:true});return true
+   }
+  }
+ }
+ const readyAhead=layerCache.some(l=>layerReady(l,probe));
  if(readyAhead){
   // 快速反向时，未来位置可能命中缓存，但眼前的区域还没画好。
   if(ready||canDraw(detail))return false;
@@ -247,7 +280,7 @@ function steerLayer(now,p,aim,ready){
   const wider=cameraPlan(aim.x,aim.y,k);
   if(wider&&!layerCache.some(l=>layerReady(l,wider)))target=wider
  }else if(abs(aim.ww/ww-1)<.09){
-  const dx=aim.x-x,dy=aim.y-y;
+  const dx=probe.x-x,dy=probe.y-y;
   const fraction=max(abs(dx)/ww,abs(dy)/wh);
   if(fraction<.002)return false;
   // 沿运动方向留出一块视野余量，避免慢拖频繁换图。
@@ -264,7 +297,18 @@ function steerLayer(now,p,aim,ready){
    }
   }
   target=cameraPlan(x+dx*q,y+dy*q,cam.zoom);
-  if(!target||layerCache.some(l=>layerReady(l,target)))return false
+  if(!target||layerCache.some(l=>layerReady(l,target)))return false;
+  // 在前方多画一小段。保留后方的相交区，斜拖时按轴向分配额外面积。
+  if(ready&&panning){
+   const a=target.area;
+   const stretch=clamp(fraction*1.26,.12,.175);
+   const dw=ceil(stretch*abs(dx)/fraction),dh=ceil(stretch*abs(dy)/fraction);
+   const budget=min(1,sqrt(3400000/((a.w+dw)*(a.h+dh)))/target.q);
+   if(budget>.93){
+    if(dx<0)a.x-=dw;if(dy<0)a.y-=dh;
+    a.w+=dw;a.h+=dh;target.q*=budget
+   }
+  }
  }
  requestLayer({area:target.area,q:target.q,season,mini:false,ahead:true});return true
 }

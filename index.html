@@ -6089,20 +6089,53 @@ function survey(now,p){
  const factor=1-Math.exp(-dt/38);
  const dx=lerp(old.dx,(x-old.x)/dt,factor),dy=lerp(old.dy,(y-old.y)/dt,factor);
  const dz=lerp(old.dz,Math.log(z/old.z)/dt,factor);
- flight={x,y,z,time:now,dx,dy,dz};
+ // 比较连续帧的速度变化，区分加速扫动与匀速微调。
+ const gain=max((abs(dx)-abs(old.dx))/p.ww,(abs(dy)-abs(old.dy))/p.wh)/dt;
+ flight={x,y,z,time:now,dx,dy,dz,gain};
  if(max(abs(dx)/p.ww,abs(dy)/p.wh,abs(dz))<.000054)return null;
- const horizon=clamp(typicalBake*1.85+216,310,798);
+ const horizon=clamp(typicalBake*2.1+270,380,1020);
  // 各方向按同一段时间外推，避免横纵轴分别截断时改变拖动方向。
  const dtAhead=min(horizon*(p.wh>p.ww?1.34:1),.46*p.ww/(abs(dx)||.00001),.38*p.wh/(abs(dy)||.00001));
  const a=dx*dtAhead,b=dy*dtAhead;
  // 缩小需要画更多的地物，上一帧近景的耗时会低估远景开销。
- const lead=dz<0?clamp(typicalBake*2.25+418,650,1080):horizon*.49;
+ const lead=dz<0?clamp(typicalBake*2.32+660,918,1540):horizon*.41;
  const k=clamp(z*Math.exp(clamp(dz*lead,-.83,.42)),fitScale/baseScale,5);
  return cameraPlan(x+a,y+b,k)||(dz<0?cameraPlan(x+a,y+b,max(k,1.04/baseScale)):null)
 }
 function steerLayer(now,p,aim,ready){
  if(!p||!aim||now-lastPaintRequest<80)return false;
- const readyAhead=layerCache.some(l=>layerReady(l,aim));
+ // 起拖时速度尚未稳定。只沿手势方向多看一段，避免等到接缝才开始预绘。
+ const panning=abs(flight.dz)<.000035;
+ let probe=aim;
+ if(panning){
+  // 小幅微调如果仍能由当前图覆盖，避免为轻触或找准门口空画一大块。
+  const {dx:vx,dy:vy}=flight;
+  const pace=max(abs(vx)/(p.area.w-p.ww),abs(vy)/(p.area.h-p.wh));
+  const accelerating=flight.gain>.00000046;
+  if(ready&&pace<.000342&&!accelerating){
+   const lead=clamp(typicalBake*1.26+80,270,670);
+   const near=cameraPlan(p.x+vx*lead,p.y+vy*lead,cam.zoom);
+   if(layerCache.some(l=>layerReady(l,near)))return false
+  }
+  const dx=aim.x-p.x,dy=aim.y-p.y;
+  const r=max(abs(dx)/p.ww,abs(dy)/p.wh);
+  if(r>(accelerating?.021:.034)&&r<.23){
+   const t=min(accelerating?8.6:2.71,.23/r);
+   probe=cameraPlan(p.x+dx*t,p.y+dy*t,cam.zoom)||aim
+  }
+ }
+ // 连续缩小时，若中间倍率已经有图，提前接上下一档。反向放大时仍可复用它。
+ if(ready&&flight.dz<-.00025&&aim.ww>p.ww*1.23){
+  const ratio=p.ww<400?2.95:2.33;
+  const mid=cameraPlan(aim.x,aim.y,cam.zoom/1.55);
+  if(mid&&layerCache.some(l=>layerReady(l,mid))){
+   const next=cameraPlan(aim.x,aim.y,max(1.19/baseScale,cam.zoom/ratio));
+   if(next&&!layerCache.some(l=>layerReady(l,next))){
+    requestLayer({area:next.area,q:next.q,season,mini:false,ahead:true});return true
+   }
+  }
+ }
+ const readyAhead=layerCache.some(l=>layerReady(l,probe));
  if(readyAhead){
   // 快速反向时，未来位置可能命中缓存，但眼前的区域还没画好。
   if(ready||canDraw(detail))return false;
@@ -6116,7 +6149,7 @@ function steerLayer(now,p,aim,ready){
   const wider=cameraPlan(aim.x,aim.y,k);
   if(wider&&!layerCache.some(l=>layerReady(l,wider)))target=wider
  }else if(abs(aim.ww/ww-1)<.09){
-  const dx=aim.x-x,dy=aim.y-y;
+  const dx=probe.x-x,dy=probe.y-y;
   const fraction=max(abs(dx)/ww,abs(dy)/wh);
   if(fraction<.002)return false;
   // 沿运动方向留出一块视野余量，避免慢拖频繁换图。
@@ -6133,7 +6166,18 @@ function steerLayer(now,p,aim,ready){
    }
   }
   target=cameraPlan(x+dx*q,y+dy*q,cam.zoom);
-  if(!target||layerCache.some(l=>layerReady(l,target)))return false
+  if(!target||layerCache.some(l=>layerReady(l,target)))return false;
+  // 在前方多画一小段。保留后方的相交区，斜拖时按轴向分配额外面积。
+  if(ready&&panning){
+   const a=target.area;
+   const stretch=clamp(fraction*1.26,.12,.175);
+   const dw=ceil(stretch*abs(dx)/fraction),dh=ceil(stretch*abs(dy)/fraction);
+   const budget=min(1,sqrt(3400000/((a.w+dw)*(a.h+dh)))/target.q);
+   if(budget>.93){
+    if(dx<0)a.x-=dw;if(dy<0)a.y-=dh;
+    a.w+=dw;a.h+=dh;target.q*=budget
+   }
+  }
  }
  requestLayer({area:target.area,q:target.q,season,mini:false,ahead:true});return true
 }
@@ -6521,25 +6565,44 @@ function shuttleCycle(ride){
  return {sample,stations,total,stages,offset}
 }
 const headlights=[];
+// 将两种车灯的光斑与锥形光束画在小图上复用，避免黄昏首次打开大量独立渐变。
+// 光束仍按路面方向投影，尾灯和车灯保留各自的遮挡检查。
+const vehicleLights=new Map();
+function lampSprite(kind){
+ let img=vehicleLights.get(kind);if(img)return img;
+ const beam=kind>=2;
+ img=makeCanvas(beam?96:48,beam?80:48);
+ const g=use(img);
+ if(beam){
+  const b=kind%2?2.03:1.67,grad=g.createLinearGradient(.8,0,12.8,0);
+  g.setTransform(8,0,0,8,0,40);
+  grad.addColorStop(0,kind>=4?'#fadd8596':'#ffe79671');grad.addColorStop(1,'#fff3c300');
+  polygon([[0,-b],[12,-4.7],[12,4.7],[0,b]],grad,null,0,g)
+ }else{
+  g.setTransform(8,0,0,8,24,24);
+  if(kind){
+   halo(0,0,2.7,'#ffe295',g,.8);rect(-.44,-.21,.99,.62,'#ffffcc',g)
+  }else{
+   halo(0,0,1.85,'#fc6436',g,.72);rect(-.32,-.24,.77,.48,'#ff8951',g)
+  }
+ }
+ vehicleLights.set(kind,img);return img
+}
 function glowTraffic(n){
  if(n<.08||activeLayer.mini||!headlights.length)return;
- c.save();c.globalAlpha=clamp((n-.08)*1.2);
+ c.save();c.globalAlpha=clamp((n-.08)*1.2);c.imageSmoothingEnabled=true;
+ const warm=lampSprite(1),red=lampSprite(0);
  for(let [x,y,r,bus] of headlights){
-  let p=project(x,y,atan2(sin(r)/.578,cos(r))),a=bus?8.9:4.45,b=bus?2.03:1.67;
+  let angle=atan2(sin(r)/.578,cos(r)),p=project(x,y,angle),a=bus?8.9:4.45,b=bus?2.03:1.67;
   let [u,v]=p(a+2.8,0);
   if(wet(u,v)||blocked(u,v))continue;
-  let dirX=cos(r),dirY=sin(r);
-  let f=c.createLinearGradient(u-dirX*2,v-dirY*2,u+dirX*10,v+dirY*10);
-  f.addColorStop(0,weather===1?'#fadd8596':'#ffe79671');f.addColorStop(1,'#fff3c300');
-  polygon([p(a,-b),p(a+12,-4.7),p(a+12,4.7),p(a,b)],f);
+  c.save();c.translate(x,y);c.scale(1,.578);c.rotate(angle);
+  c.drawImage(lampSprite((weather===1?4:2)+(bus?1:0)),a,-5,12,10);
+  c.restore();
   for(let k of [-1,1]){
    let [x1,y1]=p(a,k*b,1.2),[x2,y2]=p(-a,k*b,.95);
-   if(!blocked(x1,y1)&&cos(r)+sin(r)>-.55){
-    halo(x1,y1,2.7,'#ffe295',c,.8);rect(x1-.44,y1-.21,.99,.62,'#ffffcc')
-   }
-   if(!blocked(x2,y2)&&cos(r)+sin(r)<.45){
-    halo(x2,y2,1.85,'#fc6436',c,.72);rect(x2-.32,y2-.24,.77,.48,'#ff8951')
-   }
+   if(!blocked(x1,y1)&&cos(r)+sin(r)>-.55)c.drawImage(warm,x1-3,y1-3,6,6);
+   if(!blocked(x2,y2)&&cos(r)+sin(r)<.45)c.drawImage(red,x2-3,y2-3,6,6)
   }
  }
  c.restore()
