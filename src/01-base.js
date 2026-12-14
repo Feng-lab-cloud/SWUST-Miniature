@@ -31,7 +31,26 @@ function dash(p,w,f,d,ctx=c){ctx.setLineDash(d);line(p,w,f,ctx);ctx.setLineDash(
 function polygon(p,f,stroke,width=.5,ctx=c){const a=path(p);a.closePath();fill(a,f,ctx);if(stroke)line(a,width,stroke,ctx)}
 function clip(p,fn){c.save();c.clip(path(p),'evenodd');fn();c.restore()}
 function local(x,y,r,sx,sy,fn){c.save();c.translate(x,y);c.scale(sx,sy);c.rotate(r);fn();c.restore()}
-function halo(x,y,r,tint,ctx=glow,ratio=.64){if(!ctx)return;ctx.save();ctx.translate(x,y);ctx.scale(1,ratio);let l=ctx.createRadialGradient(0,0,0,0,0,r);l.addColorStop(0,tint+'bf');l.addColorStop(.35,tint+'59');l.addColorStop(1,tint+'00');rect(-r,-r,r*2,r*2,l,ctx);ctx.restore()}
+// 角色进入树荫、萤火虫与水面星点首次出现时，复用小幅径向渐变。
+// 保留地图纹理和近看本身的精度，仅在主画布上为动态光斑复用像素。
+const haloSprites=new Map();
+function halo(x,y,r,tint,ctx=glow,ratio=.64){
+ if(!ctx)return;
+ if(ctx===screenCtx&&r<=48){
+  let sprite=haloSprites.get(tint);
+  if(!sprite){
+   sprite=makeCanvas(96,96);halo(48,48,48,tint,use(sprite),1);
+   if(haloSprites.size>=16)haloSprites.delete(haloSprites.keys().next().value);
+   haloSprites.set(tint,sprite)
+  }
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(sprite,x-r,y-r*ratio,2*r,2*r*ratio);ctx.restore();return
+ }
+ ctx.save();ctx.translate(x,y);ctx.scale(1,ratio);
+ let l=ctx.createRadialGradient(0,0,0,0,0,r);
+ l.addColorStop(0,tint+'bf');l.addColorStop(.35,tint+'59');l.addColorStop(1,tint+'00');
+ rect(-r,-r,r*2,r*2,l,ctx);ctx.restore()
+}
 function light(x,y,w=1,h=1,f='#ffdb83'){if(glow)rect(x,y,w,h,f,glow)}
 function occlude(p){if(mask)fill(p,facing(p),mask);if(glow){glow.globalCompositeOperation='destination-out';fill(p,'#000',glow);glow.globalCompositeOperation='source-over'}}
 function ballMask(x,y,w,h,r=0){let p=new Path2D();p.ellipse(x,y,w,h,r,0,TAU);occlude(p)}
