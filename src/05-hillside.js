@@ -72,6 +72,7 @@ function hillLanding(p,show=false){
    }
   }
  }
+ if(show&&p.drawGuests)p.drawGuests();
  pathLamps(p);
  // 林间道路边浅色的下段树干与沿阶绿带。
  const sides=[far,-far];
@@ -98,6 +99,11 @@ function hillLanding(p,show=false){
   {
    const img=foliage(j%3===1?1:0,j%9);
    c.drawImage(img,t[0]-.36*sz,t[1]-h,sz*.72,sz);
+   // 光源在前排树冠之后时，按树叶自身的透明度削去被挡住的灯光。
+   if(show&&glow&&side>0){
+    glow.save();glow.globalCompositeOperation='destination-out';
+    glow.drawImage(img,t[0]-.36*sz,t[1]-h,sz*.72,sz);glow.restore()
+   }
    line([t,rise(t,h*.216)],show?.59:.46,'#ece9cf')
   }
  }
@@ -160,10 +166,14 @@ function pathLamps(p){
   line([rise(cap,-.44*f),cap],.437*f,'#ffdfaf');
   line([shift(cap,-.24*f,0),shift(cap,.24*f,0)],.164*f,'#463a38');
   if(glow){
-   halo(...cap,4.1,'#ffb150',glow,.65);
-   line([rise(cap,-.44),cap],.46,'#ffebb9',glow);
+   const close=!!p.factor,soft=close?f:1;
+   glow.save();glow.globalAlpha=close?.54:1;
+   halo(...cap,(close?2.13:4.1)*soft,'#ffb150',glow,close?.81:.65);
+   glow.globalAlpha=1;
+   line([rise(cap,-.44*soft),cap],.46*soft,'#ffebb9',glow);
    const a=p(d,s*11.62,z+.07);
-   halo(...a,4.47,'#ffb65e',glow,.46)
+   glow.globalAlpha=close?.61:1;
+   halo(...a,(close?3.33:4.47)*soft,'#ffb65e',glow,close?.38:.46);glow.restore()
   }
  }
 }

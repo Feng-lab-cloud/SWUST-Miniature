@@ -116,9 +116,16 @@ function studyBox(p,bounds,type){
 }
 
 
-function studyFloor(p,bounds,type,A){
+function studyLot(p,bounds,type){
+ const [lo,hi,a,b]=bounds;
+ if(type==='dance'){
+  // 上口顺着看台转弯，坡脚一侧收短，避免舞池后方出现穿过地平线的整块铺装。
+  return range(0,TAU,92,t=>p(42.6*cos(t),(sin(t)<0?42.6:25.8)*sin(t)))
+ }
+ return polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2)
+}
+function studyFloor(p,bounds,type,A,paving){
  const [lo,hi,a,b,h]=bounds;
- const paving=polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2);
  const winter=season===3;
  polygon(paving,winter?'#e2e4df':'#e4d8c0','#fcf5dd',min(.46,p.slope*.99));
  clip(paving,()=>{
@@ -262,13 +269,16 @@ function drawStudyCanvas(canvas,state){
  const tx=width*.5+state.dx-k*(frame[0]+frame[1])*.5;
  const ty=height*.5+state.dy-k*cosine*(frame[2]+frame[3])*.5;
  const saved=[c,mask,glow,quality,randomSeed];
- const A=studySkyData(width,height,ty,state.slope,state.h??2);
+ const paving=studyLot(p,bounds,type);
+ const rear=ty+k*cosine*min(...paving.map(pt=>pt[1]));
+ const A=studySkyData(width,height,ty,state.slope,state.h??2,rear-height*.028);
  const ink=studioBuffer('foreground',w,h);
  ctx.save();ink.save();
  try{
   ctx.scale(dpi,dpi);c=ink;quality=4.5;seed(396+i);
   studyBackdrop(ctx,width,height,A);
   ink.scale(dpi,dpi);studyPlain(ink,width,height,A);
+  studioPaving(ink,A,type,width,height,ty+k*cosine*(frame[3]-1.29),k,state.slope);
   ink.translate(tx,ty);ink.scale(k,k*cosine);
   const layer=(key,res,read=false)=>{
    const g=studioBuffer(key,ceil(width*res),ceil(height*res),read);
@@ -277,10 +287,12 @@ function drawStudyCanvas(canvas,state){
   };
   mask=!A.night&&!directSteps(type)?layer('normal',moving?.28:.56,true):null;
   glow=A.light>.01?layer('lights',min(moving?.79:1.35,dpi)):null;
-  studyFloor(p,bounds,type,A);
+  if(glow){glow.pane=0;glow.drawPane=studioWindow}
+  studyFloor(p,bounds,type,A,paving);
   if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
+  if(type==='hill')p.drawGuests=()=>studyVisitors(p,frame,type,bounds);
   studyModel(p,i,type);studyPathLight(p,type);
-  studyVisitors(p,frame,type,bounds);
+  if(type!=='hill')studyVisitors(p,frame,type,bounds);
   gradeStudy(ctx,ink,A,width,height,dpi);
   studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
   if(directSteps(type)&&canvas===roomCanvas){stagePlayer.view={p,k,tx,ty,cosine,dpi,A};stageActor()}

@@ -5,7 +5,7 @@ const studySkies=[
  ['#79b8d7','#ffdbbe','#ffe5a7','#587b8a','#ffe2c6','#183449','#50989d',.157,.65,.11],
  ['#61b8de','#bde5f6','#fdf8d8','#527f89','#fdfdfe','#060a0f','#4da5a5',.29,.16,0],
  ['#86c9e2','#d7ecdf','#fff1c9','#617d7c','#fff5de','#130f09','#519997',.754,.38,0],
- ['#636d9d','#ff9e74','#ffdb87','#614e71','#fdb281','#41192b','#4c6979',.855,.72,.52],
+ ['#636d9d','#ff9e74','#ffdb87','#614e71','#f5b592','#352031','#4c6979',.855,.72,.52],
  ['#233460','#886391','#fba988','#252d57','#847eb3','#211d3b','#244574',.827,.91,.91],
  ['#08152e','#153969','#71a3ba','#132344','#4e689a','#091a34','#142e4a',.168,.32,1]
 ];
@@ -31,11 +31,13 @@ function studyDay(){
  for(let j=1;j<6;j++)if(abs(minutes-times[j])<abs(minutes-times[idx]))idx=j;
  return idx
 }
-function studySkyData(w,h,ground,tilt,j){
- const y=clamp(ground-h*(.081+tilt*.37),-h*.14,h*.83);
+function studySkyData(w,h,ground,tilt,j,rear){
+ const y=clamp(min(rear,ground-h*(.081+tilt*.37)),-h*.14,h*.83);
  const [top,mid,rim,hills,mul,sky,water,u,v,light]=studySkies[j];
  const beam=j===0||j===3;
- const x=u*w,b=y*v;
+ const x=u*w;
+ const lowBar=w<566||h<361;
+ const b=y<=0?y*v:max(min(y*.66,lowBar?65:81),y*v);
  return {j,y,top,mid,rim,hills,mul,sky,water,light,x,b,beam,night:j>=4,
   dx:[1.18,.28,-.61,-1.36,-.49,.36][j],dy:[.57,-.16,.37,.69,.38,.26][j]}
 }
@@ -148,14 +150,14 @@ function gradeStudy(ctx,ink,A,w,h,dpi){
   const band=grade.createLinearGradient(0,0,w,0);
   const hot=j===4?'#ff947b':j===0?'#ffb87a':'#ff9441';
   band.addColorStop(0,hot+(j===0?'a0':'00'));band.addColorStop(.51,hot+'03');band.addColorStop(1,hot+(j===0?'00':'b0'));
-  grade.globalCompositeOperation='screen';grade.globalAlpha=j===4?.4:.69;rect(0,0,w,h,band,grade);
+  grade.globalCompositeOperation='screen';grade.globalAlpha=j===4?.36:.51;rect(0,0,w,h,band,grade);
  }
  grade.globalAlpha=1;grade.globalCompositeOperation='destination-in';
  grade.drawImage(ink.canvas,0,0,w,h);grade.restore();
  ctx.drawImage(grade.canvas,0,0,w,h);
  ctx.save();ctx.globalCompositeOperation='screen';
  if(b>0&&(beam||j===4)){
-  ctx.globalAlpha=j===4?.32:.71;halo(x,b,min(h,w)*.53,j===0?'#ffcc72':'#ff9247',ctx,.89)
+  ctx.globalAlpha=j===4?.27:.53;halo(x,b,min(h,w)*.53,j===0?'#ffcc72':'#ff9247',ctx,.89)
  }
  if(glow){
   // 两层柔光只采样窗格、檐口和台灯本身，保留灯光在墙上的精确边界。
@@ -164,10 +166,10 @@ function gradeStudy(ctx,ink,A,w,h,dpi){
    const a=studioBuffer('blur'+i,max(1,round(img.width/3)),max(1,round(img.height/3)));
    a.imageSmoothingEnabled=true;a.imageSmoothingQuality='medium';
    a.drawImage(img,0,0,a.canvas.width,a.canvas.height);img=a.canvas;
-   if(i){ctx.globalAlpha=A.light*(i===2?.88:.46);ctx.drawImage(img,0,0,w,h)}
+   if(i){ctx.globalAlpha=A.light*(i===2?.55:.235);ctx.drawImage(img,0,0,w,h)}
   }
-  ctx.globalAlpha=A.light*.67;ctx.drawImage(glow.canvas,0,0,w,h);
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A.light*.61;
+  ctx.globalAlpha=A.light*.52;ctx.drawImage(glow.canvas,0,0,w,h);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=A.light*.39;
   ctx.drawImage(glow.canvas,0,0,w,h)
  }
  ctx.restore()
@@ -177,14 +179,14 @@ function studyPathLight(p,type){
  if(!glow)return;
  const bulb=(u,v,z,scale=1,tone='#ffb458')=>{
   const pt=p(u,v,z),r=scale*(p.factor?p.factor(u,v):1);
-  halo(...pt,3.91*r,tone,glow,.51);
+  glow.save();glow.globalAlpha=.68;halo(...pt,2.65*r,tone,glow,.43);glow.restore();
   oval(...pt,.23*r,.15*r,'#fff2c4',0,glow)
  };
  if(type==='watersteps'){
   for(let side of [-1,1]){
    for(let d of [14.2,24.5,34.75,45.2,55.6,64]){
     bulb(d,side*16.81,axisLevel(d,16.81)+.33);
-    bulb(d,side*5.7,axisLevel(d,5.7)+.08,.84,'#82eeff')
+    bulb(d,side*5.7,axisLevel(d,5.7)+.08,.62,'#82eeff')
    }
   }
  }else if(type==='dance'){
@@ -196,6 +198,99 @@ function studyPathLight(p,type){
    bulb(r*cos(a+.067),r*sin(a+.067),danceLevel(r,a+.067)+.15,.66)
   }
  }else if(type==='library'){
-  for(let x of [-28,-16,16,28])bulb(x,33,.38,1.63)
+  for(let x of [-28,-16,16,28])bulb(x,33,.38,1.48)
  }
+}
+
+// 窗内光线从顶灯向窗台递减。按门窗的实际两端投影，保留窗框与上下分格。
+function studioWindow(a,b,h){
+ const span=abs(b[0]-a[0]);
+ if(span<.028||h<.028)return;
+ const g=glow,k=hash(9353+g.pane++*2437),tone=k>.84?'#e5f8fb':k>.33?'#fff0b4':'#ffca76';
+ const P=(t,z)=>rise(mixPoint(a,b,t),z*h);
+ const lantern=g.createLinearGradient(...P(.5,1),...P(.5,0));
+ lantern.addColorStop(0,tone+'ac');lantern.addColorStop(.17,tone+'fc');
+ lantern.addColorStop(.74,k>.84?'#d4f7ffb8':'#ffbf6cca');
+ lantern.addColorStop(1,k>.84?'#93bdde62':'#f8833e72');
+ const shape=[a,b,P(1,1),P(0,1)];
+ polygon(shape,lantern,null,0,g);
+ g.save();
+ g.globalCompositeOperation='destination-out';
+ if(span>1.9){
+  const count=span>4.2?3:2;
+  for(let j=1;j<count;j++)line([P(j/count,.01),P(j/count,.995)],.094,'#000e',g)
+ }
+ if(h>1.67)line([P(.005,.742),P(.995,.742)],.082,'#000a',g);
+ g.restore();
+ if(h>.94&&span>.74)line([P(.16,.865),P(.85,.865)],.075,'#fffce3',g)
+}
+// 维持坡脚铺地的尺度，补足低机位时前景中的砖缝、暗边、树影与零星落叶。
+function studioPaving(dest,A,type,w,h,edge,scale,slope){
+ if(type==='lake'||type==='library'||edge>h||slope>.56)return;
+ const y=max(A.y,edge-min(22,(h-edge)*.22)),depth=h-y;
+ if(depth<2)return;
+ const scaleFactor=clamp(dest.canvas.width/w,1,1.5);
+ const g=studioBuffer('paving',ceil(w*scaleFactor),ceil(depth*scaleFactor));
+ const tile=clamp(scale*4.64,w*.033,w*.16);
+ const pitch=clamp(slope*1.32,.085,.47);
+ const u=w*.5,stretch=min(.73,depth/max(10,h)*1.46);
+ g.save();g.scale(scaleFactor,scaleFactor);g.translate(0,-y);
+ const gradient=g.createLinearGradient(0,y,0,h);
+ const snow=season===3;
+ gradient.addColorStop(0,snow?'#e1e3dc':'#c4b49d');
+ gradient.addColorStop(.16,snow?'#f0eee5':'#ded3bd');
+ gradient.addColorStop(1,snow?'#e5edf1':'#d9c7ae');
+ rect(0,y,w,depth,gradient,g);
+ const start=max(.8,tile*pitch);
+ const count=ceil(w/tile*.5)+1;
+ for(let i=-count;i<=count;i++){
+  const a=i*tile;
+  line([[u+a,y],[u+a*(1+stretch),h]],.68,'#664e442d',g)
+ }
+ let row=0;
+ for(let top=y;top<h;row++){
+  const r=(top-y)/depth,bottom=top+start*(.74+r*stretch);
+  const s=1+stretch*r,t=1+stretch*(bottom-y)/depth;
+  for(let i=-count;i<count;i++){
+   const a=i*tile,b=a+tile,shade=hash(i*732+row*718);
+   if(shade>.53)continue;
+   polygon([[u+a*s,top],[u+b*s,top],[u+b*t,bottom],[u+a*t,bottom]],shade>.22?'#5c3e3808':'#fffbe51b',null,0,g)
+  }
+  rect(0,top,w,.76,'#665f5646',g);rect(0,top+.76,w,.88,'#fffbe050',g);
+  top=bottom
+ }
+ // 两侧的树荫落到近处，中央台阶及出入口始终留空。
+ for(let s of [-1,1]){
+  const x=s<0?0:w;
+  g.globalAlpha=A.night?.21:.41;
+  for(let j=0;j<8;j++){
+   const f=hash(s*21+j),r=hash(s*965+j*74);
+   const cx=x-s*w*(.017+f*.177),cy=y+depth*r;
+   const dx=clamp(depth*1.45,w*.034,w*.153);
+   const a=g.createRadialGradient(cx,cy,0,cx,cy,dx);
+   a.addColorStop(0,'#26355a82');a.addColorStop(1,'#3c425600');
+   rect(cx-dx,cy-dx,dx*2,dx*2,a,g)
+  }
+  for(let j=0;j<240;j++){
+   const r=hash(j*3393+s*29),a=hash(j*61+s*947);
+   const xx=x-s*w*r*r*.255,yy=y+depth*a;
+   const d=hash(j*127+s*742);
+   oval(xx,yy,w*(.002+d*.019),depth*(.008+d*.029),j%4?'#142f4b26':'#fffcdb57',s*.12,g)
+  }
+ }
+ g.globalAlpha=1;
+ if(!snow)for(let j=0;j<34;j++){
+  const x=w*hash(j*121+124),p=hash(79*j+412);
+  if(abs(x-w*.5)<w*.24&&j%3)continue;
+  const s=.81+hash(671*j+18),k=clamp(w/888,.58,1.26)*s;
+  const v=y+depth*p;
+  oval(x+.56*k,v+.31*k,2.63*k,.86*k,'#3e241f4a',.09,g);
+  oval(x,v,2.35*k,.82*k,season===2?'#d68034b7':j%2?'#ad8d4bb7':'#92944490',.54-p,g)
+ }
+ const fade=g.createLinearGradient(0,y,0,h);
+ fade.addColorStop(0,'#0000');fade.addColorStop(.1,'#0004');
+ fade.addColorStop(.34,'#000e');fade.addColorStop(1,'#000');
+ g.globalCompositeOperation='destination-in';rect(0,y,w,depth,fade,g);g.restore();
+ dest.save();dest.globalAlpha=clamp((.56-slope)/.19);
+ dest.drawImage(g.canvas,0,y,w,depth);dest.restore()
 }

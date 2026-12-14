@@ -59,7 +59,7 @@ function stepSceneBounds(p,type,add){
  }
 }
 function sceneGuests(type){
- if(type==='hill')return [[8,-8],[43,-9],[68,-7.9]].map(([u,v])=>[u,v,hillsideLevel(u,v)]);
+ if(type==='hill')return [[8,8],[43,9],[68,7.9]].map(([u,v])=>[u,v,hillsideLevel(u,v)]);
  if(type==='watersteps')return [[-7,-9],[28,13.9],[46.9,-9]].map(([u,v])=>[u,v,axisLevel(u,v)]);
  if(type==='dance')return [[17,4.84],[28.8,5.28],[30.25,5.39]].map(([r,a])=>[r*cos(a),r*sin(a),danceLevel(r,a)]);
 }
@@ -67,7 +67,8 @@ function sceneGuests(type){
 const stagePlayer={type:'',place:0,playing:false,last:0,frame:0,view:null};
 function stagePath(type,t){
  if(type==='hill'){
-  const u=lerp(87,-2.8,t),v=8.13;
+  // 从侧面看，靠镜头一侧的林带会遮住左梯。演示始终走另一侧，转动镜头时不换道。
+  const u=lerp(87,-2.8,t),v=-8.13;
   return [u,v,hillsideLevel(u,v)]
  }
  if(type==='watersteps'){

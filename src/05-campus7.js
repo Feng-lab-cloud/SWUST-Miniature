@@ -14,7 +14,11 @@ function curtain(a,b,lo,hi,n,col='#376b7d',bars='#9cbabc',m=4){
  for(let j=1;j<m;j++){let z=lerp(lo,hi,j/m);line([t(0,z),t(1,z)],.27,bars)}
  line([t(0,lo),t(1,lo),t(1,hi),t(0,hi)],.4,bars)
 }
-function wallGlow(a,b,h){if(glow)polygon([a,b,rise(b,h),rise(a,h)],'#ffcc78',null,0,glow)}
+function wallGlow(a,b,h){
+ if(!glow)return;
+ if(glow.drawPane)glow.drawPane(a,b,h);
+ else polygon([a,b,rise(b,h),rise(a,h)],'#ffcc78',null,0,glow)
+}
 function civicRoof(p,u,v,w,d,z,tone){
  const outer=polygonAt(p,w+1.3,d+1.3,z,u,v);
  occlude(outer);polygon(outer,'#fbefd9','#6c606473',.33);

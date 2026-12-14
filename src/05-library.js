@@ -79,7 +79,7 @@ function yifuRotunda(camera){
  for(let r of [2.65,5.25,7.78])line(range(0,TAU,48,t=>glass(r*cos(t),r*sin(t))),.23,'#e3f0e4');
  oval(...glass(0,0),.95,.57,'#9cb9bd');
  if(glow){
-  halo(cx,cy-38.4,11,'#83bcd3');ring(33.4,.998,.4,'#fbd38c',glow);
+  halo(cx,cy-38.4,glow.drawPane?5.2:11,'#83bcd3');ring(33.4,.998,.4,'#fbd38c',glow);
   for(let i=0;i<44;i+=2)line([p(PI*i/22,cap+.23,.371),p(PI*i/22,cap+.23,.916)],.19,'#ffe2ba',glow)
  }
 }
@@ -242,7 +242,23 @@ function yifuEntry(p){
   c.textAlign='center';c.fillStyle='#755432';c.font='bold 1.19px "Microsoft YaHei",sans-serif';c.fillText('西南科技大学图书馆',0,0,13.59);c.restore()
  }
  if(glow){
-  halo(...p(0,34,9),9,'#ffbc5f');polygon(glass,'#ffdf796c',null,0,glow);
+  if(glow.drawPane){
+   glow.save();glow.globalAlpha=.42;halo(...p(0,34,8.2),6.32,'#ffbc5f');
+   glow.globalAlpha=1;
+   const pane=glow.createLinearGradient(...fan(PI*.5),...fan(PI*.5,0));
+   pane.addColorStop(0,'#fff1b58a');pane.addColorStop(1,'#ffa45d50');
+   polygon(glass,pane,null,0,glow);
+   glow.globalCompositeOperation='destination-out';
+   for(let j=0;j<=12;j++)line([fan(0,0),fan(j*PI/12)],.21,'#000c',glow);
+   for(let f of [.295,.551,.758,.961])line(rim(f),.212,'#000d',glow);
+   glow.globalCompositeOperation='source-over';
+   const left=gate(0,11.43),right=gate(1,11.43);
+   glow.translate(...left);glow.transform(right[0]-left[0],right[1]-left[1],0,1,0,0);
+   glow.textAlign='center';glow.fillStyle='#ffe4a4';glow.font='bold 1.19px "Microsoft YaHei",sans-serif';
+   glow.fillText('西南科技大学图书馆',0,0,13.59);glow.restore()
+  }else{
+   halo(...p(0,34,9),9,'#ffbc5f');polygon(glass,'#ffdf796c',null,0,glow)
+  }
   line(rim(1),.29,'#ffe79e',glow)
  }
 }
