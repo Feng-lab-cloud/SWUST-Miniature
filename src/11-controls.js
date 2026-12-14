@@ -486,16 +486,20 @@ document.addEventListener('keydown',e=>{
 });
 let downloads=null;
 if(window.claude?.use){
- $('snap').hidden=true;
- window.claude.use('downloads').then(d=>{downloads=d;$('snap').hidden=!d}).catch(()=>{})
+ $('snap').hidden=$('studioShot').hidden=true;
+ window.claude.use('downloads').then(d=>{downloads=d;$('snap').hidden=$('studioShot').hidden=!d}).catch(()=>{})
+}
+async function saveCampusPng(canvas,filename){
+  let data=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!data)throw Error('画布导出失败');
+  if(downloads)await downloads.save({filename,data});
+  else{const el=document.createElement('a');el.href=URL.createObjectURL(data);el.download=filename;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),6000)}
 }
 $('snap').onclick=async()=>{
  try{
   if(seekingLight||!activeLayer||activeLayer.season!==season||transit||dirty||(!cam.overall&&cameraPlan(cam.x,cam.y,cam.zoom)&&activeLayer.mini)){toast('画面正在加载，请稍后保存');return}
   let filename='SWUST-'+S0[season]+'-'+$('clock').textContent.replace(':','')+'.png';
-  let data=await new Promise(resolve=>view.toBlob(resolve,'image/png'));
-  if(downloads)await downloads.save({filename,data});
-  else{const el=document.createElement('a');el.href=URL.createObjectURL(data);el.download=filename;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),6000)}
+  await saveCampusPng(view,filename);
   toast('已生成校园截图')
  }catch(e){toast('未保存截图')}
 };

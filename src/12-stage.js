@@ -79,7 +79,7 @@ function stagePath(type,t){
 }
 function stageActor(){
  const s=stagePlayer;if(!s.view||!room.open)return;
- const {p,k,tx,ty,cosine,dpi}=s.view,cv=$('stepActor'),g=cv.getContext('2d');
+ const {p,k,tx,ty,cosine,dpi,A}=s.view,cv=$('stepActor'),g=cv.getContext('2d');
  if(cv.width!==roomCanvas.width||cv.height!==roomCanvas.height){cv.width=roomCanvas.width;cv.height=roomCanvas.height}
  g.resetTransform();g.clearRect(0,0,cv.width,cv.height);
  const a=stagePath(s.type,s.place),b=stagePath(s.type,s.place+.01);
@@ -93,6 +93,10 @@ function stageActor(){
  g.fillStyle='#13312b63';g.fill();
  g.imageSmoothingEnabled=unit<.86;
  g.drawImage(img,-16,-34);
+ if(A?.night||A?.beam){
+  g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=A.night?.29:.14;
+  rect(-17,-35,34,38,A.night?'#183061':'#ff8c36',g);g.restore()
+ }
  g.resetTransform()
 }
 function stepAction(){

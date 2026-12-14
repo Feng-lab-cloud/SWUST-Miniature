@@ -764,6 +764,42 @@ body.walking #tour #viewSteps{display:none}
 @media(max-height:417px){#info{padding-block:8px;gap:7px}}
 #modelRoom:has(#linkState:not([hidden])) #roomHint{visibility:hidden}
 #info .sceneDrop{min-width:28px;min-height:28px}
+
+/* 近看时段条放在画面上沿，给两角的旋转与缩放留出单独的触控区域。 */
+#studioBar,#studioHours{display:flex;align-items:center;gap:2px}
+#studioBar{position:absolute;left:50%;transform:translateX(-50%);top:13px;padding:3px;background:#fffef3ed;border-radius:13px;box-shadow:0 2px 9px #122e342b,0 0 0 1px #4d49321a}
+#studioBar button{display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:10px;min-height:33px;padding:4px 10px;font-size:13px;color:#1d4f43;min-width:35px;white-space:nowrap}
+#studioHours button i{height:14px;width:14px;flex-shrink:0;display:block;border-radius:50%;box-shadow:inset 0 0 0 1px #11322d18}
+#studioHours [aria-pressed=true]{background:#165849;color:#fff9e6}
+#studioHours [aria-pressed=true] i{box-shadow:0 0 0 1px #fff9df82}
+#studioBar #studioShot{padding:2px 5px;margin-left:5px;position:relative}
+#studioShot::before{content:'';position:absolute;left:-4px;height:17px;width:1px;background:#44635138}
+#studioShot[disabled]{opacity:.5}
+#modelRoom #linkState{top:61px}
+#modelRoom #modelUrl{top:110px}
+@media(max-width:845px),(max-height:500px){
+ #studioBar{top:9px}
+ #modelRoom #roomHint{display:none}
+ #studioBar button{padding:4px 8px;gap:4px}
+}
+@media(max-width:555px),(max-height:500px){
+ #studioBar{top:8px;gap:1px;padding:3px}
+ #studioBar button{gap:0;font-size:12px;min-width:37px;min-height:32px;padding:3px 6px}
+ #studioHours button i{display:none}
+ #studioBar #studioShot{min-width:30px;margin-left:6px}
+ #modelRoom #linkState{top:52px;font-size:12px}
+ #modelRoom #modelUrl{top:94px}
+}
+@media(max-width:349px){
+ #studioHours{gap:0}
+ #studioBar button{min-width:35px;padding-inline:5px}
+}
+@media(max-height:500px){
+ #studioBar{top:5px;padding:2px}
+ #studioBar button{min-height:26px}
+ #modelRoom #linkState{top:39px}
+ #modelRoom #modelUrl{top:79px}
+}
 </style>
 </head>
 <body>
@@ -958,6 +994,10 @@ body.walking #tour #viewSteps{display:none}
  <div class="roomField">
   <canvas id="roomCanvas" tabindex="0" aria-label="拖动或按方向键改变观察角度，滚轮和双指缩放。放大后可拖动平移。"></canvas>
   <canvas id="stepActor" aria-hidden="true" hidden></canvas>
+  <div id="studioBar">
+   <div id="studioHours" role="group" aria-label="近看时段"></div>
+   <button id="studioShot" aria-label="保存近看照片" title="保存近看照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
   <div id="roomTools">
    <div class="roomAngles" role="group" aria-label="观察角度">
     <button id="roomFront">正面</button><button id="roomSide">斜看</button><button id="roomAbove">俯看</button>

@@ -11,6 +11,7 @@ function encodeStudy(v=roomView){
   if(v.dy)opts.push('y='+short(v.dy/max(1,roomCanvas.clientHeight)))
  }
  if(season!==0)opts.push('s='+season);
+ if(v.h!==undefined&&v.h!==2)opts.push('h='+v.h);
  return [base,...opts].join('&')
 }
 function parseStudy(hash){
@@ -18,13 +19,13 @@ function parseStudy(hash){
  const [key,...args]=hash.slice(1).split('&');
  const id=Object.prototype.hasOwnProperty.call(stepPages,key)?stepPages[key]:/^look-\d{1,3}$/.test(key)?Number(key.slice(5)):-1;
  if(!studyPlaces.has(id))return;
- let state={a:0,p:roomAngles[0][1],z:1,x:0,y:0,s:0},seen=new Set();
- const limits={a:[0,1],p:[.045,.946],z:[1,3.5],x:[-1.13,1.13],y:[-1.06,1.06],s:[0,3]};
+ let state={a:0,p:roomAngles[0][1],z:1,x:0,y:0,s:0,h:2},seen=new Set();
+ const limits={a:[0,1],p:[.045,.946],z:[1,3.5],x:[-1.13,1.13],y:[-1.06,1.06],s:[0,3],h:[0,5]};
  for(let v of args){
-  if(!/^[apzxys]=-?\d(?:\.\d{1,5})?$/.test(v))return;
+  if(!/^[apzxysh]=-?\d(?:\.\d{1,5})?$/.test(v))return;
   const name=v[0],num=Number(v.slice(2));
   const [a,b]=limits[name];
-  if(seen.has(name)||num<a||num>b||name==='s'&&!Number.isInteger(num))return;
+  if(seen.has(name)||num<a||num>b||(name==='s'||name==='h')&&!Number.isInteger(num))return;
   seen.add(name);state[name]=num
  }
  return {id,...state}
@@ -37,7 +38,7 @@ function showLinkedScene(hash,initial,manual=false){
   if(hash)receiveView(hash,initial);
   return
  }
- const {id,a,p,z,x,y,s}=scene;
+ const {id,a,p,z,x,y,s,h}=scene;
  if(roam.active)leaveWalk(true);
  if(closet.open)closet.close();
  if(room.open)closeStudy(false,true);
@@ -50,7 +51,7 @@ function showLinkedScene(hash,initial,manual=false){
   }
   clearTimeout(toastTimer);$('toast').hidden=true;
   openStudy(id);
-  Object.assign(roomView,{angle:a,slope:p,zoom:z,dx:x*roomCanvas.clientWidth,dy:y*roomCanvas.clientHeight});
+  Object.assign(roomView,{h,angle:a,slope:p,zoom:z,dx:x*roomCanvas.clientWidth,dy:y*roomCanvas.clientHeight});
   repaintStudy()
  };
  requestAnimationFrame(enter)

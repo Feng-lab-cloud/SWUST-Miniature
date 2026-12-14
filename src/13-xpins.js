@@ -69,7 +69,7 @@ function pinScene(model){
  const item={code,thumb:sceneThumb(model?roomCanvas:view)};
  removedPin=null;savedPins.unshift(item);writePins();
  if(model)refreshStudyPin();else{viewField();renderPins()}
- notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回到地图按 B 查看':'已收藏当前视角')
+ notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回地图点左下角书签查看':'已收藏当前视角')
 }
 function renderPins(){
  const root=$('pinGrid');root.replaceChildren();

@@ -116,35 +116,7 @@ function studyBox(p,bounds,type){
 }
 
 
-// 柔和的远山和中性铺装只用来衬托建筑。光照在近看中固定，便于比较不同角度。
-function studyBackdrop(ctx,w,h,groundLine,tilt){
- const y=clamp(groundLine-h*(.081+tilt*.37),-h*.14,h*.83);
- const snow=season===3;
- const sky=ctx.createLinearGradient(0,0,0,max(y,.3*h));
- sky.addColorStop(0,snow?'#c8dce4':'#a5d5e4');sky.addColorStop(.69,'#e5f0e8');sky.addColorStop(1,'#fff2d0');
- ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
- const sun=ctx.createRadialGradient(.24*w,.02*h,0,.24*w,.02*h,w*.54);
- sun.addColorStop(0,'#fffbeb91');sun.addColorStop(1,'#fffde900');ctx.fillStyle=sun;ctx.fillRect(0,0,w,h);
- for(let i=0;i<3;i++){
-  ctx.fillStyle=['#9ac4c341','#7ba9a663','#78a28d75'][i];
-  ctx.beginPath();ctx.moveTo(-1,h);
-  for(let j=0;j<=150;j++){
-   const x=j/150,r=y-h*((.106-i*.026)*(.75+.39*cos(x*9.54+i*4.91)+.18*cos(x*23-2.36*i))+.013*sin(63*x+i*1.72)+.008*hash(j+95*i));
-   ctx.lineTo(x*(w+2)-1,r)
-  }
-  ctx.lineTo(w+1,h);ctx.closePath();ctx.fill()
- }
- for(let j=0;j<210;j++){
-  const a=hash(j*16+55),x=hash(j*139+277)*w,z=(.014+a*.039)*h;
-  ctx.fillStyle=snow?'#78968b88':j%5===0?'#94a96492':'#678c6b80';
-  ctx.beginPath();ctx.ellipse(x,y+.004*h,z*(.19+.32*hash(j+338)),z,0,0,TAU);ctx.fill()
- }
- const plain=ctx.createLinearGradient(0,y,0,h);
- plain.addColorStop(0,snow?'#e9f0eb':'#d2d99e');plain.addColorStop(.13,snow?'#f8f6f1':'#e1debb');
- plain.addColorStop(.43,'#f4e8cf');plain.addColorStop(1,'#e5d7bd');
- ctx.fillStyle=plain;ctx.fillRect(0,y,w,h-y+1)
-}
-function studyFloor(p,bounds,type){
+function studyFloor(p,bounds,type,A){
  const [lo,hi,a,b,h]=bounds;
  const paving=polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2);
  const winter=season===3;
@@ -156,13 +128,13 @@ function studyFloor(p,bounds,type){
   }
  });
  const shadow=(u,v,w,d,z)=>{
-  const base=polygonAt(p,w,d,0,u,v),tip=base.map(t=>shift(t,z*.54,-z*.32*p.slope));
+  const base=polygonAt(p,w,d,0,u,v),tip=base.map(t=>shift(t,z*A.dx,z*A.dy*p.slope));
   // 阴影止于檐口外缘。表面颜色由材料决定，不将远处山形带入近看。
-  c.save();c.globalAlpha=.49+clamp((p.slope-.08)*2.5)*.46;
+  c.save();c.globalAlpha=(A.night?.55:1)*(.49+clamp((p.slope-.08)*2.5)*.46);
   polygon(tip,'#32424d2b');
   for(let j=0;j<4;j++){
    const k=(j+1)%4,dx=base[k][0]-base[j][0],dy=base[k][1]-base[j][1];
-   if(dx*(-z*.32*p.slope)-dy*(z*.54)<0)polygon([base[j],base[k],tip[k],tip[j]],'#3d4e5b2a')
+   if(dx*(z*A.dy*p.slope)-dy*(z*A.dx)<0)polygon([base[j],base[k],tip[k],tip[j]],'#3d4e5b2a')
   }
   line([...base,base[0]],max(.43,p.slope*1.96),'#303f4238');c.restore()
  };
@@ -230,39 +202,58 @@ function studyVisitors(p,frame,type,bounds){
   c.restore()
  }
 }
-// 近水平的临湖视角中用同一帧的倒置采样形成水面，不缓存大图。
-function studyLake(ctx,p,type,state,level,w,h,dpi){
+// 临湖正面按同一帧的建筑、窗灯和倒影位置采样，用一组确定的细水纹打散反射。
+function studyLake(ctx,p,type,state,level,w,h,dpi,A){
  if(type!=='library'&&type!=='lake')return;
  const amount=clamp((.24-state.angle)/.194)*clamp((.19-p.slope)/.087);
  const y=round(level*dpi)/dpi;
  if(amount<=0||y>h-1||y<1)return;
+ const depth=min(h-y,y*.86);
+ const {water,night,beam,rim,x}=A;
  ctx.save();ctx.globalAlpha=amount;
  const grad=ctx.createLinearGradient(0,y,0,h);
- grad.addColorStop(0,'#689e98');grad.addColorStop(.26,'#65aba9');grad.addColorStop(1,'#87c7bf');
- ctx.fillStyle=grad;ctx.fillRect(0,y,w,h-y);
- const depth=min(h-y,y*.86);
+ grad.addColorStop(0,color(water,rim,night?.08:.18));
+ grad.addColorStop(.44,water);grad.addColorStop(1,color(water,A.top,.46));
+ rect(0,y,w,h-y,grad,ctx);
  if(depth>1){
-  ctx.save();ctx.translate(0,y*2);ctx.scale(1,-1);
-  ctx.globalAlpha=.32*amount;
-  ctx.drawImage(ctx.canvas,0,(y-depth)*dpi,w*dpi,depth*dpi,0,y-depth,w,depth);
+  const dh=round(depth*dpi),mirror=studioBuffer('water',ctx.canvas.width,dh);
+  mirror.translate(0,dh);mirror.scale(1,-1);
+  mirror.drawImage(ctx.canvas,0,round(y*dpi)-dh,ctx.canvas.width,dh,0,0,ctx.canvas.width,dh);
+  ctx.save();ctx.globalAlpha=amount*(night?.63:beam?.57:.41);
+  const step=max(1,round(dpi*1.16));
+  for(let j=0;j<dh;j+=step){
+   const a=j/dh,dy=min(step,dh-j),shift=(sin(j*.57)*.62+sin(j*.202)*.96+hash(j)*2-1)*(1+a*4.3);
+   ctx.drawImage(mirror.canvas,0,j,ctx.canvas.width,dy,shift,y+j/dpi,w,dy/dpi)
+  }
   ctx.restore()
  }
- ctx.fillStyle='#78847a';ctx.fillRect(0,y-3,w,4);
- ctx.fillStyle='#faf2d6';ctx.fillRect(0,y-5,w,2);
- for(let j=0;j<min(550,w*(h-y)/403);j++){
+ rect(0,y-3,w,4,night?'#22324c':'#6d7765',ctx);
+ rect(0,y-4.7,w,1.7,night?'#788da3':'#fcf1cb',ctx);
+ for(let j=0;j<min(760,w*(h-y)/275);j++){
   const ix=w*hash(j*9+55),r=hash(736*j+111);
-  ctx.globalAlpha=amount*(.1+.54*hash(215*j+912))*(1-r*.65);
-  ctx.fillStyle=j%5===0?'#338581':'#f1f9e4';
-  ctx.fillRect(ix,y+1+r*r*(h-y-1),(.003+.023*hash(117*j+312))*w,.4+1.27*r)
+  ctx.globalAlpha=amount*(.08+.36*hash(215*j+912))*(1-r*.67);
+  ctx.fillStyle=j%5===0?water:night?'#7ac9e9':'#fffbdd';
+  ctx.fillRect(ix,y+1+r*r*(h-y-1),(.003+.019*hash(117*j+312))*w,.4+1.15*r)
+ }
+ if(beam||night){
+  ctx.globalCompositeOperation='screen';
+  for(let j=0;j<67;j++){
+   const r=hash(924*j+674),xx=x+(hash(903*j+44)-.5)*w*(.057+.086*r);
+   ctx.globalAlpha=amount*(.17+.64*hash(918*j+26))*(night?.43:1);
+   rect(xx,y+2+r*(h-y),(.005+.024*hash(j+88))*w,.88,night?'#abbfeb':'#ffe28b',ctx)
+  }
  }
  ctx.restore()
 }
 
+// 导出和收藏使用同一帧几何，时段独立于地图。拖动时临时减少超采样，松手重新精绘。
 function drawStudyCanvas(canvas,state){
  const [i,type,bounds]=studies[state.k];
  const width=canvas.clientWidth,height=canvas.clientHeight;
  if(width<2||height<2)return;
- const dpi=clamp(max(window.devicePixelRatio||1,1.4),1,2.5),w=round(width*dpi),h=round(height*dpi);
+ const moving=canvas===roomCanvas&&roomPointers.size>0;
+ const dpi=min(clamp(max(window.devicePixelRatio||1,1.4),1,moving?1.25:2.5),sqrt((moving?990000:2520000)/(width*height)));
+ const w=round(width*dpi),h=round(height*dpi);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d',{alpha:false});
  const p=studyProjection(type,state.angle,state.slope);
@@ -271,30 +262,74 @@ function drawStudyCanvas(canvas,state){
  const tx=width*.5+state.dx-k*(frame[0]+frame[1])*.5;
  const ty=height*.5+state.dy-k*cosine*(frame[2]+frame[3])*.5;
  const saved=[c,mask,glow,quality,randomSeed];
- ctx.save();
+ const A=studySkyData(width,height,ty,state.slope,state.h??2);
+ const ink=studioBuffer('foreground',w,h);
+ ctx.save();ink.save();
  try{
-  ctx.scale(dpi,dpi);ctx.lineJoin='round';ctx.lineCap='round';
-  c=ctx;glow=null;mask=null;quality=4.5;seed(396+i);
-  studyBackdrop(ctx,width,height,ty,state.slope);
-  ctx.translate(tx,ty);ctx.scale(k,k*cosine);
-  studyFloor(p,bounds,type);
+  ctx.scale(dpi,dpi);c=ink;quality=4.5;seed(396+i);
+  studyBackdrop(ctx,width,height,A);
+  ink.scale(dpi,dpi);studyPlain(ink,width,height,A);
+  ink.translate(tx,ty);ink.scale(k,k*cosine);
+  const layer=(key,res,read=false)=>{
+   const g=studioBuffer(key,ceil(width*res),ceil(height*res),read);
+   const sx=g.canvas.width/width,sy=g.canvas.height/height;
+   g.setTransform(sx*k,0,0,sy*k*cosine,sx*tx,sy*ty);return g
+  };
+  mask=!A.night&&!directSteps(type)?layer('normal',moving?.28:.56,true):null;
+  glow=A.light>.01?layer('lights',min(moving?.79:1.35,dpi)):null;
+  studyFloor(p,bounds,type,A);
   if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
-  studyModel(p,i,type);
+  studyModel(p,i,type);studyPathLight(p,type);
   studyVisitors(p,frame,type,bounds);
-  if(directSteps(type)&&canvas===roomCanvas){stagePlayer.view={p,k,tx,ty,cosine,dpi};stageActor()}
-  ctx.setTransform(dpi,0,0,dpi,0,0);
-  studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi)
+  gradeStudy(ctx,ink,A,width,height,dpi);
+  studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
+  if(directSteps(type)&&canvas===roomCanvas){stagePlayer.view={p,k,tx,ty,cosine,dpi,A};stageActor()}
  }finally{
-  ctx.restore();[c,mask,glow,quality,randomSeed]=saved
+  ctx.restore();ink.restore();[c,mask,glow,quality,randomSeed]=saved
  }
 }
 
-
 const room=$('modelRoom'),roomCanvas=$('roomCanvas');
-const roomView={k:0,angle:0,slope:.08,zoom:1,dx:0,dy:0};
+const roomView={k:0,h:2,angle:0,slope:.08,zoom:1,dx:0,dy:0};
 const roomPointers=new Map();
 const roomAngles=[[0,.069],[.593,.30],[.68,.845]],angleNames=['roomFront','roomSide','roomAbove'];
 let roomFrame=0,roomPress=null,returnPanel='',roomOrigin=null;
+// 桌面与手机使用相同的时段顺序。切换只改近看的光照，保留镜头和爬阶进度。
+function setStudyHour(h){
+ if(!Number.isInteger(h)||!timesOfDay[h])return;
+ roomView.h=h;repaintStudy()
+}
+for(const [i,[label,top,mid,sky]] of timesOfDay.entries()){
+ const button=document.createElement('button');
+ button.type='button';button.textContent=label;button.dataset.hour=i;
+ const chip=document.createElement('i');chip.setAttribute('aria-hidden','true');
+ chip.style.background='linear-gradient('+top+','+mid+' 65%,'+sky+')';
+ button.prepend(chip);button.onclick=()=>setStudyHour(i);
+ $('studioHours').append(button)
+}
+function syncStudyHour(h){
+ for(const button of $('studioHours').children){
+  const i=Number(button.dataset.hour),tip=timesOfDay[i][0]+' · '+stamp(phaseMinutes()[i]);
+  const active=i===h;
+  if(button.title!==tip)button.title=tip;
+  if(button.getAttribute('aria-pressed')!==String(active))button.setAttribute('aria-pressed',String(active))
+ }
+}
+$('studioShot').onclick=async()=>{
+ if(!room.open||roomFrame||roomPointers.size){modelNotice('画面调整中，请稍后再拍');return}
+ const [id,type]=studies[roomView.k],label=sites[id][0]+'-'+timesOfDay[roomView.h][0];
+ const canvas=makeCanvas(roomCanvas.width,roomCanvas.height),g=use(canvas,false);
+ g.drawImage(roomCanvas,0,0);
+ if(directSteps(type))g.drawImage($('stepActor'),0,0);
+ $('studioShot').disabled=true;
+ try{
+  await saveCampusPng(canvas,'SWUST-'+label+'.png');
+  if(room.open)modelNotice('已生成近看照片')
+ }catch{
+  if(room.open)modelNotice('未保存照片')
+ }finally{canvas.width=1;$('studioShot').disabled=false}
+};
+
 function repaintStudy(){
  if(roomFrame||!room.open)return;
  roomFrame=requestAnimationFrame(()=>{
@@ -306,7 +341,7 @@ function repaintStudy(){
   $('roomFit').textContent=round(v.zoom*100)+'%';
   $('roomHint').textContent=v.zoom>1?'拖动查看细节 · 点击比例还原':'拖动调整角度 · 滚轮或双指缩放';
   angleNames.forEach((id,k)=>$(id).setAttribute('aria-pressed',String(v.angle===roomAngles[k][0]&&v.slope===roomAngles[k][1])));
-  drawStudyCanvas(roomCanvas,v);refreshStudyPin()
+  syncStudyHour(v.h);drawStudyCanvas(roomCanvas,v);refreshStudyPin()
  })
 }
 function roomPreset(n){
@@ -330,7 +365,7 @@ function openStudy(i=2){
  if(closet.open||room.open||roam.active)return;
  returnPanel=panel;roomOrigin=document.activeElement;
  closeBuilding();stopTour();if(panel)toggle();hideTip();
- room.showModal();
+ roomView.h=studyDay();room.showModal();
  selectStudy(studyPlaces.get(i)??0,true)
 }
 function closeStudy(back=true,keepLink=false){
@@ -338,7 +373,7 @@ function closeStudy(back=true,keepLink=false){
  if(!keepLink&&parseStudy(location.hash))updateFragment(encodeView());
  clearTimeout(shareFlash);$('linkState').hidden=$('modelUrl').hidden=true;
  clearStage();roomPointers.clear();roomPress=null;studyTap=null;room.close();
- cancelAnimationFrame(roomFrame);roomFrame=0;
+ cancelAnimationFrame(roomFrame);roomFrame=0;flushStudio();
  if(back&&returnPanel==='tour')toggle('tour');
  if(back&&roomOrigin&&roomOrigin.isConnected&&roomOrigin.offsetWidth)roomOrigin.focus({preventScroll:true});
  else view.focus({preventScroll:true});
@@ -391,6 +426,7 @@ room.addEventListener('keydown',e=>{
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.target===$('roomSelect')||e.target===$('modelUrl'))return;
  const k=e.key.toLowerCase();
  if(k==='escape'){e.preventDefault();closeStudy();return}
+ if(/^[1-6]$/.test(k)){e.preventDefault();setStudyHour(Number(k)-1);return}
  const da=(k==='arrowright')-(k==='arrowleft'),dv=(k==='arrowup')-(k==='arrowdown');
  if(da||dv){e.preventDefault();studyRotate(da*.094,dv*.074);return}
  if(['=','+','-','0','home','pageup','pagedown'].includes(k)){
@@ -445,7 +481,7 @@ roomCanvas.onpointermove=e=>{
  repaintStudy()
 };
 roomCanvas.onpointerup=roomCanvas.onpointercancel=roomCanvas.onlostpointercapture=e=>{
- if(roomPointers.delete(e.pointerId))recordStudyTouch()
+ if(roomPointers.delete(e.pointerId)){recordStudyTouch();if(!roomPointers.size)repaintStudy()}
 };
 roomCanvas.ondblclick=e=>{
  const r=roomCanvas.getBoundingClientRect();
