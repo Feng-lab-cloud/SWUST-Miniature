@@ -4,6 +4,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
  const errors=[],codes=fs.readFileSync(fs.existsSync('西科校园-地点索引.csv')?'西科校园-地点索引.csv':'outputs/西科校园-地点索引.csv','utf8').trim().split(/\r?\n/).slice(1).map(a=>a.slice(1,-1).split('","'))
+ const viewsFile='西科校园-近看视角.csv'
+ const views=fs.readFileSync(fs.existsSync(viewsFile)?viewsFile:'outputs/'+viewsFile,'utf8').trim().split(/\r?\n/).map(a=>a.slice(1,-1).split('","'))
  for(const [width,height] of [[1440,900],[390,844]]){
   const touch=width<600;
   const p=await browser.newPage({offline:true,reducedMotion:'reduce',viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'zh-CN'})
@@ -17,6 +19,19 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    const [name,a,b,c]=sites[i],p=decodeView(row[6])
    return row[1]===name&&p.x===a&&p.y===b&&p.z===c&&row[2]===siteInfo(i)[0]
   }),codes))
+  assert(await ev(([labels,...rows])=>{
+   if(rows.length!==studies.length||labels.length!==timesOfDay.length+4)return false
+   if(!timesOfDay.every(([name],i)=>name===labels[4+i]))return false
+   return rows.every(([seq,n,label,feature,...codes],k)=>{
+    const [id,,,front]=studies[k]
+    if(+seq!==k+1||+n!==id+1||label!==sites[id][0]||feature!==front||codes.length!==timesOfDay.length)return false
+    return codes.every((code,h)=>{
+     const view=parseStudy(code)
+     return view&&view.id===id&&view.h===h&&view.s===0&&view.a===0&&view.z===1
+    })
+   })
+  },views),'近看表与场景不一致')
+  console.log(width,'checked',views.length-1,'places and',(views.length-1)*(views[0].length-4),'close-up codes')
   await snap('open')
   assert.equal(await p.locator('#inset').isVisible(),!touch)
   const walkToIsland=()=>ev(()=>[roam.active,roam.goalTitle,roam.moving])

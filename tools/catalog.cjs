@@ -1,12 +1,23 @@
 // 从页面同一份地点资料生成便于核对的 UTF-8 表。仅使用本项目的本地声明。
 const fs=require('node:fs'),assert=require('node:assert/strict'),root=fs.existsSync('src/11-controls.js')?'src/':'work/src/'
 const read=name=>fs.readFileSync(root+name+'.js','utf8')
-const declarations=read('11-controls')
-const data=declarations.slice(declarations.indexOf('const sites='),declarations.indexOf('function siteInfo('))
-const {sites,placeNotes,tourTotal}=new Function(read('06-districts')+'\n'+read('11-catalog')+'\n'+data+'\nreturn {sites,placeNotes,tourTotal}')()
+function block(name,start,end){
+ const source=read(name),a=source.indexOf(start),b=source.indexOf(end,a)
+ assert(a>=0&&b>a,'找不到视角数据 '+name+' '+start)
+ return source.slice(a,b)
+}
+// 直接复用页面中的编号、观察方向、时段及编解码，避免维护第二份对应表。
+const {sites,placeNotes,tourTotal,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}=new Function([
+ read('06-districts'),read('11-catalog'),block('11-controls','const sites=','function siteInfo('),
+ block('11-moments','const timesOfDay=','function phaseMinutes('),
+ block('12-study','const studies=','function studyProjection('),
+ block('12-study','const roomAngles=',',angleNames=')+';',
+ 'const season=0;',block('13-share','const stepPages=','let pendingScene='),
+ 'return {sites,placeNotes,tourTotal,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}'
+].join('\n'))()
 assert.equal(sites.length,new Set(sites.map(([n])=>n)).size)
 assert.equal(Object.keys(placeNotes).length,sites.length)
-const table=[['导览编号','地点','类别','食堂旧称','相对位置与建筑特征（微缩示意）','默认漫游落点','视角码（在关于面板中载入）']]
+const table=[['导览编号','地点','类别','食堂旧称','相对位置与建筑特征（微缩示意）','默认漫游落点','地图视角码（按 B 在「我的视角」中粘贴）']]
 for(const [i,[name,x,y,z]] of sites.entries()){
  const [kind,note]=placeNotes[name]
  const dining=kind==='食堂'?note.match(/原(学生[一二三四五六七八九十]+食堂)/)?.[1]:''
@@ -16,7 +27,28 @@ for(const [i,[name,x,y,z]] of sites.entries()){
  table.push([i+1,name,kind,dining,note.replace(/^原学生[一二三四五六七八九十]+食堂，/,''),spot,view])
 }
 const safeCell=a=>'"'+String(a).replace(/"/g,'""')+'"'
-const csv='\ufeff'+table.map(row=>row.map(safeCell).join(',')).join('\r\n')+'\r\n'
-fs.mkdirSync('outputs',{recursive:true})
-fs.writeFileSync('outputs/西科校园-地点索引.csv',csv)
+const closeups=[['近看序号','导览编号','地点','正面朝向或特征',...timesOfDay.map(([name])=>name)]]
+const unique=new Set()
+for(const [k,[id,,,feature]] of studies.entries()){
+ const codes=timesOfDay.map((_,h)=>{
+  const code=encodeStudy({k,h,angle:0,slope:roomAngles[0][1],zoom:1})
+  const v=parseStudy(code)
+  assert(v&&v.id===id&&v.h===h&&v.s===0&&!unique.has(code),'近看码不匹配 '+code)
+  unique.add(code)
+  return code
+ })
+ closeups.push([k+1,id+1,sites[id][0],feature,...codes])
+}
+function exportRows(name,rows){
+ const csv='\ufeff'+rows.map(row=>row.map(safeCell).join(',')).join('\r\n')+'\r\n'
+ if(process.argv.includes('--check')){
+  assert(fs.readFileSync(name,'utf8')===csv,name+' 已过期，请执行 npm run catalog 后核对导出表')
+ }else{
+  fs.mkdirSync('outputs',{recursive:true})
+  fs.writeFileSync('outputs/'+name,csv)
+ }
+}
+exportRows('西科校园-地点索引.csv',table)
+exportRows('西科校园-近看视角.csv',closeups)
+console.log(studies.length,'处近看',timesOfDay.length,'个时段',unique.size,'个有效视角码')
 console.log(sites.length,'地点',tourTotal,'个巡游地标',table.filter(a=>a[2]==='宿舍'&&/\d/.test(a[1])).length,'栋分楼号宿舍',2,'处台阶',table.filter(a=>a[2]==='食堂').length,'个食堂旧称')
