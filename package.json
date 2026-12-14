@@ -27,6 +27,7 @@
     "review": "node build.cjs && node tools/compare6.cjs both",
     "film:preview": "node build.cjs && node tools/film.cjs preview",
     "film": "node build.cjs && node tools/film.cjs && node tools/mix.cjs",
+    "studio": "node build.cjs && node tools/studio14.cjs",
     "postcard": "node build.cjs && node tools/shareposter13.cjs"
   },
   "devDependencies": {
