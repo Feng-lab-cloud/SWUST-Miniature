@@ -1,6 +1,4 @@
-
-// 可直接发给同学的镜头链接。只写视角和季节，不带昵称、角色外观、行走记录或本地路径。
-const campusLink='https://swust-walk.gabledhill32.chatgpt.site/';
+// 离线交换视角，只保留相机、季节与时间参数。
 const stepPages={steps:stairStart,cascade:stairStart+1,dance:15,east6:23,east7:24};
 const modelName=i=>Object.keys(stepPages).find(k=>stepPages[k]===i)||'look-'+i;
 function encodeStudy(v=roomView){
@@ -32,7 +30,7 @@ function parseStudy(hash){
  return {id,...state}
 }
 let pendingScene=0;
-function showLinkedScene(hash,initial){
+function showLinkedScene(hash,initial,manual=false){
  const scene=parseStudy(hash),request=++pendingScene;
  if(!scene){
   if(room.open)closeStudy(false);
@@ -46,7 +44,7 @@ function showLinkedScene(hash,initial){
  const [,cx,cy,cz]=sites[id];
  receiveView('#'+[cx,cy,cz].join(',')+'&s='+s+'&t=16.4&w=0&l=0&o=0',initial);
  const enter=()=>{
-  if(request!==pendingScene||hash!==location.hash||roam.active||closet.open||panel||room.open)return;
+  if(request!==pendingScene||!manual&&hash!==location.hash||roam.active||closet.open||panel||room.open)return;
   if(!activeLayer||firstPaint||transit||activeLayer.season!==season||!canDraw(activeLayer)||activeLayer.mini){
    requestAnimationFrame(enter);return
   }
@@ -61,9 +59,9 @@ function copyLinkValue(input){
  input.focus({preventScroll:true});input.select();input.setSelectionRange(0,input.value.length)
 }
 let shareFlash=0;
-async function copyCampusLink(model){
- const hash=model?encodeStudy():encodeView(),url=campusLink+hash;
- const button=$(model?'copyModel':'copyMap'),field=$(model?'modelUrl':'sceneCode');
+async function copyLocalCode(model){
+ const hash=model?encodeStudy():encodeView(),url=hash;
+ const button=$(model?'copyModel':'saveScene'),field=$(model?'modelUrl':'sceneCode');
  let done=false;
  try{await navigator.clipboard.writeText(url);done=true}catch{
   field.hidden=false;field.value=url;copyLinkValue(field);
@@ -76,13 +74,20 @@ async function copyCampusLink(model){
  if(model){
   if(!room.open)return;
   const msg=$('linkState');
-  msg.hidden=false;msg.textContent=done?'已复制近看链接':'请长按或选中下方链接复制';
+  msg.hidden=false;msg.textContent=done?'已复制近看视角码':'请长按或选中下方视角码复制';
   clearTimeout(shareFlash);shareFlash=setTimeout(()=>msg.hidden=true,2600)
- }else toast(done?'已复制地图链接，朋友打开就能看到这个视角':'已选中地图链接，可直接复制',2600)
+ }else toast(done?'视角码已复制':'已选中视角码，可直接复制',2600)
 }
-$('copyModel').onclick=()=>copyCampusLink(true);
-$('copyMap').onclick=()=>copyCampusLink(false);
+$('copyModel').onclick=()=>copyLocalCode(true);
+
 $('modelUrl').onfocus=e=>copyLinkValue(e.target);
 $('modelUrl').onblur=e=>{e.target.hidden=true};
 window.addEventListener('hashchange',()=>showLinkedScene(location.hash,false));
 
+
+function openLocalCode(value){
+ const raw=String(value).trim(),code='#'+raw.split('#').pop();
+ if(!parseStudy(code)&&!decodeView(code)){toast('视角码无效，请粘贴完整的号码');return false}
+ if(panel)toggle();
+ updateFragment(code);showLinkedScene(code,false,true);return true
+}

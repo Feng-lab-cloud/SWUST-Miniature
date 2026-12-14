@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#224f43"><title>西科校园 · 青义湖畔</title>
+<meta name="description" content="西南科技大学青义校区的非官方微缩地图。离线漫游四海湖、林荫台阶和东八舞池。">
 <style>
 :root{--ink:#183c34;--paper:#fff9e8;--green:#205947;--rim:#223e32;--sun:#ffce65;--space:22px;--gap:10px;--top:max(var(--space),env(safe-area-inset-top));--bottom:max(var(--space),env(safe-area-inset-bottom))}
 *{box-sizing:border-box}
@@ -669,7 +670,7 @@ body.walking #tour #exploreModels{display:none}
 #modelUrl{top:68px;color:#154539;user-select:text;width:min(500px,88%);background:#fff;font:16px monospace}
 @media(max-width:800px){#modelRoom #roomSymbol,#copyModel span{display:none}#copyModel{padding:2px;min-width:33px}}
 @media(max-width:400px){.roomTop nav #roomSelect{width:39vw}.roomTop nav button{padding:0 2px;min-width:28px}.roomTop #roomClose{min-width:29px;padding:0 2px}}
-.views #copyMap{background:#f9d995;border-color:#c5a466;color:#56381b}
+.views #pinMap{background:#f9d995;border-color:#c5a466;color:#56381b}
 .views button{font-size:13px;white-space:nowrap;padding:3px 5px}
 @media(max-width:350px){.views button{font-size:12px;padding:2px 3px}}
 #stepActor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -737,6 +738,32 @@ body.walking #tour #viewSteps{display:none}
 
 
 @media(min-width:846px){#roomHint{background:#fffde6ba;padding:4px 10px;bottom:20px;border-radius:10px;color:#25473c}}
+#info{width:min(345px,calc(100vw - 24px));gap:10px;padding:14px 16px;overscroll-behavior:contain}
+#info>*{flex-shrink:0}#info .line strong{color:#15483c;font-size:17px}
+#info #sceneCode{height:38px;text-overflow:ellipsis;padding:7px 9px;border-radius:9px}
+#info .views{margin:0;gap:7px}#info .views label{font-size:13px;color:#4c6759;font-weight:500}
+#info .views button{border-radius:9px;font-weight:600;min-height:36px}#info .views #openScene{flex:.59}
+.shelfLine{display:flex;align-items:center;gap:7px;border-top:1px solid #d0d5bc;margin-top:3px;padding:10px 0 0;height:32px}
+.shelfLine b{font-size:15px}#pinCount{font:13px Consolas,monospace;color:#56736a}
+#undoPin{font-size:13px;min-height:28px;margin-left:auto;text-decoration:underline;font-weight:500;padding:2px 0}
+#pinMessage:empty,#pinGrid:empty{display:none}#info #pinMessage{font-size:13px;line-height:1.62;margin:0;padding:5px 0 6px}
+#pinGrid{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sceneCard{position:relative;display:grid;min-width:0}
+.sceneGo{display:grid;width:100%;justify-items:stretch;justify-content:stretch;text-align:left;background:#fffef7;gap:0;padding:0;border:1px solid #cbd5bb;border-radius:11px;overflow:hidden}
+.sceneGo:hover{border-color:#296852;background:#f1f6e7}.sceneGo>*{overflow:hidden;text-overflow:ellipsis}
+.sceneGo img{width:100%;aspect-ratio:1.75;object-fit:cover;background:#ccddaf}.sceneGo b{font-size:13px;padding:6px 8px 1px}.sceneGo small{font-weight:400;padding:0 8px 7px;font-size:12px;color:#587266}
+.sceneDrop{position:absolute;right:4px;top:4px;background:#10372ee0;color:#fff;border:1px solid #ffffff80;min-width:26px;min-height:26px;padding:1px;border-radius:999px}
+.sceneDrop svg{width:15px;height:15px}.sceneDrop:hover{background:#97472c}
+#info #tilt{border:1px solid #869e87;border-radius:9px}#howto summary{cursor:pointer;font-size:14px;font-weight:600;padding:5px 2px}#info #howto p{margin-bottom:10px;text-align:left}
+#pinStudy{margin-left:auto;min-height:33px;min-width:33px;gap:5px;border:1px solid #fff9df57;font-size:13px}
+#pinStudy[aria-pressed=true] svg,#pinMap[aria-pressed=true] svg{fill:currentColor}
+#pinStudy[aria-pressed=true]{color:#ffe2a2}#modelRoom .roomTop #roomClose{margin-left:0}#pinMap svg{width:17px;height:17px}
+@media(max-width:880px){#pinStudy span,#modelRoom #copyModel span,#modelRoom #roomSymbol{display:none}#pinStudy{padding:2px}}
+@media(max-width:510px){.roomTop nav{left:calc(50% - 14px)}.roomTop nav #roomSelect{width:min(40vw,156px)}#pinStudy{min-width:30px;padding:1px}}
+@media(max-width:368px){#modelRoom .roomTop{padding-inline:4px;gap:2px}.roomTop nav #roomSelect{width:36vw}.roomTop nav button{min-width:26px;padding:1px}.roomTop nav{left:calc(50% - 12px)}#info{padding:11px 12px}}
+@media(max-height:417px){#info{padding-block:8px;gap:7px}}
+#modelRoom:has(#linkState:not([hidden])) #roomHint{visibility:hidden}
+#info .sceneDrop{min-width:28px;min-height:28px}
 </style>
 </head>
 <body>
@@ -836,7 +863,7 @@ body.walking #tour #viewSteps{display:none}
 <div id="weatherChoices" class="box" hidden></div></div>
 </div>
 <div class="ui" id="utility"><div class="box">
-<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="说明与快捷键" data-icon="info"></button>
+<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="我的视角与操作说明 · B" aria-controls="info" aria-expanded="false" data-icon="bookmark"></button>
 </div></div>
 <div class="ui" id="tools">
 <div class="box"><button id="motion" title="暂停场景动画" data-icon="pause"></button><button id="snap" title="保存无界面截图" data-icon="shot"></button><button id="clean" title="隐藏界面" data-icon="hide"></button></div>
@@ -859,19 +886,25 @@ body.walking #tour #viewSteps{display:none}
 <div id="kinds" role="group" aria-label="按类别筛选地点"></div></div>
 <p id="placeHint" role="status" hidden></p>
 </section>
-<section id="info" class="panel box" hidden>
-<div class="line"><strong>关于西科校园</strong><button data-close title="关闭" data-icon="close"></button></div>
+<section id="info" class="panel box" aria-labelledby="viewsTitle" hidden>
+<div class="line"><strong id="viewsTitle">我的视角</strong><button data-close title="关闭" data-icon="close"></button></div>
+<div class="views">
+<label for="sceneCode">地图或近看视角码</label>
+<input type="text" id="sceneCode" placeholder="粘贴视角码" maxlength="240" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="视角码">
+<div><button id="saveScene">复制视角码</button><button id="openScene">前往</button><button id="pinMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/></svg>收藏</button></div>
+</div>
+<div class="shelfLine"><b>本机收藏</b><span id="pinCount"></span><button id="undoPin" hidden>撤销移除</button></div>
+<div id="pinGrid"></div><p role="status" id="pinMessage"></p>
+<button id="tilt" aria-pressed="true">移轴景深</button>
+<details id="howto"><summary>操作说明与地图来源</summary>
+<p>按 B 打开「我的视角」。收藏保存在当前浏览器中。打开视角会退出漫游，造型和上次停留处仍会保留。</p>
+<p>T 切换景深，R 开始或结束四季漫游，方向键移动，＋ / － 缩放，Home 复位，空格播放时间，M 打开导览，L 切换标注，H 隐藏界面，Esc 返回。</p>
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 95 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
-<p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十二栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。近看使用固定的白天光线和示意场地。点近看左上角的链接图标，可以把同一角度分享给朋友。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
-<div class="views">
-<label for="sceneCode">视角码</label>
-<input type="text" id="sceneCode" placeholder="粘贴视角码" maxlength="240" autocomplete="off" spellcheck="false" aria-label="视角码">
-<div><button id="saveScene">复制视角码</button><button id="copyMap" title="复制当前地图视角的网页链接">复制链接</button><button id="openScene">前往</button></div>
-</div>
-<button id="tilt" aria-pressed="true">移轴景深</button>
-<p>T 切换景深，R 开始或结束四季漫游，方向键移动，＋ / － 缩放，Home 复位，空格播放时间，M 打开导览，L 切换标注，H 隐藏界面，Esc 返回。</p>
+<p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十二栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
+
+</details>
 </section>
 <aside class="ui box" id="route" aria-label="漫游控制" hidden>
 <span id="chapter" aria-live="polite"></span>
@@ -913,12 +946,13 @@ body.walking #tour #viewSteps{display:none}
 </div>
 <dialog id="modelRoom" aria-labelledby="roomTitle" aria-describedby="roomNote">
  <header class="roomTop">
-  <div class="roomLead"><span id="roomSymbol" aria-hidden="true"></span><strong id="roomTitle">建筑近看</strong><button id="copyModel" title="复制近看链接" aria-label="复制近看链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 6.9 12 4.5a5.3 5.3 0 1 1 7.5 7.5l-2.4 2.4M14.4 17.1 12 19.5a5.3 5.3 0 0 1-7.5-7.5l2.4-2.4M8.5 15.5l7-7"/></svg><span>复制链接</span></button></div>
+  <div class="roomLead"><span id="roomSymbol" aria-hidden="true"></span><strong id="roomTitle">建筑近看</strong><button id="copyModel" title="复制近看视角码" aria-label="复制近看视角码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 8h12v13H8zM4 16V3h12"/></svg><span>复制视角码</span></button></div>
   <nav aria-label="选择建筑或台阶">
    <button id="roomPrev" data-icon="back" title="上一处"></button>
    <select id="roomSelect" aria-label="选择要观察的建筑或台阶"></select>
    <button id="roomNext" data-icon="next" title="下一处"></button>
   </nav>
+  <button id="pinStudy" title="收藏近看视角" aria-label="收藏近看视角"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/></svg><span>收藏</span></button>
   <button id="roomClose" title="返回校园" data-icon="close" autofocus></button>
  </header>
  <div class="roomField">
@@ -932,7 +966,7 @@ body.walking #tour #viewSteps{display:none}
     <button id="roomLess" title="缩小" data-icon="minus"></button><button id="roomFit" title="还原比例">100%</button><button id="roomMore" title="放大" data-icon="add"></button>
    </div>
   </div>
-  <div id="linkState" hidden role="status"></div><input id="modelUrl" readonly hidden aria-label="近看链接">
+  <div id="linkState" hidden role="status"></div><input id="modelUrl" readonly hidden aria-label="近看视角码">
   <span id="roomHint">拖动看角度 · 滚轮或双指缩放</span>
  </div>
  <footer class="roomCaption">

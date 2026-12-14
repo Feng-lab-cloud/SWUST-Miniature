@@ -155,25 +155,25 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  await fadeCursor(6,1);await tap('#clockBtn',.57,.32);await tap('#momentList button:nth-child(5)',.49,.68)
  await tap('#sayHello',.59,.26);await fly([863,430],.28);await fadeCursor(6,0)
  await page.keyboard.press('h');await hold(.28);await still('end')
- // 片尾留下可扫描的入口，背后是操控角色到达坡顶后的夜景。
- const code=fs.readFileSync(fs.existsSync('src/01-base.js')?'tools/miniature-share.png':'outputs/西科校园-新版二维码.png').toString('base64')
- await ev(async q=>{
+ // 用本地人物和操作提示收尾。
+ await ev(()=>{
   let poster=makeCanvas(410,550),g=poster.getContext('2d')
   poster.id='invite';poster.style.cssText='display:block;position:fixed;right:62px;top:85px;width:410px;height:550px;opacity:0;z-index:2000;pointer-events:none;filter:drop-shadow(0 12px 28px rgba(5,22,18,.31))'
-  const img=new Image();img.src='data:image/png;base64,'+q;await img.decode()
   g.fillStyle='#fff9e8';g.beginPath();g.roundRect(0,0,410,550,23);g.fill()
   g.textAlign='center';g.fillStyle='#153f36';g.font='700 42px "Microsoft YaHei"';g.fillText('来西科逛逛',205,69)
   g.font='500 19px "Microsoft YaHei"';g.fillStyle='#527466';g.fillText('西南科技大学 · 青义校区',205,106)
-  g.imageSmoothingEnabled=false;g.drawImage(img,33,128,344,344)
-  g.fillStyle='#153f36';g.font='700 26px "Microsoft YaHei"';g.fillText('扫码进入微缩校园',205,521)
+  g.fillStyle='#e3ebd2';g.beginPath();g.roundRect(33,137,344,212,18);g.fill()
+  g.imageSmoothingEnabled=false;g.drawImage(avatarTile(myLook,0,0,false,false,1),125,149,160,180)
+  g.fillStyle='#153f36';g.font='700 26px "Microsoft YaHei"';g.fillText('按 B 收藏校园视角',205,406)
+  g.font='500 20px "Microsoft YaHei"';g.fillStyle='#517365';g.fillText('按 P 设置小人',205,465);g.fillText('摇杆或 WASD 移动',205,501)
   document.body.appendChild(poster)
- },code)
+ })
  for(let i=1;i<=11;i++){
   await ev(u=>{$('invite').style.opacity=u;$('invite').style.transform='translateX('+(1-u)*48+'px)'},1-(1-i/11)**3)
   await tick()
  }
  await hold(3.22);await still('invite')
- console.log('QR visible',frame/fps)
+ console.log('Tips visible',frame/fps)
  assert(frame<1500)
  assert.equal(errors.length,0)
  if(enc){

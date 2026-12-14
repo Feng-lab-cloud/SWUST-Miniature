@@ -48,16 +48,8 @@ function updateFragment(code){
  try{history.replaceState(null,'',code)}catch(e){}
 }
 function viewField(){let field=$('sceneCode');field.value=encodeView();return field}
-$('saveScene').onclick=async()=>{
- const field=viewField(),code=field.value;updateFragment(code);
- try{
-  await navigator.clipboard.writeText(code);toast('视角码已复制')
- }catch(e){
-  field.focus();field.select();field.setSelectionRange(0,code.length);toast('已选中视角码，请复制')
- }
-};
-$('openScene').onclick=()=>{if(receiveView($('sceneCode').value))updateFragment(encodeViewFromField())};
-function encodeViewFromField(){return '#'+$('sceneCode').value.trim().split('#').pop()}
+$('saveScene').onclick=()=>{const field=viewField();updateFragment(field.value);copyLocalCode(false)};
+$('openScene').onclick=()=>openLocalCode($('sceneCode').value);
 $('sceneCode').onfocus=e=>e.target.select();
 $('sceneCode').onkeydown=e=>{if(e.key==='Enter')$('openScene').click()};
 

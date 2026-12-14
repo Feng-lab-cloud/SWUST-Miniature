@@ -1,4 +1,5 @@
 const icons={
+ bookmark:'M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z',
  architecture:'M2 20h20M4 20V8l6-4v16M10 8h9v12M13 11h3m-3 3h3m-3 3h3M7 10v2m0 3v2',
  edit:'M4 16L17 3l4 4L8 20l-5 1zM15 5l4 4',
  dice:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2zM8 8h.3M12 12h.3M16 16h.3M16 8h.3M8 16h.3',
@@ -127,7 +128,7 @@ function toggle(name=''){closeBuilding();
   $(id).hidden=panel!==id;$(btn).classList.toggle('active',panel===id);$(btn).setAttribute('aria-expanded',String(panel===id))
  }
  if(panel==='lightPicker')updateMoments();
- if(panel==='tour'){$('placeQuery').value='';kindFilter='全部';filterPlaces();$('tour').scrollTop=0;chart()}if(panel==='info')viewField()
+ if(panel==='tour'){$('placeQuery').value='';kindFilter='全部';filterPlaces();$('tour').scrollTop=0;chart()}if(panel==='info'){viewField();renderPins();$('info').scrollTop=0}
 }
 const miniScale=min(518/W,296/H),miniLeft=(532-W*miniScale)/2,miniTop=(316-H*miniScale)/2;
 function chart(){
@@ -479,7 +480,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='placeQuery'||e.target.id==='sceneCode'||(e.target.type==='range'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key))||(e.target.tagName==='BUTTON'&&e.key===' '))return;
  let k=e.key.toLowerCase(),dx=(k==='arrowright')-(k==='arrowleft'),dy=(k==='arrowdown')-(k==='arrowup');
  if(dx||dy){e.preventDefault();interact();cam.x+=dx*worldWidth*.1;cam.y+=dy*worldHeight*.1;redrawAt=performance.now()+90;return}
- let keyMap={'m':'brand','l':'tags','h':$('show').hidden?'clean':'show','home':'home','r':'seasonTour','t':'tilt','+':'plus','=':'plus','-':'minus',' ':'play'};
+ let keyMap={'b':'about','m':'brand','l':'tags','h':$('show').hidden?'clean':'show','home':'home','r':'seasonTour','t':'tilt','+':'plus','=':'plus','-':'minus',' ':'play'};
  if(roam.active&&k==='r')return;
  if(keyMap[k]){e.preventDefault();$(keyMap[k]).click()}
 });

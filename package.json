@@ -1,6 +1,6 @@
 {
   "name": "swust-miniature",
-  "version": "13.0.0",
+  "version": "14.0.0",
   "private": true,
   "description": "西科校园 · 青义湖畔",
   "scripts": {
@@ -16,7 +16,6 @@
     "light:preview": "node build.cjs && node tools/lightfilm.cjs preview",
     "light": "node build.cjs && node tools/lightfilm.cjs",
     "site": "node build.cjs && node tools/site.cjs",
-    "share": "node build.cjs && node tools/shareposter13.cjs",
     "stairs:preview": "node build.cjs && node tools/stairtour13.cjs preview",
     "stairs": "node build.cjs && node tools/stairtour13.cjs",
     "lake:preview": "node build.cjs && node tools/laketour12.cjs preview",
@@ -27,7 +26,8 @@
     "audit:check": "node tools/review-test.cjs",
     "review": "node build.cjs && node tools/compare6.cjs both",
     "film:preview": "node build.cjs && node tools/film.cjs preview",
-    "film": "node build.cjs && node tools/film.cjs && node tools/mix.cjs"
+    "film": "node build.cjs && node tools/film.cjs && node tools/mix.cjs",
+    "postcard": "node build.cjs && node tools/shareposter13.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

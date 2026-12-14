@@ -306,7 +306,7 @@ function repaintStudy(){
   $('roomFit').textContent=round(v.zoom*100)+'%';
   $('roomHint').textContent=v.zoom>1?'拖动查看细节 · 点击比例还原':'拖动调整角度 · 滚轮或双指缩放';
   angleNames.forEach((id,k)=>$(id).setAttribute('aria-pressed',String(v.angle===roomAngles[k][0]&&v.slope===roomAngles[k][1])));
-  drawStudyCanvas(roomCanvas,v)
+  drawStudyCanvas(roomCanvas,v);refreshStudyPin()
  })
 }
 function roomPreset(n){

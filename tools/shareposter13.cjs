@@ -16,9 +16,7 @@ const folder='work/architecture12/',current=cwd+'index.html',old=(cwd?cwd+'v11-b
 
  await p.evaluate(()=>{minutes=1010;travel(1183,859,1.317);redrawAt=0;dirty=true})
  await ready()
- const qr=fs.readFileSync(cwd?'outputs/西科校园-新版二维码.png':'tools/miniature-share.png').toString('base64')
- const result=await p.evaluate(async q=>{
-  const img=new Image();img.src='data:image/png;base64,'+q;await img.decode()
+ const result=await p.evaluate(async()=>{
   const badge=new Image()
   const mark=$('crest').cloneNode(true)
   mark.setAttribute('xmlns','http://www.w3.org/2000/svg');mark.setAttribute('width','240');mark.setAttribute('height','210')
@@ -51,13 +49,15 @@ const folder='work/architecture12/',current=cwd+'index.html',old=(cwd?cwd+'v11-b
   font('沿四海湖散步，一路逛到东八舞池。',63,1188,35,500,ink)
   fill(64,1236,565,2,'#cad4b9')
   font('手机用摇杆，电脑用 WASD 移动',63,1302,31,500,mid)
-  font('非官方校园模型  ·  浏览器打开，无需登录',64,1372,25,500,'#527466')
-  g.imageSmoothingEnabled=false;g.drawImage(img,708,978,344,344)
-  font('扫码进入校园',880,1374,33,700,ink,'center',3)
+  font('非官方校园模型  ·  春日微缩漫游',64,1372,25,500,'#527466')
+  g.fillStyle='#1d574a';g.beginPath();g.roundRect(743,998,282,372,15);g.fill()
+  g.drawImage(badge,791,1053,192,168)
+  font('青义湖畔',886,1291,38,700,white,'center',4)
+  font('SWUST   /   绵阳',886,1338,23,500,'#c2e6ce','center',1)
   return card.toDataURL('image/png').split(',')[1]
- },qr)
- fs.writeFileSync('outputs/西科校园-分享卡.png',Buffer.from(result,'base64'))
- console.log('分享卡 1080 x 1440',result.length)
+ })
+ fs.writeFileSync('outputs/西科校园-明信片.png',Buffer.from(result,'base64'))
+ console.log('明信片 1080 x 1440',result.length)
  assert.deepEqual(errors,[])
  }finally{await b.close()}
 })()
