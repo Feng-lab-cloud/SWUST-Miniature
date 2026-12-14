@@ -6165,6 +6165,14 @@ function walkAhead(p,detail){
 // 拖图和缩放时，根据前几帧的相机位移、前一块底图耗时估计落点。
 // 提前铺好下一片底图，已经在缓存中的视野不会再次进队。
 let flight=null,lastPaintRequest=0,typicalBake=180;
+// 缩放以两指中心或滚轮落点为锚点。预测其他倍率时仍使用同一点，
+// 只在手势同时快速平移时限制预绘距离，防止整个地块越过当前视野。
+function zoomPlan(p,next){
+ const {dx,dy,dz}=flight;
+ const limit=min(.46*p.ww/(abs(dx)||.00001),.38*p.wh/(abs(dy)||.00001));
+ const anchor=clamp((1-cam.zoom/next)/dz,0,limit);
+ return cameraPlan(cam.x+dx*anchor,cam.y+dy*anchor,next)
+}
 function survey(now,p){
  if(!p||transit||cam.overall||!painter){
   flight=null;return null
@@ -6186,11 +6194,11 @@ function survey(now,p){
  const horizon=clamp(typicalBake*2.1+270,380,1020);
  // 各方向按同一段时间外推，避免横纵轴分别截断时改变拖动方向。
  const dtAhead=min(horizon*(p.wh>p.ww?1.34:1),.46*p.ww/(abs(dx)||.00001),.38*p.wh/(abs(dy)||.00001));
- const a=dx*dtAhead,b=dy*dtAhead;
  // 缩小需要画更多的地物，上一帧近景的耗时会低估远景开销。
  const lead=dz<0?clamp(typicalBake*2.32+660,918,1540):horizon*.41;
  const k=clamp(z*Math.exp(clamp(dz*lead,-.83,.42)),fitScale/baseScale,5);
- return cameraPlan(x+a,y+b,k)||(dz<0?cameraPlan(x+a,y+b,max(k,1.04/baseScale)):null)
+ const next=dz<0?max(k,1.04/baseScale):k;
+ return abs(dz)>.00009?zoomPlan(p,next):cameraPlan(x+dx*dtAhead,y+dy*dtAhead,next)
 }
 function steerLayer(now,p,aim,ready){
  if(!p||!aim||now-lastPaintRequest<80)return false;
@@ -6216,10 +6224,11 @@ function steerLayer(now,p,aim,ready){
  }
  // 连续缩小时，若中间倍率已经有图，提前接上下一档。反向放大时仍可复用它。
  if(ready&&flight.dz<-.00025&&aim.ww>p.ww*1.23){
-  const ratio=p.ww<400?2.95:2.33;
-  const mid=cameraPlan(aim.x,aim.y,cam.zoom/1.55);
+  const portrait=p.wh>p.ww*1.2;
+  const ratio=portrait?2.67:p.ww<400?2.95:2.33;
+  const mid=zoomPlan(p,cam.zoom/1.55);
   if(mid&&layerCache.some(l=>layerReady(l,mid))){
-   const next=cameraPlan(aim.x,aim.y,max(1.19/baseScale,cam.zoom/ratio));
+   const next=zoomPlan(p,max((portrait?1.31:1.19)/baseScale,cam.zoom/ratio));
    if(next&&!layerCache.some(l=>layerReady(l,next))){
     requestLayer({area:next.area,q:next.q,season,mini:false,ahead:true});return true
    }
@@ -6228,15 +6237,16 @@ function steerLayer(now,p,aim,ready){
  const readyAhead=layerCache.some(l=>layerReady(l,probe));
  if(readyAhead){
   // 快速反向时，未来位置可能命中缓存，但眼前的区域还没画好。
-  if(ready||canDraw(detail))return false;
+  // 连续缩小时，已有一张可覆盖当前画面的相邻倍率，不重复预绘刚刚离开的近景。
+  if(ready||canDraw(detail)||flight.dz<0&&layerCache.some(l=>!l.mini&&l.season===season&&l.q>=p.q*.66&&canDraw(l)))return false;
   requestLayer({area:p.area,q:p.q,season,mini:false,ahead:true});return true
  }
  const {x,y,ww,wh}=p;
  let target=aim;
  if(aim.ww>ww*1.15){
-  const f=min(1.42,1+(aim.ww/ww-1)*.52);
+  const f=min(1.48,1+(aim.ww/ww-1)*(wh>ww*1.2?.94:.55));
   const k=max(1.05,view.width/(aim.ww*f))/baseScale;
-  const wider=cameraPlan(aim.x,aim.y,k);
+  const wider=zoomPlan(p,k);
   if(wider&&!layerCache.some(l=>layerReady(l,wider)))target=wider
  }else if(abs(aim.ww/ww-1)<.09){
   const dx=probe.x-x,dy=probe.y-y;
