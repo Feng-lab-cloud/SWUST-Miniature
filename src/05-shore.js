@@ -33,7 +33,7 @@ function lakeWalk(){
   fill(lawn,lawnColor());fill(lawn,pattern(noiseCanvas,.45));
   line(south,5.4,'#69805189');line(south,3.92,'#e8dabd');line(south,2.44,'#fffbdf76');
   line(libraryLanding,8.66,'#b99b79');line(libraryLanding,7.62,'#eadcc5');
-  line(path0,8.3,'#a69a84');line(path0,7.65,'#e9ddc7');line(path0,6.63,'#f8ebd490');
+  line(path0,8.3,'#968e82');line(path0,7.65,'#d9d2c9');line(path0,6.63,'#f0efe190');
   for(let i=0;i<n;i++){
    line([at(i,-3.7),at(i,3.7)],.29,'#aa9782');
    line([at(i,3.74),at(i+1,3.74)],.37,'#fdf5db');
@@ -64,11 +64,23 @@ function lakeWalk(){
     oval(x,y-1,1,.54,season===3?'#f3efe2':'#687b37');if(season!==3)for(let j of [-.5,.3])oval(x+j,y-1.35,.48,.34,j>0?'#da6549':'#ee9b9c')
    }
    const top=awning(i-.07,i+1.06,6.94);
-   polygon(top,season===3?'#f4f2e9':'#c2b7a5');occlude(top);
+   // 临湖长廊的半透明顶棚分跨架在浅色横梁之间。
+   polygon(top,season===3?'#e1e9ec':i%3===0?'#81969c':'#738a96');occlude(top);
+   if(quality>1.42){
+    polygon([at(i+.02,-1.98,6.97),at(i+.63,-1.98,6.97),at(i+.94,1.49,6.97),at(i+.42,1.49,6.97)],'#cfe6e42c');
+    line([at(i+.5,-2.12,7),at(i+.5,1.74,7)],.16,'#d8ddcf');
+    line([at(i,-.14,7),at(i+1,-.14,7)],.117,'#3c5064')
+   }
    for(let k of [-2.17,1.79])line([at(i,k,7.12),at(i+1,k,7.12)],.82,'#fffae5');
    line([at(i,-2,7),at(i,1.73,7)],.26,'#ebe3d1');
    if(glow){line([at(i,1.88,6.54),at(i+1,1.88,6.54)],.56,'#ffd68c',glow);if(i%3===0)halo(...at(i,.3,4.7),4.85,'#ffc46b')}
   },max(A[1],B[1])+3.7)
+  if(i%3===0&&i>1&&i<n-2){
+   // 贴岸树池，冠幅在楼前落脚点处自动缩小，不占用长廊内侧的步行带。
+   const [x,y]=at(i+.33,3.57),rng=randomSeed;
+   tree(x,y,1.11+.155*hash(758*i),i%6===0?0:2);
+   randomSeed=rng
+  }
  }
  for(let i=1;i<12;i++){
   let s=i*10.54;tree(1444+s,1115-s*.5,2.68+i%3*.4,0)

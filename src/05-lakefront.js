@@ -56,6 +56,21 @@ function lakeClassroom(p,a,d,h,i){
  // 镜中端墙，一层入口退后，二层有露台。
  wall(end(-d),end(d),9.82,'#3d5657');
  for(let v=-8;v<=8;v+=2)line([end(v,1),end(v,9.25)],.38,'#b3bda9');
+ // 柱廊后方是门厅，分隔玻璃门和上部亮窗。
+ for(let v=-8;v<8;v+=2){
+  const t=v+1;
+  wall(end(v+.11),end(v+1.89),5.61,v%4===0?'#396368':'#527779',.28);
+  if(full){
+   line([end(t,.38),end(t,3.65)],.126,'#c6cabc');
+   line([end(v+.23,3.69),end(v+1.77,3.69)],.19,'#e1d8c2');
+   for(let s of [-1,1])line([end(t+s*.18,1.2),end(t+s*.18,2.08)],.105,'#d4c8ac')
+  }
+  if(glow&&v>=-4&&v<4){
+   wallGlow(end(v+.15,.52),end(t-.14,.52),2.9);
+   wallGlow(end(t+.14,.52),end(v+1.85,.52),2.9);
+   wallGlow(end(v+.18,3.95),end(v+1.82,3.95),1.42)
+  }
+ }
  for(let v of [-8.65,-4.5,4.5,8.65])pier(end(v),10.24,.82);
  for(let [a1,b1] of [[-d,-6.75],[6.75,d],[-1.79,1.79]]){
   curtain(end(a1),end(b1),6.87,h-2.05,3,glass,'#8fd3bd',5);
@@ -119,6 +134,10 @@ function lakeClassroom(p,a,d,h,i){
   for(let v of [1,2.3,3.6])line([p(k-2,v,h+.31),p(k+2,v,h+.31)],.62,'#738282');
   line([p(-a+.16,-d+.21,h+.4),p(-a+.16,d-.21,h+.4),p(a+.17,d-.21,h+.4)],.34,'#f2ead5')
  }
- if(glow)halo(...p(a+1,0,4),4.8,'#ffd58b')
+ if(glow)for(let v of [-5.7,0,5.7]){
+  const [x,y]=p(a+3.43,v,5.97);
+  line([p(a+3.43,v-.54,5.97),p(a+3.43,v+.54,5.97)],.237,'#fff3c9',glow);
+  halo(x,y,1.79,'#ffc778',glow,.54)
+ }
 }
 

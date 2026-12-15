@@ -3276,6 +3276,21 @@ function lakeClassroom(p,a,d,h,i){
  // 镜中端墙，一层入口退后，二层有露台。
  wall(end(-d),end(d),9.82,'#3d5657');
  for(let v=-8;v<=8;v+=2)line([end(v,1),end(v,9.25)],.38,'#b3bda9');
+ // 柱廊后方是门厅，分隔玻璃门和上部亮窗。
+ for(let v=-8;v<8;v+=2){
+  const t=v+1;
+  wall(end(v+.11),end(v+1.89),5.61,v%4===0?'#396368':'#527779',.28);
+  if(full){
+   line([end(t,.38),end(t,3.65)],.126,'#c6cabc');
+   line([end(v+.23,3.69),end(v+1.77,3.69)],.19,'#e1d8c2');
+   for(let s of [-1,1])line([end(t+s*.18,1.2),end(t+s*.18,2.08)],.105,'#d4c8ac')
+  }
+  if(glow&&v>=-4&&v<4){
+   wallGlow(end(v+.15,.52),end(t-.14,.52),2.9);
+   wallGlow(end(t+.14,.52),end(v+1.85,.52),2.9);
+   wallGlow(end(v+.18,3.95),end(v+1.82,3.95),1.42)
+  }
+ }
  for(let v of [-8.65,-4.5,4.5,8.65])pier(end(v),10.24,.82);
  for(let [a1,b1] of [[-d,-6.75],[6.75,d],[-1.79,1.79]]){
   curtain(end(a1),end(b1),6.87,h-2.05,3,glass,'#8fd3bd',5);
@@ -3339,7 +3354,11 @@ function lakeClassroom(p,a,d,h,i){
   for(let v of [1,2.3,3.6])line([p(k-2,v,h+.31),p(k+2,v,h+.31)],.62,'#738282');
   line([p(-a+.16,-d+.21,h+.4),p(-a+.16,d-.21,h+.4),p(a+.17,d-.21,h+.4)],.34,'#f2ead5')
  }
- if(glow)halo(...p(a+1,0,4),4.8,'#ffd58b')
+ if(glow)for(let v of [-5.7,0,5.7]){
+  const [x,y]=p(a+3.43,v,5.97);
+  line([p(a+3.43,v-.54,5.97),p(a+3.43,v+.54,5.97)],.237,'#fff3c9',glow);
+  halo(x,y,1.79,'#ffc778',glow,.54)
+ }
 }
 
 
@@ -4240,7 +4259,7 @@ function lakeWalk(){
   fill(lawn,lawnColor());fill(lawn,pattern(noiseCanvas,.45));
   line(south,5.4,'#69805189');line(south,3.92,'#e8dabd');line(south,2.44,'#fffbdf76');
   line(libraryLanding,8.66,'#b99b79');line(libraryLanding,7.62,'#eadcc5');
-  line(path0,8.3,'#a69a84');line(path0,7.65,'#e9ddc7');line(path0,6.63,'#f8ebd490');
+  line(path0,8.3,'#968e82');line(path0,7.65,'#d9d2c9');line(path0,6.63,'#f0efe190');
   for(let i=0;i<n;i++){
    line([at(i,-3.7),at(i,3.7)],.29,'#aa9782');
    line([at(i,3.74),at(i+1,3.74)],.37,'#fdf5db');
@@ -4271,11 +4290,23 @@ function lakeWalk(){
     oval(x,y-1,1,.54,season===3?'#f3efe2':'#687b37');if(season!==3)for(let j of [-.5,.3])oval(x+j,y-1.35,.48,.34,j>0?'#da6549':'#ee9b9c')
    }
    const top=awning(i-.07,i+1.06,6.94);
-   polygon(top,season===3?'#f4f2e9':'#c2b7a5');occlude(top);
+   // 临湖长廊的半透明顶棚分跨架在浅色横梁之间。
+   polygon(top,season===3?'#e1e9ec':i%3===0?'#81969c':'#738a96');occlude(top);
+   if(quality>1.42){
+    polygon([at(i+.02,-1.98,6.97),at(i+.63,-1.98,6.97),at(i+.94,1.49,6.97),at(i+.42,1.49,6.97)],'#cfe6e42c');
+    line([at(i+.5,-2.12,7),at(i+.5,1.74,7)],.16,'#d8ddcf');
+    line([at(i,-.14,7),at(i+1,-.14,7)],.117,'#3c5064')
+   }
    for(let k of [-2.17,1.79])line([at(i,k,7.12),at(i+1,k,7.12)],.82,'#fffae5');
    line([at(i,-2,7),at(i,1.73,7)],.26,'#ebe3d1');
    if(glow){line([at(i,1.88,6.54),at(i+1,1.88,6.54)],.56,'#ffd68c',glow);if(i%3===0)halo(...at(i,.3,4.7),4.85,'#ffc46b')}
   },max(A[1],B[1])+3.7)
+  if(i%3===0&&i>1&&i<n-2){
+   // 贴岸树池，冠幅在楼前落脚点处自动缩小，不占用长廊内侧的步行带。
+   const [x,y]=at(i+.33,3.57),rng=randomSeed;
+   tree(x,y,1.11+.155*hash(758*i),i%6===0?0:2);
+   randomSeed=rng
+  }
  }
  for(let i=1;i<12;i++){
   let s=i*10.54;tree(1444+s,1115-s*.5,2.68+i%3*.4,0)
@@ -8255,6 +8286,199 @@ document.addEventListener('keydown',hideTip);
 document.addEventListener('pointerdown',e=>{if(e.target!==view)hideTip()},true);
 
 
+// 九洲湖近看。岸线跟着建筑轴线转动，倒影只落在水面上。
+// 局部水湾以各楼临湖端为参照，沿湖长度和弧度用于构图，不能量取实地距离。
+function studyCove(ctx,p,bounds,A,view){
+ const {tx,ty,k,cosine,w,h,dpi,moving}=view;
+ const a=bounds[1]-8,depth=.42;
+ const pt=(u,v,z=0)=>{
+  const [x,y]=p(u,v,z);
+  return [tx+k*x,ty+k*cosine*y]
+ };
+ const at=(t,z=-depth)=>{
+  const v=69*sin(t);
+  return pt(a+14.53+39*(1-cos(t))+(cos(t)>0?coveArc(v):0),v,z)
+ };
+ const edge=range(-PI,PI,252,t=>at(t)),bank=path(edge);
+ bank.closePath();
+ const y0=max(0,min(...edge.map(q=>q[1]))),y1=min(h,max(...edge.map(q=>q[1])));
+ if(y0>=y1||edge.every(q=>q[0]<0)||edge.every(q=>q[0]>w))return;
+ const {night,beam,water,rim,top}=A;
+ const tint=ctx.createLinearGradient(0,y0,0,y1);
+ tint.addColorStop(0,color(water,rim,night?.14:.24));
+ tint.addColorStop(.39,water);tint.addColorStop(1,color(water,top,.36));
+
+ // 临湖的短墙和长侧墙各有一条透视基线。在两面墙相交的转角分开取样，
+ // 倒影中的窗格与同一帧的灯色、树影和檐口对齐。降低水纹采样率以便拖动。
+ const res=min(dpi,moving?.46:.87),sw=max(1,round(w*res)),sh=max(1,round(h*res));
+ const mirror=studioBuffer('cove',sw,sh);
+ mirror.save();mirror.scale(sw/w,sh/h);
+ const dr=lakeDepth,foot=pt(a+1.7,dr,-depth),side=pt(-a,dr,-depth),end=pt(a+1.7,-dr,-depth);
+ function reflect(left,right,point){
+  const span=point[0]-foot[0];
+  if(right<=left||abs(span)<.01)return;
+  const m=clamp((point[1]-foot[1])/span,-3,3);
+  mirror.save();mirror.beginPath();mirror.rect(left,0,right-left,h);mirror.clip();
+  mirror.transform(1,2*m,0,-1,0,2*(foot[1]-m*foot[0]));
+  mirror.drawImage(ctx.canvas,0,0,w,h);
+  mirror.restore()
+ }
+ const seam=clamp(foot[0],0,w);
+ const left=clamp(side[0],0,seam);
+ reflect(0,left,end);reflect(left,seam,side);reflect(seam,w,end);
+ mirror.restore();
+
+ ctx.save();ctx.clip(bank);
+ rect(0,y0,w,y1-y0,tint,ctx);
+ const tilt=clamp((p.slope-.06)/.76);
+ ctx.globalAlpha=(night?.72:beam?.63:.49)*(1-tilt*.64);
+ const sy=sh/h,step=moving?3:1;
+ for(let j=floor(y0*sy);j<y1*sy;j+=step){
+  const hh=min(step,sh-j),shift=(sin(j*.582)+hash(j+19)*2-1)*(.73+2.58*(j/sy-y0)/(y1-y0));
+  ctx.drawImage(mirror.canvas,0,j,sw,hh,shift,j/sy,w,hh/sy+.19)
+ }
+ const glint=night?'#8dbccf':beam?'#ffe3ae':'#eefadf';
+ for(let i=0;i<min(1240,w*(y1-y0)/202);i++){
+  const x=hash(i*31+65)*w,y=lerp(y0,y1,hash(i*115+64));
+  ctx.globalAlpha=.08+.27*hash(i*89+42);
+  rect(x,y,(.0025+.015*hash(i*117+59))*w,.42+.78*hash(i*726),i%5===0?water:glint,ctx)
+ }
+ if(beam||night){
+  ctx.globalCompositeOperation='screen';
+  for(let j=0;j<97;j++){
+   const r=hash(924*j+674),x=A.x+(hash(903*j+44)-.5)*w*(.052+.095*r);
+   ctx.globalAlpha=(.17+.64*hash(918*j+26))*(night?.42:1);
+   rect(x,lerp(y0,y1,r),(.004+.017*hash(j+52))*w,.96,night?'#a9bfe0':'#ffe392',ctx)
+  }
+ }
+ ctx.restore();
+ const bankTop=range(-PI,PI,252,t=>at(t,.024)),width=clamp(k*.32,.72,4.9);
+ line(edge,width*1.64,night?'#23354e':'#657871',ctx);
+ line(bankTop,width*1.26,night?'#708da6':'#fff0cf',ctx);
+ if(A.light>.12){
+  ctx.save();ctx.clip(bank);ctx.globalCompositeOperation='screen';
+  for(let i=-9;i<=9;i++){
+   const t=i*.092,[x,y]=at(t,-depth-.09),r=clamp(k*.77,1.2,13);
+   ctx.globalAlpha=A.light*.52;
+   halo(x,y,r*1.58,'#ffb04c',ctx,.78);
+   ctx.globalAlpha=A.light*.92;
+   oval(x,y,r*.39,r*.14,'#ffdda4',0,ctx)
+  }
+  ctx.restore()
+ }
+}
+
+// 临湖一侧有浅弧平台和两翼的步道，透过树间可以看到湖水。
+function coveArc(v){return abs(v)<13?3.96*cos(v*PI/26)**2:0}
+function coveEdge(a,v){
+ return a+14.53+39*(1-sqrt(max(0,1-(v/69)**2)))+coveArc(v)
+}
+function shorePaving(p,bounds){
+ const a=bounds[1]-8,winter=season===3;
+ const q=(v,d=0,z=0)=>p(coveEdge(a,v)-d,v,z);
+ const arc=(d,z=0,extent=48)=>range(-extent,extent,72,v=>q(v,d,z));
+ const quay=[...arc(-.83),...range(48,-48,72,v=>p(a+4.7+.0026*v*v,v))];
+ polygon(quay,winter?'#e3eae7':'#c9c5bc','#d8d3bf',.36);
+ clip(quay,()=>{
+  for(let v=-45;v<=45;v+=2.46)line([p(a-1,v),q(v,-1.2)],.123,'#726a6262');
+  for(let u=a+.9;u<a+30;u+=2.66)line([p(u,-48),p(u,48)],.117,'#ffffea8c');
+  line(arc(1.16),.41,winter?'#d2dfe0':'#978e7e');
+  line(arc(1.6),.32,'#fff6e7');
+  for(let d=0;d<3;d++){
+   const rim=range(-11.45,11.45,48,v=>p(a+8.96+d*.61-3.32*(v/11.45)**2,v));
+   line(rim,.39,'#726c66');line(rim.map(t=>rise(t,.14)),.29,'#fff6e6')
+  }
+ });
+ // 前沿的矮栏杆和花池只布在两边，楼前留出视线。
+ for(const s of [-1,1]){
+  const edge=z=>range(9.7,43,43,v=>q(s*v,.48,z));
+  for(let v=9.7;v<43;v+=2.77){
+   line([q(s*v,.48),q(s*v,.48,.94)],.123,'#756e65');
+   line([q(s*v,.5,.08),q(s*v,.5,.9)],.067,'#f2ede0')
+  }
+  for(const z of [.34,.93])line(edge(z),z>.6?.16:.088,z>.6?'#f9f3e0':'#857f75')
+ }
+}
+function shoreGarden(p,bounds,type,A){
+ const lake=type==='lake',a=bounds[1]-8,winter=season===3,plants=[];
+ const plant=(u,v,h,kind,i,pit=false)=>plants.push({x:p(u,v)[0],y:p(u,v)[1],h,kind,i,pit});
+ for(const s of [-1,1]){
+  const d=s*(lake?18.9:16.52),u=lake?-a*.048:0;
+  const w=lake?a*1.57:17.9,r=lake?7.8:5.5;
+  const beds=polygonAt(p,w,r,0,u,d);
+  polygon(beds,winter?'#e8eae3':season===2?'#bcb568':'#9fb461','#f2e7d0',.46);
+  for(let j=0;j<(lake?7:4);j++){
+   const t=hash(j*937+317*s+106),z=hash(j*233+s*177);
+   const x=u+w*((j+.54)/(lake?7:4)-.5);
+   plant(x,d+(z-.5)*r*.48,(lake?3.9:2.61)*(1+.52*t),j%4===3?0:2,(j+s+9)%10)
+  }
+  if(lake){
+   for(let i=0;i<5;i++){
+    const v=s*(12.58+i*7.78),h=(i===0?3.91:4.83)+.95*hash(i*93141+s);
+    plant(coveEdge(a,v)-2.78,v,h,i===1?0:2,5+i,true)
+   }
+  }else{
+   plant(16,12.71*s,2.27,0,s+6,true);
+   plant(8,15.4*s,3.12,1,s+4);
+   plant(-16,7.42*s,4.72,2,s+8)
+  }
+ }
+ c.save();c.imageSmoothingEnabled=false;
+ for(const {x,y,h,kind,i,pit} of plants.sort((a,b)=>a.y-b.y)){
+  if(pit){
+   oval(x,y,1.41,1.41*p.slope,'#ebe3d1');
+   oval(x,y,1.07,1.07*p.slope,winter?'#d4dfdf':'#767f50')
+  }
+  const dx=h*A.dx*.72,dy=h*p.slope*A.dy*.72;
+  oval(x+dx*.46,y+dy*.46,h*(.38+.21*abs(A.dx)),h*(.021+.277*p.slope),'#34493740',atan2(dy,abs(dx)<.02?.02:dx));
+  oval(x,y,h*.223,h*(.023+p.slope*.13),'#273f3241');
+  const r=h*(.71+.29*p.slope);
+  c.drawImage(studyFoliage(kind,i),x-r*.488,y-h*.96,r,h)
+ }
+ c.restore()
+}
+
+// 将各段楼体的轮廓与日照投影合并，转角按原轮廓收边，交接处只叠一层阴影。
+function shoreShade(p,bounds,type,A,which){
+ const a=bounds[1]-8,all=[];
+ const add=(base,h)=>{
+  // 底面与顶面投影的凸包适用于各段单独的凸多边形。
+  const pts=base.concat(base.map(t=>shift(t,h*A.dx,h*A.dy*p.slope)));
+  pts.sort((l,r)=>l[0]-r[0]||l[1]-r[1]);
+  const chain=q=>{
+   const v=[];
+   for(const b of q){
+    while(v.length>=2){
+     const m=v[v.length-2],n=v[v.length-1];
+     if((n[0]-m[0])*(b[1]-m[1])>(n[1]-m[1])*(b[0]-m[0]))break;
+     v.pop()
+    }
+    v.push(b)
+   }
+   v.pop();return v
+  };
+  const hull=chain(pts).concat(chain(pts.reverse()));
+  all.push({base,hull})
+ };
+ if(type==='lake'){
+  add(polygonAt(p,2*a,2*lakeDepth),lakeRoofHeight);
+  add(range(0,TAU,22,t=>p(-a-5.9+6.47*cos(t),6.47*sin(t))),20.86);
+  for(const s of [-1,1])add(localPoly(p,lakeWingPlan(a,s)),11.8)
+ }else{
+  const {outline,back,porch,entry}=shoreParts(which-annexStart);
+  for(const [coords,h] of [[outline,annexHeight],[back,annexHeight-.38],[porch,4.42],[entry,4.66]])add(localPoly(p,coords),h)
+ }
+ const shade=new Path2D();
+ c.save();c.globalAlpha=(A.night?.47:1)*(.41+clamp((p.slope-.06)*2.6)*.52);
+ for(const {base,hull} of all){
+  line([...base,base[0]],max(.43,p.slope*2.02),'#303f4240');
+  const rim=path(hull);rim.closePath();shade.addPath(rim)
+ }
+ c.fillStyle='#30414d41';c.fill(shade);
+ line(shade,.65,'#384d540e');
+ c.restore()
+}
+
 // 近看时段是局部设置。沿用地图的季节与六个时段，日光和灯火不写回地图时钟。
 // 天穹、山峦、远处林带为衬景。明暗方向与场景坐标中的地面投影相反。
 const studySkies=[
@@ -8874,7 +9098,7 @@ function studyLot(p,bounds,type){
  if(type==='lake')return polygonAt(p,2*(hi-8)+45,54,0,-7,0);
  return polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2)
 }
-function studyFloor(p,bounds,type,A,paving){
+function studyFloor(p,bounds,type,A,paving,which){
  const [lo,hi,a,b,h]=bounds;
  const winter=season===3;
  polygon(paving,winter?'#e2e4df':'#e4d8c0','#fcf5dd',min(.46,p.slope*.99));
@@ -8884,6 +9108,7 @@ function studyFloor(p,bounds,type,A,paving){
    for(let j=a-9;j<b+10;j+=4.78)line([p(lo-12,j),p(hi+12,j)],.13,'#fff7de99')
   }
  });
+ if(type==='lake')shorePaving(p,bounds);
  const shadow=(u,v,w,d,z)=>{
   const base=polygonAt(p,w,d,0,u,v),tip=base.map(t=>shift(t,z*A.dx,z*A.dy*p.slope));
   // 阴影止于檐口外缘。表面颜色由材料决定，不将远处山形带入近看。
@@ -8907,19 +9132,21 @@ function studyFloor(p,bounds,type,A,paving){
    line([a,m,b],2.61,'#3b43452f');break
   }
   case 'arena':shadow(-1,0,110,57,16);break;
-  case 'lake':{
-   const a=hi-8;
-   shadow(0,0,2*a,21.4,h);shadow(-a-5.9,0,11.8,11.8,20.86);
-   for(const v of [-11.18,11.18])shadow(-a-12.15,v,18.55,19.66,11.8);
-   break
-  }
-  case 'annex':shadow(-.9,0,20,19.82,annexHeight);shadow(13,0,7,12,4.66);break;
+  case 'lake':case 'annex':shoreShade(p,bounds,type,A,which);break;
   default:shadow(0,0,hi-8-lo,21.2,h)
  }
 }
 
 // 注脚中的比例参照物都在近看局部坐标中。使用全校图现有的像素树、人形和季节色。
 const studyTrees=new Map();
+function studyFoliage(kind,index){
+ const key=(season*10+kind)*20+index;
+ if(!studyTrees.has(key)){
+  const bank=spriteBank;
+  try{spriteBank=new Map();studyTrees.set(key,foliage(kind,index))}finally{spriteBank=bank}
+ }
+ return studyTrees.get(key)
+}
 function studyFringe(p,frame){
  const width=frame[1]-frame[0],rise=frame[3]-frame[2];
  const factor=clamp((.47-p.slope)/.266);
@@ -8930,13 +9157,7 @@ function studyFringe(p,frame){
   for(let j=0;j<8;j++){
    const w=hash(737*j+side*280+414),s=hash(161*j+145*side+233);
    const kind=[5,2,1,0,2,3,1,2][j],ind=(j+side+5)%10;
-   let img;
-   const key=(season*10+kind)*20+ind;
-   if(!studyTrees.has(key)){
-    const bank=spriteBank;
-    try{spriteBank=new Map();studyTrees.set(key,foliage(kind,ind))}finally{spriteBank=bank}
-   }
-   img=studyTrees.get(key);
+   const img=studyFoliage(kind,ind);
    const h=(j===6?1:j===7?.77:.36+s*.39)*min(16.6,max(8.2,rise*.51));
    const x=rim+side*(j>=6?(j===6?width*.082:0):width*(w*.67+.008)+j*1.14);
    const y=frame[3]-p.slope*(j<6?17+19*w:j===7?9:4)-.2;
@@ -8969,7 +9190,7 @@ function studyVisitors(p,frame,type,bounds){
 }
 // 临湖正面按同一帧的建筑、窗灯和倒影位置采样，用一组确定的细水纹打散反射。
 function studyLake(ctx,p,type,state,level,w,h,dpi,A){
- if(type!=='library'&&type!=='lake')return;
+ if(type!=='library')return;
  const amount=clamp((.24-state.angle)/.194)*clamp((.19-p.slope)/.087);
  const y=round(level*dpi)/dpi;
  if(amount<=0||y>h-1||y<1)return;
@@ -9046,13 +9267,15 @@ function drawStudyCanvas(canvas,state){
   mask=!A.night&&!directSteps(type)?layer('normal',moving?.28:.56,true):null;
   glow=A.light>.01?layer('lights',min(moving?.79:1.35,dpi)):null;
   if(glow){glow.pane=0;glow.drawPane=studioWindow}
-  studyFloor(p,bounds,type,A,paving);
-  if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
+  studyFloor(p,bounds,type,A,paving,i);
+  if(type==='lake'||type==='annex')shoreGarden(p,bounds,type,A);
+  else if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
   if(type==='hill')p.drawGuests=()=>studyVisitors(p,frame,type,bounds);
   studyModel(p,i,type);studyPathLight(p,type);
   if(type!=='hill')studyVisitors(p,frame,type,bounds);
   gradeStudy(ctx,ink,A,width,height,dpi);
-  studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
+  if(type==='lake')studyCove(ctx,p,bounds,A,{tx,ty,k,cosine,w:width,h:height,dpi,moving});
+  else studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
   if(directSteps(type)&&canvas===roomCanvas){stagePlayer.view={p,k,tx,ty,cosine,dpi,A};stageActor()}
  }finally{
   ctx.restore();ink.restore();[c,mask,glow,quality,randomSeed]=saved

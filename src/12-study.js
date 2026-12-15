@@ -133,7 +133,7 @@ function studyLot(p,bounds,type){
  if(type==='lake')return polygonAt(p,2*(hi-8)+45,54,0,-7,0);
  return polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2)
 }
-function studyFloor(p,bounds,type,A,paving){
+function studyFloor(p,bounds,type,A,paving,which){
  const [lo,hi,a,b,h]=bounds;
  const winter=season===3;
  polygon(paving,winter?'#e2e4df':'#e4d8c0','#fcf5dd',min(.46,p.slope*.99));
@@ -143,6 +143,7 @@ function studyFloor(p,bounds,type,A,paving){
    for(let j=a-9;j<b+10;j+=4.78)line([p(lo-12,j),p(hi+12,j)],.13,'#fff7de99')
   }
  });
+ if(type==='lake')shorePaving(p,bounds);
  const shadow=(u,v,w,d,z)=>{
   const base=polygonAt(p,w,d,0,u,v),tip=base.map(t=>shift(t,z*A.dx,z*A.dy*p.slope));
   // 阴影止于檐口外缘。表面颜色由材料决定，不将远处山形带入近看。
@@ -166,19 +167,21 @@ function studyFloor(p,bounds,type,A,paving){
    line([a,m,b],2.61,'#3b43452f');break
   }
   case 'arena':shadow(-1,0,110,57,16);break;
-  case 'lake':{
-   const a=hi-8;
-   shadow(0,0,2*a,21.4,h);shadow(-a-5.9,0,11.8,11.8,20.86);
-   for(const v of [-11.18,11.18])shadow(-a-12.15,v,18.55,19.66,11.8);
-   break
-  }
-  case 'annex':shadow(-.9,0,20,19.82,annexHeight);shadow(13,0,7,12,4.66);break;
+  case 'lake':case 'annex':shoreShade(p,bounds,type,A,which);break;
   default:shadow(0,0,hi-8-lo,21.2,h)
  }
 }
 
 // 注脚中的比例参照物都在近看局部坐标中。使用全校图现有的像素树、人形和季节色。
 const studyTrees=new Map();
+function studyFoliage(kind,index){
+ const key=(season*10+kind)*20+index;
+ if(!studyTrees.has(key)){
+  const bank=spriteBank;
+  try{spriteBank=new Map();studyTrees.set(key,foliage(kind,index))}finally{spriteBank=bank}
+ }
+ return studyTrees.get(key)
+}
 function studyFringe(p,frame){
  const width=frame[1]-frame[0],rise=frame[3]-frame[2];
  const factor=clamp((.47-p.slope)/.266);
@@ -189,13 +192,7 @@ function studyFringe(p,frame){
   for(let j=0;j<8;j++){
    const w=hash(737*j+side*280+414),s=hash(161*j+145*side+233);
    const kind=[5,2,1,0,2,3,1,2][j],ind=(j+side+5)%10;
-   let img;
-   const key=(season*10+kind)*20+ind;
-   if(!studyTrees.has(key)){
-    const bank=spriteBank;
-    try{spriteBank=new Map();studyTrees.set(key,foliage(kind,ind))}finally{spriteBank=bank}
-   }
-   img=studyTrees.get(key);
+   const img=studyFoliage(kind,ind);
    const h=(j===6?1:j===7?.77:.36+s*.39)*min(16.6,max(8.2,rise*.51));
    const x=rim+side*(j>=6?(j===6?width*.082:0):width*(w*.67+.008)+j*1.14);
    const y=frame[3]-p.slope*(j<6?17+19*w:j===7?9:4)-.2;
@@ -228,7 +225,7 @@ function studyVisitors(p,frame,type,bounds){
 }
 // 临湖正面按同一帧的建筑、窗灯和倒影位置采样，用一组确定的细水纹打散反射。
 function studyLake(ctx,p,type,state,level,w,h,dpi,A){
- if(type!=='library'&&type!=='lake')return;
+ if(type!=='library')return;
  const amount=clamp((.24-state.angle)/.194)*clamp((.19-p.slope)/.087);
  const y=round(level*dpi)/dpi;
  if(amount<=0||y>h-1||y<1)return;
@@ -305,13 +302,15 @@ function drawStudyCanvas(canvas,state){
   mask=!A.night&&!directSteps(type)?layer('normal',moving?.28:.56,true):null;
   glow=A.light>.01?layer('lights',min(moving?.79:1.35,dpi)):null;
   if(glow){glow.pane=0;glow.drawPane=studioWindow}
-  studyFloor(p,bounds,type,A,paving);
-  if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
+  studyFloor(p,bounds,type,A,paving,i);
+  if(type==='lake'||type==='annex')shoreGarden(p,bounds,type,A);
+  else if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
   if(type==='hill')p.drawGuests=()=>studyVisitors(p,frame,type,bounds);
   studyModel(p,i,type);studyPathLight(p,type);
   if(type!=='hill')studyVisitors(p,frame,type,bounds);
   gradeStudy(ctx,ink,A,width,height,dpi);
-  studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
+  if(type==='lake')studyCove(ctx,p,bounds,A,{tx,ty,k,cosine,w:width,h:height,dpi,moving});
+  else studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
   if(directSteps(type)&&canvas===roomCanvas){stagePlayer.view={p,k,tx,ty,cosine,dpi,A};stageActor()}
  }finally{
   ctx.restore();ink.restore();[c,mask,glow,quality,randomSeed]=saved
