@@ -1,8 +1,17 @@
 
 // 九洲湖东一至东四，玻璃转角向室内退进，米色端墙前的两根斜撑承托大挑檐。
 // 末端双层弧廊与湖边低层连廊相交。楼下保留行人通道。
-const lakeClassrooms=[[1485,965,1.27,56],[1425,977,.80,57],[1376,1004,.545,64],[1344,1036,.21,68]];
+const lakeClassrooms=[[1485,965,1.27,56],[1425,977,.80,57],[1376,1004,.545,64],[1344,1039,.21,68]];
 const lakeRoofHeight=25.3,lakeDepth=10.7;
+// 校图的鸟瞰把主楼高度压到约 18 个单位，让楼间的附楼和地面仍可见。
+// 局部坐标先抵消底面方向的压缩，保留原楼基、楼层数和近看时的立面比例。
+const lakeMapScale=.704;
+function drawMapClassroom(p,y,a,d,h,i){
+ const k=lakeMapScale,bank=[c,glow,mask].filter(Boolean);
+ for(const ctx of bank){ctx.save();ctx.translate(0,y);ctx.scale(1,k);ctx.translate(0,-y)}
+ const local=(u,v,z=0)=>{const [x,b]=p(u,v);return [x,y+(b-y)/k-z]};
+ try{lakeClassroom(local,a,d,h,i)}finally{for(const ctx of bank)ctx.restore()}
+}
 function classroomDeck(p,a,z,front=1){
  const arc=(v)=>p(a+.18+(2.54+5.72*(1-(v/10.76)**2))*front,v,z);
  return [p(a-.65,-10.71,z),...range(-10.71,10.71,30,arc),p(a-.65,10.71,z)]
@@ -95,11 +104,11 @@ function lakeClassroom(p,a,d,h,i){
  let endPlane=[p(-a-1.53,-d-1.12,h),p(a+extra,-d-1.12,h),p(a+extra,d+1.12,h),p(-a-1.53,d+1.12,h)];
  overhang(endPlane,.69,season===3?'#f8f9ef':'#eee4cd','#c8b79b','#fff7df');
  const field=polygonAt(p,2*a-.36,2*d-.38,h+.15);
- polygon(field,season===3?'#dce8eb':'#a6adaf','#bfbbaa',.38);
+ polygon(field,season===3?'#dce8eb':'#99a9b4','#bfbbaa',.38);
  for(let v=-d+1.18;v<d-.15;v+=1.64){
   line([p(-a+.58,v,h+.19),p(a+.3,v,h+.19)],.22,'#eae7db78')
  }
- for(let u=-a+3;u<a-5;u+=8.22)line([p(u,-d+.46,h+.23),p(u,d-.46,h+.23)],.27,'#606e7540');
+ for(let u=-a+1.64;u<a-2.9;u+=full?2.42:7.26)line([p(u,-d+.46,h+.23),p(u,d-.46,h+.23)],.176,'#56687a69');
  for(let v=-d+.36;v<d+1;v+=2.85){
   line([p(a-2.7,v,h+.26),p(a+extra+.06,v,h+.26)],.89,'#8a836951');
   line([p(a-2.7,v,h+.52),p(a+extra+.06,v,h+.52)],.63,'#fff6e2')

@@ -1,5 +1,5 @@
 // 离线交换视角，只保留相机、季节与时间参数。
-const stepPages={steps:stairStart,cascade:stairStart+1,dance:15,east6:23,east7:24};
+const stepPages={steps:stairStart,cascade:stairStart+1,dance:15,east6:23,east7:24,annex2:annexStart,annex3:annexStart+1,annex4:annexStart+2};
 const modelName=i=>Object.keys(stepPages).find(k=>stepPages[k]===i)||'look-'+i;
 function encodeStudy(v=roomView){
  const id=studies[v.k][0],base='#'+modelName(id);

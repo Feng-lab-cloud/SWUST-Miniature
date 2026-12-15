@@ -40,7 +40,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     return {i,site:sites[i][0],x,y,roof,width,shade,cover,walkable:canStep(x,y),cost:stepCost(x,y)}
    })
   })
-  assert.equal(points.length,95)
+  assert.equal(points.length,98)
   const errors=points.filter(a=>a.roof>0||a.width>0||a.shade>=2||!a.walkable)
   if(errors.length)console.log(JSON.stringify(errors))
   assert.deepEqual(errors,[])

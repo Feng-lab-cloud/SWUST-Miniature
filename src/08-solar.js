@@ -86,8 +86,8 @@ function collectSunGeometry(area,q,mini){
  if(visible(1490,1010,172)){
   for(const [x,y,r,len] of lakeClassrooms){
    const p=project(x,y,r),a=len*.5,d=lakeDepth;
-   list.roofs.push([[p(a,-d-1.12),p(a+6.04,-d-1.12),p(a+6.04,d+1.12),p(a,d+1.12)],lakeRoofHeight]);
-   list.roofs.push([classroomDeck(p,a,0),6.94])
+   list.roofs.push([[p(a,-d-1.12),p(a+6.04,-d-1.12),p(a+6.04,d+1.12),p(a,d+1.12)],lakeRoofHeight*lakeMapScale]);
+   list.roofs.push([classroomDeck(p,a,0),6.94*lakeMapScale])
   }
   const route=curve(teachingPromenade);
   for(let j=0;j<route.len;j+=5.21){

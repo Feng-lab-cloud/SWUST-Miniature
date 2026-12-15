@@ -64,7 +64,8 @@ const sites=[
  ['校医院',1009,544,2.48,1007,542],
  ...addedSites.map(a=>a.slice(0,6))
 ];
-const stairStart=sites.length-stairSites.length,tourTotal=stairStart-residentialSites.length;
+const annexStart=sites.length-annexSites.length,stairStart=annexStart-stairSites.length,tourTotal=stairStart-residentialSites.length;
+const stairSite=i=>i>=stairStart&&i<annexStart;
 // 这里的说明只列出能由校图、现场指路牌或校方照片辨认的特征。
 // 用正式名称作为索引。游览顺序和旧存档中的出发地点编号相互兼容。
 const placeNotes={
@@ -158,7 +159,7 @@ function displayUi(t,l){
    if(i===1&&roam.active&&!bridgeOn)[u,v]=shoreStart;
    let a=(u-worldLeft)*cw/worldWidth,b=(v-worldTop)*ch/worldHeight;
    let nearMe=roam.active&&abs(a-(roam.x-worldLeft)*cw/worldWidth)<95&&abs(b-(floorY(roam.x,roam.y)-worldTop)*ch/worldHeight+36)<70;
-   let available=!nearMe&&(i<tourTotal||i>=stairStart||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
+   let available=!nearMe&&(i<tourTotal||stairSite(i)||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
    if(label.hidden===available)label.hidden=!available;
    if(available){label.style.left=round(a)+'px';label.style.top=round(b)+'px';used.push([a,b])}
   })
@@ -401,7 +402,9 @@ function filterPlaces(){
  [...$('kinds').children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===kindFilter)));
  [...$('places').children].forEach((button,i)=>{
   const {tab,words}=placeTerms[i];
-  const ok=(kindFilter==='全部'||tab===kindFilter)&&(!q||words.some(n=>matchesPlace(n,q))||matchesPlace(normalizePlace(button.lastChild.textContent),q));
+  // 单独输入东二、东三、东四时沿用原先的主楼快捷入口。
+  const matchMain=i<annexStart||!/^东[234]$/.test(q);
+  const ok=matchMain&&(kindFilter==='全部'||tab===kindFilter)&&(!q||words.some(n=>matchesPlace(n,q))||matchesPlace(normalizePlace(button.lastChild.textContent),q));
   button.hidden=!ok;if(ok){total++;match=i}
  });
  $('placeCount').textContent=q||kindFilter!=='全部'?total+' / '+sites.length:sites.length+' 处';

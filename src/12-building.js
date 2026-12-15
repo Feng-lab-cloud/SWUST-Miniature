@@ -78,7 +78,7 @@ function inspectSite(a,b){
  $('buildingName').textContent=name;$('buildingKind').textContent=type;$('buildingNote').textContent=note;
  $('walkFrom').textContent=i===1?'从湖岸出发':'从这里出发';
  $('showFront').hidden=!studyPlaces.has(i);
- $('showFront').textContent=i===15||i>=stairStart?'看台阶':'看正面';
+ $('showFront').textContent=i===15||stairSite(i)?'看台阶':'看正面';
  $('showFront').onclick=()=>openStudy(i);
  $('walkFrom').onclick=()=>startFromBuilding(i);
  $('seeBuilding').onclick=()=>{

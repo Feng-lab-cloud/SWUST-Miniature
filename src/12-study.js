@@ -4,7 +4,7 @@ const studies=[
  [2,'library',[-33,33,-28,43,38.4],'临湖正面'],
  [0,'eight',[-60,58,-13,28,20.7],'中央门廊'],
  [12,'lake',[-29,36,-11,11,26.7],'临湖一端'],
- [20,'lake',[-30,37,-11,11,26.7],'临湖一端'],
+ [20,'lake',[-30,36.5,-11,11,26.7],'临湖一端'],
  [21,'lake',[-33,40,-11,11,26.7],'临湖一端'],
  [22,'lake',[-35,42,-11,11,26.7],'临湖一端'],
  [7,'admin',[-50,66,-41,11,35],'玻璃转角'],
@@ -15,12 +15,13 @@ const studies=[
  [stairStart+1,'watersteps',[-59,66,-29,29,19.2],'东门一侧'],
  [15,'dance',[-39,39,-39,26,0],'下沉看台'],
  [23,'east6',[-50,50,-53,24,42.95],'平台一侧'],
- [24,'east7',[-50,50,-53,24,42.95],'平台一侧']
+ [24,'east7',[-50,50,-53,24,42.95],'平台一侧'],
+ ...annexSites.map((_,j)=>[annexStart+j,'annex',[-15.4,18.5,-11.5,11.5,10.48],'临湖一侧的低入口'])
 ];
 const studyPlaces=new Map(studies.map((t,k)=>[t[0],k]));
 function studyProjection(type,angle,slope){
  if(directSteps(type))return stepView(type,angle,slope);
- const r=type==='east6'||type==='east7'?PI+angle*(type==='east6'?.902:-.902):type==='arena'?-PI/2+angle*.872:type==='lake'||type==='admin'?PI/2-angle*1.187:type==='stacks'?PI+angle*.97:type==='eight'?angle*.39:angle*.952;
+ const r=type==='east6'||type==='east7'?PI+angle*(type==='east6'?.902:-.902):type==='arena'?-PI/2+angle*.872:type==='lake'||type==='admin'||type==='annex'?PI/2-angle*1.187:type==='stacks'?PI+angle*.97:type==='eight'?angle*.39:angle*.952;
  const co=cos(r),si=sin(r);
  const p=(u,v,z=0)=>[u*co-v*si,(u*si+v*co)*slope-z];
  p.turn=r;p.slope=slope;
@@ -82,9 +83,11 @@ function studyModel(p,which,type){
   case 'arena':gymBank(p);gymArena(p);break;
   case 'stacks':studyWest(p);break;
   case 'eight':studyEight(p);break;
+  case 'annex':drawShoreAnnex(p,which-annexStart);break;
   case 'lake':{
    const i=[12,20,21,22].indexOf(which);
-   lakeClassroom(p,lakeClassrooms[i][3]/2,lakeDepth,lakeRoofHeight,i);break
+   const a=lakeClassrooms[i][3]/2;
+   studyLakeRear(p,a,i);lakeClassroom(p,a,lakeDepth,lakeRoofHeight,i);break
   }
  }
 }
@@ -103,6 +106,11 @@ function studyBox(p,bounds,type){
   for(let u of [-33,33])for(let v of [-28,32])add(u,v,25.4);
   for(let i=0;i<36;i++)add(-3.08+22.9*cos(i*TAU/36),-2.16+22.9*sin(i*TAU/36),36.25);
   add(0,0,height);add(7,43,0)
+ }else if(type==='lake'){
+  const a=hi-8;
+  for(const u of [-a-1.6,a+6.25])for(const v of [-11.92,11.92])add(u,v,height);
+  for(const side of [-1,1])for(const [u,v] of lakeWingPlan(a,side))add(u,v,11.8);
+  for(let j=0;j<20;j++)add(-a-5.9+6.47*cos(j*PI/10),6.47*sin(j*PI/10),20.86)
  }else if(type==='admin'){
   for(let u of [-50,50])for(let v of [-10.5,10.5])add(u,v,32.6);
   for(let v of [-26,-7]){add(66,v,4);add(59,v,9)}
@@ -122,6 +130,7 @@ function studyLot(p,bounds,type){
   // 上口顺着看台转弯，坡脚一侧收短，避免舞池后方出现穿过地平线的整块铺装。
   return range(0,TAU,92,t=>p(42.6*cos(t),(sin(t)<0?42.6:25.8)*sin(t)))
  }
+ if(type==='lake')return polygonAt(p,2*(hi-8)+45,54,0,-7,0);
  return polygonAt(p,hi-lo+21,b-a+21,0,(lo+hi)/2,(a+b)/2)
 }
 function studyFloor(p,bounds,type,A,paving){
@@ -157,6 +166,13 @@ function studyFloor(p,bounds,type,A,paving){
    line([a,m,b],2.61,'#3b43452f');break
   }
   case 'arena':shadow(-1,0,110,57,16);break;
+  case 'lake':{
+   const a=hi-8;
+   shadow(0,0,2*a,21.4,h);shadow(-a-5.9,0,11.8,11.8,20.86);
+   for(const v of [-11.18,11.18])shadow(-a-12.15,v,18.55,19.66,11.8);
+   break
+  }
+  case 'annex':shadow(-.9,0,20,19.82,annexHeight);shadow(13,0,7,12,4.66);break;
   default:shadow(0,0,hi-8-lo,21.2,h)
  }
 }
@@ -194,6 +210,7 @@ function studyVisitors(p,frame,type,bounds){
  const [lo,hi,a,b]=bounds;
  // 站在入口侧的铺装上，给玻璃分格、门洞和台阶提供身高参照。
  const coords=type==='east6'||type==='east7'?[[9,-23,gateRise],[-13,-29,gateRise],[-14.61,-27.88,gateRise]]:directSteps(type)?sceneGuests(type):type==='library'?[[14,39.8],[-19,36.9],[-17.65,37.7]]:
+  type==='annex'?[[19.63,-4.4],[20.64,5.57],[21.51,6.38]]:
   type==='lake'?[[hi+3,-5],[hi+4,6.6],[hi+4.8,5.49]]:
   type==='admin'?[[63,1],[63,-22],[63.6,-23.6]]:
   type==='stacks'?[[19,-25],[-24,-29],[-25.43,-29.7]]:

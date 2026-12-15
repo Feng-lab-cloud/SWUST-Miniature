@@ -37,6 +37,7 @@ function areaName(x,y){
  if(x>=1600&&x<1809&&y>869&&y<958)return '东苑';
  if(x>=1755&&y>792&&y<1119)return '东区运动区';
  if(x>1620&&y>1102)return '东门';
+ if(x>=1320&&x<1370&&y>990&&y<1058)return '九洲湖畔';
  if(x<1370&&y>776&&y<1011)return '四海湖畔';
  if(x>1354&&x<1670&&y>937&&y<1062)return '九洲湖畔';
  if(y<916)return '东苑';

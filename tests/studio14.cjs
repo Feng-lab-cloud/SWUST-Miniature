@@ -115,7 +115,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      return {bad,hist}
     })
     assert.deepEqual(pass.bad,[])
-    console.log('15 scenes × 6 hours',pass.hist.join(','))
+    console.log(pass.hist.length+' scenes × 6 hours',pass.hist.join(','))
    }
    console.log(width+'x'+height,'brightness',checks.map(a=>a.lum).join(','),'PNG',w,h,'map, code, lights, saved photo and steps passed')
    await p.close()

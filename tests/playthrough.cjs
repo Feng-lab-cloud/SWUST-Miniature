@@ -63,6 +63,6 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   return {steps,spawned,blocked,stalled,invalid}
  })
  console.log('👣',trial,'photo',bytes.length,'errors',fail.length)
- assert.equal(trial.spawned,95);assert(trial.blocked>500);assert.equal(trial.invalid,0);assert.equal(fail.length,0)
+ assert.equal(trial.spawned,98);assert(trial.blocked>500);assert.equal(trial.invalid,0);assert.equal(fail.length,0)
  }finally{await browser.close()}
 })()

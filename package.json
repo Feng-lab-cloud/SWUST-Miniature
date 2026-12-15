@@ -1,6 +1,6 @@
 {
   "name": "swust-miniature",
-  "version": "14.0.0",
+  "version": "14.1.0",
   "private": true,
   "description": "西科校园 · 青义湖畔",
   "scripts": {
@@ -27,6 +27,7 @@
     "review": "node build.cjs && node tools/compare6.cjs both",
     "film:preview": "node build.cjs && node tools/film.cjs preview",
     "film": "node build.cjs && node tools/film.cjs && node tools/mix.cjs",
+    "atlas": "node build.cjs && node tools/atlas14.cjs",
     "studio": "node build.cjs && node tools/studio14.cjs",
     "postcard": "node build.cjs && node tools/shareposter13.cjs"
   },

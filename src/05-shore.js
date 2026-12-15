@@ -7,28 +7,8 @@ function easternTeaching(){
  for(let [i,[x,y,r,len]] of lakeClassrooms.entries()){
   const start=buildings.length;
   const p=project(x,y,r),a=len/2,h=lakeRoofHeight,d=lakeDepth,base=polygonAt(p,len,2*d);
-  // 远端围绕交通核分列的多边形小教室。
-  for(let s of [-1,1]){
-   let [u,v]=p(-a-8,s*10.9),width=12.4;
-   const q=project(u,v,r+.04),poly=range(0,TAU,8,t=>q(width*cos(t+.36),12*sin(t+.36)));
-   item(u,v-6,24,25,()=>{
-    for(let j=0;j<8;j++){
-     let l=poly[j],m=poly[j+1];if(l[0]<m[0])continue;
-     let face=wall(l,m,12,l[1]>m[1]?'#e1c3a2':'#a69183');occlude(face);
-     for(let z of [1,5,9]){
-      let A=mixPoint(l,m,.19),B=mixPoint(l,m,.81);
-      wall(A,B,z+1.76,'#405664',z);
-      if(glow&&j%3===0)wallGlow(rise(A,z+.14),rise(B,z+.14),1.45);
-      line([rise(l,z+2.05),rise(m,z+2.05)],.33,'#f8e9c9')
-     }
-    }
-    let top=poly.map(t=>rise(t,12));
-    polygon(top,season===3?'#e4e8eb':'#94a8b2','#faecd6',.82);occlude(top);
-    line(top.slice(0,5),.49,'#f6e3c0')
-   },v+7,poly,()=>shadeGround(poly,12)).actualHeight=12;
-  }
-  let [cx,cy]=p(-a-6,0);drum(cx,cy,7.4,4.3,20,3,'glass');
-  item(x,y-10,56,60,()=>lakeClassroom(p,a,d,h,i),max(...base.map(t=>t[1])),base,()=>shadeGround(base,h)).actualHeight=h;
+  addLakeRear(p,a,i,r);
+  item(x,y-10,56,60,()=>drawMapClassroom(p,y,a,d,h,i),max(...base.map(t=>t[1])),base,()=>shadeGround(base,h*lakeMapScale)).actualHeight=h*lakeMapScale;
   markBuildings(start,'东'+(i+1)+'教学楼',h);
   const balcony=p(a,0);
   const terrace=range(0,TAU,32,t=>[balcony[0]+9.5*cos(t),balcony[1]+4.65*sin(t)]);
@@ -37,6 +17,7 @@ function easternTeaching(){
    oval(...balcony,7.2,3.45,'#b8b39f')
   })
  }
+ addShoreAnnexes();
  lakeWalk()
 }
 
