@@ -71,7 +71,7 @@ function startFromBuilding(i){
  closeBuilding();openCloset();$('spawn').value=String(i)
 }
 function inspectSite(a,b){
- const i=buildingAt(...pointToWorld(a,b));
+ const i=pickSite(a,b);
  if(i<0){closeBuilding();return}
  const [name]=sites[i],[type,note]=siteInfo(i),card=$('buildingCard'),mark=$('buildingMark');
  clearTimeout(toastTimer);$('toast').hidden=true;
@@ -97,7 +97,7 @@ view.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.buttons)return;
  const ok=!roam.active&&!panel&&!transit&&!cam.overall&&!tourHandle&&!firstPaint&&!document.body.classList.contains('clean');
  if(!ok){view.classList.remove('pointing');hideTip();return}
- const hit=buildingAt(...pointToWorld(e.clientX,e.clientY));
+ const hit=pickSite(e.clientX,e.clientY);
  view.classList.toggle('pointing',hit>=0);pointTip(hit,e.clientX,e.clientY)
 });
 view.addEventListener('pointerleave',()=>view.classList.remove('pointing'));

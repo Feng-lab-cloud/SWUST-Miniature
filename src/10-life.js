@@ -95,18 +95,19 @@ function vehicle(x,y,r,ride,n){
  if(ride.bus){polygon(roof,'#fff0cb');polygon(polygonAt(p,w*.39,d*.58,h+.2),'#b9b5a3');line([p(-w*.36,0,h),p(-w*.36,1,h)],.94,'#e87536')}
  else{polygon(roof,ride.color);polygon(polygonAt(p,w*.67,d*.82,h+.12),'#547380');polygon(polygonAt(p,w*.34,d*.86,h+.49),ride.color)}
 }
-function drawLife(t,L){
+function drawLife(t,L,world=null){
  const {n,h}=L;frameLight=L;
  headlights.length=0;
- trainingCars(t,{h,n});
- for(let [x,y,phase,r] of ripples){
+ if(!world)trainingCars(t,{h,n});
+ if(!world)for(let [x,y,phase,r] of ripples){
   if(!visible(x,y,4)||!wet(x,y)||blocked(x,y))continue;
   let f=sin(phase+t*1.7+x*.13);if(f>.44)rect(x+sin(phase+t*.82),y,r,.31+.38*f,f>.92?'#ecffd5c9':'#d6fbee8a')
  }
  for(let [i,d] of ducks.entries()){
   for(let j=0;j<5;j++){
    let u=mod(t*2.8+(i?21:80)-j*4.8,d.len),[x,y,a]=d.at(u,sin(j*2.3)*1.45);
-   if(!visible(x,y,8)||!wet(x,y)||blocked(x,y))continue;
+   if(!visible(x,y,8)||!wet(x,y)||!world&&blocked(x,y))continue;
+   if(world){world.duck(x,y,a,j);continue}
    let dir=cos(a)>0?1:-1;
    for(let k of [-1,1])line([[x,y],[x-4*cos(a)+k*sin(a)*1.4,y-3*sin(a)-k*cos(a)*1.25]],.38,'#e3ffffb7');
    oval(x,y,1.84,.71,'#15586385');oval(x,y-.45,1.29,.71,j===0?'#fff6de':'#ffe393');rect(x+dir-.54,y-1.66,.97,1,j===0?'#33594a':'#fdefb3');rect(x+dir*1.62-.38,y-1.24,.86,.45,'#fa8842')
@@ -120,8 +121,9 @@ function drawLife(t,L){
   let travelDir=reverse?-dir:dir;
   let [x,y,angle]=a.at(bus?mod(v,a.len):reverse?2*a.len-mod(v,a.len*2):mod(v,a.len*2),travelDir*1.85);
   if(!bus){let dist=hypot(x-1008,(y-765)*1.66);if(dist<15){let f=15/max(.1,dist);x=1008+(x-1008)*f;y=765+(y-765)*f}}
-  if(!visible(x,y,14)||wet(x,y)||blocked(x,y-1)||blocked(x,y-3))continue;
+  if(!visible(x,y,14)||wet(x,y)||!world&&(blocked(x,y-1)||blocked(x,y-3)))continue;
   let bearing=angle+(travelDir<0?PI:0);
+  if(world){world.drive(x,y,bearing,r);continue}
   vehicle(x,y,bearing,r,n);
   if(n>.08)headlights.push([x,y,bearing,bus])
  }
@@ -138,6 +140,7 @@ function drawLife(t,L){
   let u=mod(a.start+a.dir*t*a.speed,a.a.len*2),back=u>a.a.len;
   let [x,y,r]=a.a.at(back?2*a.a.len-u:u,a.offset);
   if(!visible(x,y,26)||hypot(x-1008,(y-765)*1.67)<12||wet(x,y))continue;
+  if(world){world.walk(x,y,a,r,a.dir*(back?-1:1),t);continue}
   const groundY=y;y=floorY(x,groundY);
   if(!visible(x,y,6)||blocked(x,y-.5)||blocked(x,y-2.7)||blocked(x,y-4.2))continue;
   person(x,y,a,t,(cos(r)<0?-1:1)*a.dir*(back?-1:1));

@@ -135,8 +135,8 @@ const miniScale=min(518/W,296/H),miniLeft=(532-W*miniScale)/2,miniTop=(316-H*min
 function chart(){
  let el=$('chart'),g=use(el);g.fillStyle=paper;g.fillRect(0,0,532,316);if(!overview){g.font="22px sans-serif";g.fillStyle="#355040";g.fillText("正在绘制全景…",185,180);return}
  let f=miniScale;g.drawImage(overview.base,miniLeft,miniTop,W*f,H*f);
- g.lineWidth=3;g.strokeStyle='#fffbe2';g.strokeRect((worldLeft-leftEdge)*f+miniLeft,worldTop*f+miniTop,worldWidth*f,worldHeight*f);
- g.strokeStyle='#174941';g.lineWidth=1.5;g.strokeRect((worldLeft-leftEdge)*f+miniLeft,worldTop*f+miniTop,worldWidth*f,worldHeight*f);
+ g.lineWidth=3;g.strokeStyle='#fffbe2';g.beginPath();mapFrame(g,(worldLeft-leftEdge)*f+miniLeft,worldTop*f+miniTop,f);g.stroke();
+ g.strokeStyle='#174941';g.lineWidth=1.5;g.stroke();
  markWalkOnChart(g)
 }
 let chartView=null,labelsView=null;
@@ -148,17 +148,19 @@ function displayUi(t,l){
  }
  let mode=l.n>.51?1:0;if(lastMode!==mode){if(weather===0)$('weatherGlyph').innerHTML=svg(mode?'moon':'sun');$('sun').innerHTML=svg(mode?'moon':'sun');lastMode=mode}
  if(panel==='tour'){
-  const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
+  const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,orbit.active,orbit.yaw,orbit.pitch,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
   if(chartView!==key){chart();chartView=key}
  }else chartView=null;
- const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
+ const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
  if(showNames&&labelKey!==labelsView){
   let used=[],cw=view.clientWidth,ch=view.clientHeight;
+  const [selfX,selfY]=roam.active?mapPoint(roam.x,roam.y,surfaceHeight(roam.x,roam.y)):[0,0];
   [...$('labels').children].forEach((label,i)=>{
    let [name,x,y,z,u,v]=sites[i];
    if(i===1&&roam.active&&!bridgeOn)[u,v]=shoreStart;
-   let a=(u-worldLeft)*cw/worldWidth,b=(v-worldTop)*ch/worldHeight;
-   let nearMe=roam.active&&abs(a-(roam.x-worldLeft)*cw/worldWidth)<95&&abs(b-(floorY(roam.x,roam.y)-worldTop)*ch/worldHeight+36)<70;
+   let [a,b]=orbitSpot(i,u,v);
+   a*=cw/view.width;b*=ch/view.height;
+   let nearMe=roam.active&&abs(a-selfX*cw/view.width)<95&&abs(b-selfY*ch/view.height+36)<70;
    let available=!nearMe&&(i<tourTotal||stairSite(i)||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
    if(label.hidden===available)label.hidden=!available;
    if(available){label.style.left=round(a)+'px';label.style.top=round(b)+'px';used.push([a,b])}
@@ -215,7 +217,7 @@ function beginTour(mode){
 }
 function updateTour(dt){
  if(!tourHandle||tourPaused||transit||panel||!activeLayer||activeLayer.season!==season)return;
- const p=cameraPlan(cam.x,cam.y,cam.zoom);if(p?!layerReady(activeLayer,p):!activeLayer.mini)return;
+ const p=cameraPlan(cam.x,cam.y,cam.zoom);if(orbit.active?!orbit.ready:p?!layerReady(activeLayer,p):!activeLayer.mini)return;
  const duration=tourHandle===2?6.5:5.8;
  tourElapsed+=dt;
  const f=clamp(tourElapsed/duration);
@@ -235,12 +237,16 @@ $('routeExit').onclick=stopTour;
 $('walkTour').onclick=()=>beginTour(1);
 $('seasonTour').onclick=()=>beginTour(2);
 function endReel(){if(tourHandle===2)stopTour()}
-function interact(){hideTip();closeBuilding();insetFocus=-1;
- if(panel)toggle();transit=null;if(tourHandle)stopTour();if(cam.overall){cam.y=worldTop+worldHeight*.5;cam.overall=false}dirty=true
+function interact(){orbit.ease=null;hideTip();closeBuilding();insetFocus=-1;
+ if(panel)toggle();transit=null;if(tourHandle)stopTour();if(cam.overall){
+  if(orbit.active){[cam.x,cam.y]=orbit.pose.ground(view.width*.5,view.height*.5)}
+  else cam.y=worldTop+worldHeight*.5;
+  cam.overall=false;viewport()
+ }dirty=true
 }
-function travel(x,y,z,overall=false){hideTip();closeBuilding();rememberInset(x,y);
+function travel(x,y,z,overall=false){orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
  if(panel)toggle();cam.overall=overall;
- let toZ=clamp(z,fitScale/baseScale,5);
+ let toZ=clamp(z,minMapZoom(),5);
  let distance=hypot(x-cam.x,y-cam.y),sweep=clamp((distance-65)/950);
  let duration=clamp(380+distance*.78+abs(Math.log(toZ/cam.zoom))*200,430,1380);
  transit={x:cam.x,y:cam.y,z:cam.zoom,toX:x,toY:y,toZ,sweep,start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration};
@@ -249,22 +255,23 @@ function travel(x,y,z,overall=false){hideTip();closeBuilding();rememberInset(x,y
 function moveCamera(t){
  let m=transit,f=m.duration?clamp((t-m.start)/m.duration):1,r=f*f*(3-2*f);
  cam.x=lerp(m.x,m.toX,r);cam.y=lerp(m.y,m.toY,r);
- cam.zoom=max(fitScale/baseScale,Math.exp(lerp(Math.log(m.z),Math.log(m.toZ),r))/(1+1.37*m.sweep*sin(r*PI)));
+ cam.zoom=max(minMapZoom(),Math.exp(lerp(Math.log(m.z),Math.log(m.toZ),r))/(1+1.37*m.sweep*sin(r*PI)));
  if(f>=1)transit=null
 }
 function jump(i,show=true){
  if(roam.active){chooseWalkTarget(siteSpot(i),walkLabel(i));return}
  let [name,x,y,z]=sites[i];
  if(innerHeight>innerWidth){x=lerp(x,sites[i][4],.48);z*=.9}
- focusPlace(x,y,z);insetFocus=i;if(show)showPlace(i)
+ [x,y]=orbitFocus(i,x,y);focusPlace(x,y,z);insetFocus=i;if(show)showPlace(i)
 }
 function fullView(){if(roam.active){stopInputs();detachWalker()}stopTour();travel(middleX,723,fitScale/baseScale,true);toast(roam.active?(roam.mode==='walk'?'点选地点步行前往':'点选地点直接到达'):'全校鸟瞰 · 点选位置看近景')}
 function home(){if(roam.active){centerWalker();return}stopTour();travel(1194,866,1.235)}
 function pinch(f,x=innerWidth/2,y=innerHeight/2){
- interact();let old=cam.zoom,lock=roam.active&&roam.follow;cam.zoom=clamp(old*f,lock?.68:fitScale/baseScale,5);
+ interact();let old=cam.zoom,lock=roam.active&&roam.follow;cam.zoom=clamp(old*f,lock?.68:minMapZoom(),5);
  if(lock){roam.walkZoom=cam.zoom;x=innerWidth/2;y=innerHeight/2}
  let ratio=view.width/innerWidth/baseScale*(1/old-1/cam.zoom);
- cam.x+=(x-innerWidth/2)*ratio;cam.y+=(y-innerHeight/2)*ratio;viewport();redrawAt=performance.now()+122
+ const [dx,dy]=panDelta((x-innerWidth/2)*ratio,(y-innerHeight/2)*ratio);
+ cam.x+=dx;cam.y+=dy;viewport();redrawAt=performance.now()+122
 }
 let pointers=new Map(),previewTap=null,roofTap=null,ignoreDoubleUntil=0;
 function focusPlace(x,y,z){
@@ -273,9 +280,10 @@ function focusPlace(x,y,z){
  let zy=.412*view.height/(baseScale*max(1,min(y-99,1353-y)));
  travel(x,y,max(z,min(2.35,max(zx,zy))))
 }
-function pointToWorld(x,y){return [worldLeft+x*worldWidth/view.clientWidth,worldTop+y*worldHeight/view.clientHeight]}
+function pointToWorld(x,y){return orbit.active?orbitPoint(x,y):[worldLeft+x*worldWidth/view.clientWidth,worldTop+y*worldHeight/view.clientHeight]}
 let previousPress=null,doubleInView=false;
 view.onpointerdown=e=>{
+ if(orbit.drag||startTurn(e))return;
  // 触屏在不同地点先后点按相同的屏幕位置也可能产生原生双击。
  if(!pointers.size&&e.button===0){
   doubleInView=!!previousPress&&abs(cam.x-previousPress.x)<1&&abs(cam.y-previousPress.y)<1&&abs(cam.zoom-previousPress.zoom)<.002;
@@ -294,6 +302,7 @@ view.onpointerdown=e=>{
  view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
 };
 view.onpointermove=e=>{
+ if(dragTurn(e))return;
  let a=pointers.get(e.pointerId);if(!a)return;
  if(roam.active&&updateWalkTap(e))return;
  if(roofTap){
@@ -306,14 +315,16 @@ view.onpointermove=e=>{
  }
  let b=[...pointers.values()].find(p=>p!==a);
  if(b){
-  const gap=k=>hypot(k.clientX-b.clientX,k.clientY-b.clientY);
-  pinch((1+gap(e))/(1+gap(a)),(e.clientX+b.clientX)/2,(e.clientY+b.clientY)/2)
+  twistTouch(a,b,e);pointers.set(e.pointerId,e);return
  }
- let q=view.width/view.clientWidth/scale/(b?2:1);
- cam.x+=(a.clientX-e.clientX)*q;cam.y+=(a.clientY-e.clientY)*q;
+ let q=view.width/view.clientWidth/scale;
+ const [dx,dy]=panDelta((a.clientX-e.clientX)*q,(a.clientY-e.clientY)*q);
+ cam.x+=dx;cam.y+=dy;
  pointers.set(e.pointerId,e);viewport();redrawAt=performance.now()+125;dirty=true
 };
 view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+ if(endTurn(e))return;
+ if(pointers.size<=2)orbit.twist=null;
  endWalkTap(e);
  if(previewTap?.id===e.pointerId){
   const tap=previewTap;previewTap=null;
@@ -332,7 +343,7 @@ view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
  }
 };
 const hitCtx=use(makeCanvas(1,1));
-view.onwheel=e=>{e.preventDefault();pinch(Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-280,280)*.00158),e.clientX,e.clientY)};
+view.onwheel=e=>{e.preventDefault();if(e.shiftKey){turnMap(0,-Math.sign(e.deltaY||e.deltaX)*4,true);return}pinch(Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-280,280)*.00158),e.clientX,e.clientY)};
 view.ondblclick=e=>{if(doubleInView&&!roam.active&&performance.now()>ignoreDoubleUntil)pinch(1.65,e.clientX,e.clientY)};
 $('plus').onclick=()=>pinch(1.32);$('minus').onclick=()=>pinch(1/1.32);$('home').onclick=home;
 $('brand').onclick=()=>toggle('tour');$('weather').onclick=()=>toggle('weatherChoices');$('about').onclick=()=>toggle('info');
@@ -481,8 +492,9 @@ document.addEventListener('keydown',e=>{
  if(closet.open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(!$('buildingCard').hidden){closeBuilding();return}if(panel)toggle();else{stopTour();clearUi(false)}return}
  if(e.target.id==='placeQuery'||e.target.id==='sceneCode'||(e.target.type==='range'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key))||(e.target.tagName==='BUTTON'&&e.key===' '))return;
+ if(!room.open&&mapKeys(e))return;
  let k=e.key.toLowerCase(),dx=(k==='arrowright')-(k==='arrowleft'),dy=(k==='arrowdown')-(k==='arrowup');
- if(dx||dy){e.preventDefault();interact();cam.x+=dx*worldWidth*.1;cam.y+=dy*worldHeight*.1;redrawAt=performance.now()+90;return}
+ if(dx||dy){e.preventDefault();interact();const [u,v]=panDelta(dx*worldWidth*.1,dy*worldHeight*.1);cam.x+=u;cam.y+=v;redrawAt=performance.now()+90;return}
  let keyMap={'b':'about','m':'brand','l':'tags','h':$('show').hidden?'clean':'show','home':'home','r':'seasonTour','t':'tilt','+':'plus','=':'plus','-':'minus',' ':'play'};
  if(roam.active&&k==='r')return;
  if(keyMap[k]){e.preventDefault();$(keyMap[k]).click()}
@@ -500,7 +512,7 @@ async function saveCampusPng(canvas,filename){
 }
 $('snap').onclick=async()=>{
  try{
-  if(seekingLight||!activeLayer||activeLayer.season!==season||transit||dirty||(!cam.overall&&cameraPlan(cam.x,cam.y,cam.zoom)&&activeLayer.mini)){toast('画面正在加载，请稍后保存');return}
+  if(seekingLight||orbit.ease||!activeLayer||activeLayer.season!==season||transit||dirty||(orbit.active?(!orbit.ready||orbit.land.season!==season):!cam.overall&&cameraPlan(cam.x,cam.y,cam.zoom)&&activeLayer.mini)){toast('画面正在加载，请稍后保存');return}
   let filename='SWUST-'+S0[season]+'-'+$('clock').textContent.replace(':','')+'.png';
   await saveCampusPng(view,filename);
   toast('已生成校园截图')

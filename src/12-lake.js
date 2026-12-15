@@ -18,7 +18,7 @@ function insetCaption(){
  if(!transit&&!roam.active&&cam.zoom>=1){
   if(insetFocus>=0)return sites[insetFocus][0];
   if(cam.zoom>=1.6){
-   const i=buildingAt(cam.x,cam.y);
+   const i=orbit.active?pickSite(view.clientWidth*.5,view.clientHeight*.5):buildingAt(cam.x,cam.y);
    if(i>=0)return sites[i][0]
   }
  }
@@ -56,14 +56,15 @@ function updateInset(){
   insetImage=overview;lastMapXY=null;$('inset').hidden=false
  }
  const caption=insetCaption();
- const key=[x,y,w,h,a,b,caption,roam.active,roam.next,roam.goal?.[0],roam.goal?.[1],roam.route.length,roam.nearest].join(',');
+ const key=[x,y,w,h,a,b,caption,orbit.active,orbit.yaw,orbit.pitch,roam.active,roam.next,roam.goal?.[0],roam.goal?.[1],roam.route.length,roam.nearest].join(',');
  if(key===lastMapXY&&insetRoute===roam.route)return;
  insetRoute=roam.route;
  lastMapXY=key;
  const g=miniCtx;g.drawImage(mapCache,0,0);
- g.fillStyle='#16302e20';g.beginPath();g.rect(0,0,iiWidth,iiHeight);g.rect(x,y,w,h);g.fill('evenodd');
- g.lineWidth=7;g.strokeStyle='#15382bc7';g.strokeRect(x,y,w,h);
- g.lineWidth=4;g.strokeStyle='#fffbe8';g.strokeRect(x,y,w,h);
+ g.fillStyle='#16302e20';g.beginPath();g.rect(0,0,iiWidth,iiHeight);mapFrame(g,x,y,iiRatio);g.fill('evenodd');
+ g.beginPath();mapFrame(g,x,y,iiRatio);
+ g.lineWidth=7;g.strokeStyle='#15382bc7';g.stroke();
+ g.lineWidth=4;g.strokeStyle='#fffbe8';g.stroke();
  if(roam.active&&roam.goal){
   const [u,v]=[sx(roam.goal[0]),sy(roam.goal[1])];
   if(roam.route.length){

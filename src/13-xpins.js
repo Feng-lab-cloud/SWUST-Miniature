@@ -60,7 +60,7 @@ function refreshStudyPin(){
 }
 function pinScene(model){
  const notify=msg=>model?modelNotice(msg):toast(msg,2500);
- if(model?roomFrame||!room.open:(!activeLayer||transit||seekingLight||activeLayer.season!==season||activeLayer.mini&&!cam.overall&&!!cameraPlan(cam.x,cam.y,cam.zoom))){
+ if(model?roomFrame||!room.open:(!activeLayer||orbit.ease||transit||seekingLight||activeLayer.season!==season||(orbit.active?(!orbit.ready||orbit.land.season!==season):activeLayer.mini&&!cam.overall&&!!cameraPlan(cam.x,cam.y,cam.zoom)))){
   notify('画面正在加载，请稍后收藏');return
  }
  const code=model?encodeStudy():encodeView();

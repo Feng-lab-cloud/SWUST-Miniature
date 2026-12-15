@@ -47,6 +47,13 @@ function workerEntry(){
    if(first){prepareWorld();first=false}
    season=req.season;weather=req.weather;
    if(season!==lastSeason){textures();spriteBank.clear();lastSeason=season}
+   if(req.orbit){
+    const m=orbitTerrain(req.q);
+    m.base=m.base.transferToImageBitmap();m.atlas=m.atlas.transferToImageBitmap();
+    const transfer=[m.base,m.atlas,m.trees.buffer];
+    if(initial){m.trunks=trunkList();transfer.push(m.trunks.buffer)}
+    self.postMessage({...m,orbit:true},transfer);return
+   }
    let start=performance.now();
    let out=bake(req.area,req.q,req.mini,req.walking);
    let day=out.base.transferToImageBitmap(),night=out.night.transferToImageBitmap();
@@ -107,8 +114,9 @@ function initLandscape(){
   painter.onmessage=({data:layer})=>{
    if(layer.failure){useFallback(layer.failure);return}
    const task=busy;busy=null;
-   if(!layer.mini&&task)typicalBake=lerp(typicalBake,clamp(layer.elapsed,48,520),.53);
    if(layer.trunks){walkTrees=layer.trunks;delete layer.trunks}
+   if(layer.orbit){finishOrbitMap(layer);return}
+   if(!layer.mini&&task)typicalBake=lerp(typicalBake,clamp(layer.elapsed,48,520),.53);
    if(layer.sunFrame){rememberLight(layer,layer.sunFrame);delete layer.sunFrame}
    cached(layer);renderTimes.push(layer.elapsed);if(renderTimes.length>14)renderTimes.shift();
    if(layer.season===season){
@@ -140,6 +148,7 @@ function viewCenterX(x,span){
  return clamp(x,min(middleX,west),max(middleX,rightEdge-inset))
 }
 function viewport(){
+ if(orbit.active){orbitBounds();return}
  scale=baseScale*cam.zoom;
  worldWidth=view.width/scale;worldHeight=view.height/scale;
  const paddingY=worldHeight*.09;
@@ -158,7 +167,7 @@ function resize(){
  if(width<height)baseScale=min(baseScale,view.width/292);
  fitScale=min(view.width/(W+110),view.height/1468,view.height*max(.48,1-140/height)/1240);
  if(cam.overall){cam.zoom=fitScale/baseScale;cam.x=middleX;cam.y=715}
- cam.zoom=clamp(cam.zoom,fitScale/baseScale,5);
+ cam.zoom=clamp(cam.zoom,minMapZoom(),5);
  viewport();redrawAt=0
 }
 function canDraw(layer){
@@ -406,6 +415,7 @@ function drawLayer(layer,isNight=false){
 }
 
 function paint(now){
+ if(orbit.active){paintOrbit(now);return}
  viewport();activeLayer=cameraLayer(now);if(!activeLayer)return;c=screenCtx;
  c.setTransform(scale,0,0,scale,-worldLeft*scale,-worldTop*scale);
  box={x:worldLeft,y:worldTop,w:worldWidth,h:worldHeight};quality=scale;
@@ -424,7 +434,9 @@ function frame(t){
  requestAnimationFrame(frame);if(document.hidden||room.open||!hasViewport())return;
  let dt=clamp((t-previous)/1000,0,.12);
  previous=t;
- if(!transit&&!dirty&&t-lastPaint<13)return;
+ if(!transit&&!dirty&&!orbit.ease&&t-lastPaint<13)return;
+ if(orbit.active&&!dirty&&!transit&&!auto&&!roam.active&&!orbit.ease&&t-lastPaint<(orbit.software?53:23))return;
+ if(orbit.ease)stepOrbitTween(t);
  dt=clamp((t-lastPaint)/1000,0,.15);lastPaint=t;
  if(tourHandle)updateTour(dt);
  if(ambient)simTime+=dt;
@@ -432,6 +444,7 @@ function frame(t){
  if(transit){moveCamera(t);dirty=true}
  if(roam.active)moveSteps(dt);
  if(!ambient&&!auto&&!transit&&!dirty&&t>redrawAt+170&&activeLayer&&!busy&&activeLayer.season===season&&overview?.season===season){
+  if(orbit.active&&orbit.ready&&orbit.land?.season===season&&orbit.lastFrame>=orbit.hot&&orbit.settled)return;
   let target=cameraPlan(cam.x,cam.y,cam.zoom);
   if(target?layerReady(activeLayer,target):activeLayer.mini)return
  }

@@ -86,7 +86,8 @@ function centerWalker(instant=false){
 }
 function detachWalker(){
  if(!roam.active||!roam.follow)return;
- roam.follow=false;syncWalkerUI()
+ if(orbit.active&&orbit.pose&&!cam.overall){[cam.x,cam.y]=orbit.pose.ground(view.width*.5,view.height*.5)}
+ roam.follow=false;if(orbit.active)viewport();syncWalkerUI()
 }
 function chooseWalkTarget(pos,label=''){
  if(!roam.active)return;
@@ -157,6 +158,7 @@ function moveSteps(dt){
  if(manual){if(roam.goal||!roam.follow)requestManual();dx/=input;dy/=input}
  let fast=roam.run||roam.keys.has('shift'),budget=walkPace(fast)*dt*(manual?min(1,input):1);
  if(manual){
+  [dx,dy]=panDelta(dx,dy);
   let proj=hypot(dx,dy/.73);
   while(budget>.00001){
    let part=min(.44,budget);budget-=part;
@@ -182,7 +184,9 @@ function moveSteps(dt){
   roam.stall=0;roam.steps+=d;
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);
   roam.phase=mod(roam.phase+d*(fast?1.04:1.49),8);roam.fast=fast;rememberFeet(sx,sy,d);
-  if(abs(sx)>.01||abs(sy)>.01)roam.face=abs(sx)>abs(sy)*.94?(sx>0?1:3):(sy>0?0:2);
+  const p=orbit.active&&orbit.pose;
+  const fx=p?p.a*sx-p.b*sy/AXIS_Y:sx,fy=p?(p.b*sx+p.a*sy/AXIS_Y)*p.s:sy;
+  if(abs(fx)>.01||abs(fy)>.01)roam.face=abs(fx)>abs(fy)*.94?(fx>0?1:3):(fy>0?0:2);
   roam.wave=0;dirty=true;
   if(roam.follow){
    let destX=roam.x,destY=floorY(roam.x,roam.y)-3.4;

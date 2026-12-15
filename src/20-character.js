@@ -30,23 +30,23 @@ function playerPixelSize(dpr){
 // 在限定视野内按楼体和树冠的遮挡层拆分路线。小地图和远景保留全线。
 function drawGroundTrail(dpr,far){
  const underlay=new Path2D(),pavement=far?null:new Path2D();
- let x=roam.x,y=roam.y,X=(x-worldLeft)*scale,Y=(floorY(x,y)-worldTop)*scale;
+ let x=roam.x,y=roam.y,[X,Y]=mapPoint(x,y,surfaceHeight(x,y));
  const nearSq=(34*dpr)**2,margin=6*dpr+20*scale;
  underlay.moveTo(X,Y);
  for(let i=roam.next;i<roam.route.length;i++){
-  const [u,v]=roam.route[i],U=(u-worldLeft)*scale,V=(floorY(u,v)-worldTop)*scale;
+  const [u,v]=roam.route[i],[U,V]=mapPoint(u,v,surfaceHeight(u,v));
   const visiblePart=min(U,X)<view.width+margin&&max(U,X)>-margin&&min(V,Y)<view.height+margin&&max(V,Y)>-margin;
   if(!visiblePart){underlay.lineTo(U,V)}
   else{
    const dx=u-x,dy=v-y,n=max(1,ceil(hypot(dx,dy)*(far?.34:min(activeLayer.mq||1,1.5))));
-   let on=false,a=X,b=Y,prevHeight=y-worldTop-Y/scale;
+   let on=false,a=X,b=Y,prevHeight=surfaceHeight(x,y);
    for(let j=1;j<=n;j++){
     const px=x+dx*j/n,py=y+dy*j/n,height=surfaceHeight(px,py);
-    const nextA=(px-worldLeft)*scale,nextB=(py-height-worldTop)*scale;
+    const [nextA,nextB]=mapPoint(px,py,height);
     const elevated=height>.01||height<-.01||abs(prevHeight)>.01;
     if(elevated||j===n)underlay.lineTo(nextA,nextB);
     if(!far){
-     const bright=((px-roam.x)**2+(py-roam.y)**2)*scale*scale<=nearSq||!blocked(px,py-height);
+     const bright=((px-roam.x)**2+(py-roam.y)**2)*scale*scale<=nearSq||orbit.active||!blocked(px,py-height);
      if(on!==bright){if(bright)pavement.moveTo(a,b);else pavement.lineTo(a,b);on=bright}
      if(on&&(elevated||j===n))pavement.lineTo(nextA,nextB)
     }
@@ -68,22 +68,22 @@ function walkInk(L){
  if(!roam.active)return;
  let x=roam.x,y=floorY(roam.x,roam.y);
  const dpr=view.width/view.clientWidth;
- const locX=(x-worldLeft)*scale,locY=(y-worldTop)*scale;
+ const [locX,locY]=mapPoint(x,roam.y,surfaceHeight(x,roam.y));
  const onMap=locX>-49*dpr&&locX<view.width+49*dpr&&locY>-20*dpr&&locY<view.height+80*dpr;
  const far=cam.overall||scale/dpr<1.25;
  const px=playerPixelSize(dpr);
- const hidden=blocked(x,y-.3)&&blocked(x,y-2.65);
+ const hidden=!orbit.active&&blocked(x,y-.3)&&blocked(x,y-2.65);
  c.save();c.resetTransform();c.lineJoin='round';c.lineCap='round';
  if(roam.goal){
   if(roam.route.length)drawGroundTrail(dpr,far);
-  let tx=(roam.goal[0]-worldLeft)*scale,ty=(floorY(...roam.goal)-worldTop)*scale;
+  let [tx,ty]=mapPoint(...roam.goal,surfaceHeight(...roam.goal));
   c.save();c.translate(tx,ty);c.scale(dpr,dpr);
   oval(0,0,10.5,4.5,'#1948358c');oval(0,-.5,8,3.4,'#ffea83');oval(0,-.5,4.3,1.74,'#257956');
   rect(-1,-21,2,20,'#183a31');polygon([[0,-22],[16,-18],[.4,-12]],'#ffb434','#27453c',1.5);c.restore()
  }
  if(onMap){
   c.translate(round(locX),round(locY));c.scale(px,px);
-  const bulb=lampAt(x,y,L),lightAtFoot=far?1:incidentAt(x,y);
+  const bulb=orbit.active?orbitLamp(x,roam.y,L):lampAt(x,y,L),lightAtFoot=far?1:incidentAt(x,y);
   if(!hidden&&!far)pedestrianShadow(0,0,30,L,false,lightAtFoot,bulb);
   if(hidden){
    halo(0,-14,19,'#fffcdb',c,1)

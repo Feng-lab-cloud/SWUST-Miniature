@@ -83,7 +83,7 @@ function roofBox(p,x,y,z,w,d,h,palette=['#a7998e','#757275','#eee0c3']){
 function block(x,y,w,d,fl,r=0,theme=0,style='rib',opts={}){
  const p=project(x,y,r),h=opts.h||fl*4.24+1.6,base=polygonAt(p,w,d),sz=(w+d)*.52+10,pal=style==='tile'&&theme===2?sides[theme].map((v,i)=>i>=4?color(v,'#ecc493',hash(round(x*7+y*2))*.38):v):sides[theme],top=base.map(a=>rise(a,h));
  let depth=opts.depth??max(...base.map(a=>a[1]));const steep=style==='tile',small=style==='shed';
- item(x,y-h*.43,sz,sz*.65+h,()=>{
+ const body=item(x,y-h*.43,sz,sz*.65+h,()=>{
   for(let i=0;i<4;i++){
    let a=base[i],b=base[(i+1)%4];
    if(a[0]<b[0]-.08||abs(a[0]-b[0])<.08)continue;
@@ -136,7 +136,8 @@ function block(x,y,w,d,fl,r=0,theme=0,style='rib',opts={}){
     }
    }
   }
- },depth,base,()=>shadeGround(base,h)).actualHeight=h
+ },depth,base,()=>shadeGround(base,h));
+ body.actualHeight=h;body.volume={x,y,w,d,fl,r,theme,style}
 }
 function wing(x1,y1,x2,y2,d,fl,theme,style,opts){
  let dx=x2-x1,dy=(y2-y1)/.578;block((x1+x2)/2,(y1+y2)/2,hypot(dx,dy),d,fl,atan2(dy,dx),theme,style,opts)

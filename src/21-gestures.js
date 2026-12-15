@@ -5,7 +5,8 @@ function rememberFeet(dx,dy,d){
  roam.footAt=roam.steps+(roam.fast?2.7:2.1);
  const a=atan2(dy,dx),s=roam.rightFoot?.51:-.51;
  roam.rightFoot=!roam.rightFoot;
- roam.prints.push({x:roam.x-dy*s/d,y:floorY(roam.x-dy*s/d,roam.y+dx*s/d),a,t:roam.ticks,w:weather});
+ const x=roam.x-dy*s/d,ground=roam.y+dx*s/d;
+ roam.prints.push({x,ground,y:floorY(x,ground),a,t:roam.ticks,w:weather});
  if(roam.prints.length>28)roam.prints.shift()
 }
 function drawPrints(){

@@ -1,2 +1,3 @@
 setupWalkControls();
+setupOrbitControls();
 start();

@@ -89,6 +89,11 @@ function endWalkTap(e){
  if(p.closed||e.type!=='pointerup'||hypot(p.x-e.clientX,p.y-e.clientY)>9)return;
  let [x,y]=pointToWorld(p.x,p.y);
  if(cam.overall){chooseWalkTarget([x,y]);return}
+ if(orbit.active){
+  const i=pickSite(p.x,p.y,true);
+  if(i>=0)startTrail(...siteSpot(i),walkLabel(i));else startTrail(...orbitWalkPoint(p.x,p.y));
+  return
+ }
  const contact=targetGroundY(x,y);
  if(abs(contact-y)>.115){startTrail(x,contact);return}
  const i=buildingAt(x,y,true);

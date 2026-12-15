@@ -2,7 +2,8 @@
 const short=n=>Number(n.toFixed(4));
 function encodeView(){
  return '#'+[short(cam.x),short(cam.y),short(cam.zoom)].join(',')+
- '&t='+short(floor(minutes)/60)+'&s='+season+'&w='+weather+'&d='+Number(useTilt)+'&l='+Number(showNames)+'&o='+Number(!!cam.overall)
+ '&t='+short(floor(minutes)/60)+'&s='+season+'&w='+weather+'&d='+Number(useTilt)+'&l='+Number(showNames)+'&o='+Number(!!cam.overall)+
+ (orbit.active?'&r='+(short(orbit.yaw)%360)+'&p='+short(orbit.pitch):'')
 }
 function decodeView(raw){
  let hash=String(raw).trim().split('#').pop();
@@ -14,12 +15,12 @@ function decodeView(raw){
  if(x<leftEdge||x>rightEdge||y<0||y>H||z<=0||z>5)return;
  const seen=new Set(),opts={t:minutes/60,s:season,w:weather,d:1,l:0,o:0};
  for(let entry of pairs){
-  if(!/^(?:t=\d{1,2}(?:\.\d{1,6})?|[sw]=[0-3]|[dlo]=[01])$/.test(entry))return;
+  if(!/^(?:t=\d{1,2}(?:\.\d{1,6})?|[sw]=[0-3]|[dlo]=[01]|[rp]=\d{1,3}(?:\.\d{1,4})?)$/.test(entry))return;
   let [k,val]=entry.split('=');
   if(seen.has(k))return;
   seen.add(k);opts[k]=Number(val)
  }
- if(opts.t<0||opts.t>=24)return;
+ if(opts.t<0||opts.t>=24||opts.r>=360||opts.p<22||opts.p>72||seen.has('r')!==seen.has('p'))return;
  return {x,y,z,...opts}
 }
 function receiveView(raw,initial=false){
@@ -28,13 +29,14 @@ function receiveView(raw,initial=false){
  if(roam.active)leaveWalk(true);
  stopTour();transit=null;playTime(false);
  const {x,y,z,t,s,w,d,l,o}=pos;
+ orbit.ease=null;configureOrbit(pos.r,pos.p);
  minutes=min(1439,round(60*t));
  let switched=season!==s;season=s;seasonUI();changeWeather(w);
  useTilt=!!d;$('tilt').setAttribute('aria-pressed',String(useTilt));
  if(showNames!==!!l)$('tags').click();
  if(initial){
   rememberInset(x,y);
-  cam.x=o?middleX:x;cam.y=o?722:y;cam.zoom=o?fitScale/baseScale:clamp(z,fitScale/baseScale,5);cam.overall=!!o;
+  cam.x=o?middleX:x;cam.y=o?722:y;cam.zoom=o?fitScale/baseScale:clamp(z,minMapZoom(),5);cam.overall=!!o;
   viewport()
  }else{
   travel(o?middleX:x,o?722:y,o?fitScale/baseScale:z,!!o);
