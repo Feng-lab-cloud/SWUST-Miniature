@@ -33,16 +33,8 @@ function orbitLandmarks(mesh){
  circle(1613,991.9,3.46,36.73,38.21,ivory,glass);
  mark(3);
  const gym=project(1994,1044,-.72);
- const ellipse=(u,v)=>range(0,TAU,54,a=>gym(u*cos(a),v*sin(a)));
- prism(ellipse(50,23),0,16.5,'#b69873',light,1,3);
- prism(ellipse(50.34,23.14),16.48,23.13,'#6796a2',metal,2,2);
- for(let j=0;j<46;j++){
-  const u=-56+j*112/46,v=u+112/46;
-  const at=(x,s)=>[...gym(x,s*(27.7-7.84*(x/56)**2)),23.42+6.4*(x/56)**2];
-  const l=at(u,-1),r=at(v,-1),m=at(v,1),n=at(u,1);
-  gable([l,r,m,n],j%2?'#bfc7c3':'#cfd4c7');
-  for(let [a,b] of [[l,r],[m,n]])gable([a,b,[b[0],b[1],a[2]-1],[a[0],a[1],a[2]-1]],ivory)
- }
+ orbitArena(mesh,gym);
+ orbitGymBank(mesh,gym);
  for(let i=0;i<2;i++){
   mark(23+i);
   const q=twinMap(i);
@@ -137,7 +129,7 @@ function orbitStairs({prism,tile,circle,rail,gable,mark}){
  flight((u,v)=>library(v,u),libFlights,-7.16,7.16);
  tile(library,0,32.12,14.33,4.61,0,4.67,stone,ivory);
  mark(11);flight((u,v)=>west(v,-u),westFlights,-24.88,6.72);
- mark(3);for(const sign of [-1,1])flight((u,v)=>gym(-u,v*sign),gymFlights,7.58,29.71);
+ mark(3);for(const sign of [-1,1])flight((u,v)=>gym(-u,v*sign),gymFlights,6.52,15.94);
  mark(15);
  const center=(t,r,z)=>[1186+cos(t)*r,866.5+sin(t)*r*.575,z];
  const ray=(t,r)=>center(t,r,danceLevel(r,t));

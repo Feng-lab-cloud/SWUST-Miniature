@@ -146,6 +146,31 @@ void main(){
     highlight=vec3(.97,.59,.25)*spark*fade*.94;
    }
   }
+ }else if(tag==20.){
+  // 体育馆的上层百叶在入口拱窗处让开。距离较远时按像素覆盖率合并细线。
+  float t=uv.y,a=abs(uv.x),rise=.211+.214*sqrt(max(0.,1.-a*a/(.636*.636)));
+  vec2 aa=max(vec2(.0004),fwidth(uv));
+  float top=max(.25,rise);
+  float panel=smoothstep(top-aa.y,top+aa.y,t);
+  float ribs=abs(fract((t-.281)/.0387+.5)-.5);
+  float bias=clamp(aa.y/.0387,.005,.48);
+  float stripe=1.-smoothstep(.23-bias,.23+bias,ribs);
+  float fin=mix(stripe,.46,smoothstep(.021,.055,aa.y));
+  float light=rnd(vec2(floor(uv.x*14.),floor(t*9.)));
+  vec3 glass=mix(vec3(.12,.20,.27),vec3(.27,.45,.5),.32+.4*light);
+  vec3 foil=mix(vec3(.22,.266,.31),vec3(.79,.79,.75),fin);
+  color=mix(glass,foil,panel);
+  float arch=1.-smoothstep(.009-aa.y,.012+aa.y,abs(t-max(.211,rise)));
+  float beams=abs(fract(uv.x*4.138+.5)-.5);
+  float column=1.-smoothstep(.043-aa.x*2.,.047+aa.x*2.,beams);
+  float grid=abs(fract(uv.x*21.+.5)-.5);
+  float mullion=1.-smoothstep(.063-aa.x*7.,.066+aa.x*7.,grid);
+  float masks=max(max(column,arch),mullion*(1.-panel)*.57)*(1.-smoothstep(.027,.098,aa.x));
+  color=mix(color,vec3(.869,.877,.824),masks*.84);
+  emit=(1.-panel)*(1.-masks)*smoothstep(.66,.8,light)*.86;
+  ao=.76+.24*smoothstep(.0,.18,t)-.22*smoothstep(.88,.99,t);
+ }else if(tag==21.||tag==22.){
+  color=mix(color,vec3(.889,.927,.949),seasonSnow*.87);
  }else if(tag>0.&&tag<5.){
   vec2 xy=fract(uv)-.5,tile=floor(uv);
   vec2 aa=clamp(fwidth(uv)*.71,.006,.44);

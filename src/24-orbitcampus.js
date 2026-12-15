@@ -22,7 +22,7 @@ function orbitCampus(){
    prism(o.footprint,0,h,'#c47e5f',slate,4,round(h/4));
    prism(extrudeFoot(o.footprint,.34),h-.84,h+.26,ivory,'#dfdace',0,1,5,true);continue
   }
-  if(id===3&&o.footprint.length>39)continue;
+  if(id===3)continue;
   if(id===2&&o.actualHeight===21.9){
    prism(o.footprint,0,21.9,'#b8b3a5','#aaa69e',1,5,5);
    continue

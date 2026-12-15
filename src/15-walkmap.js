@@ -74,6 +74,13 @@ function createWalkMap(){
   g.fillStyle=wall;g.fill(shape);line(shape,1.9,wall,g)
  }
 
+ // 体育馆平台和草坡之间留出两条楼梯，平台退到二层入口，中央通道可到达底层玻璃门。
+ const gym=project(1994,1044,-.72);
+ polygon(polygonAt(gym,110,57,0,-1),wall,wall,.83,g);
+ for(const s of [-1,1]){
+  polygon([gym(-72,s*16),gym(-72,s*36.25),gym(-29,s*35.35),gym(-29,s*25),gym(-54,s*15.91)],wall,wall,.35,g);
+  polygon(polygonAt(gym,24.7,8.88,0,-61.52,11.23*s),route,null,0,g)
+ }
  line([[1734.5,1199.7],[1765,1186.7]],5,wall,g);
  g.restore();line(campus,3,wall,g);
  const pixels=g.getImageData(0,0,W,H).data;

@@ -159,5 +159,5 @@ function orbitMesh(){
    for(let i=0;i<(glass?1:3);i++)tile(p,-w*.31+i*3.28,0,2.32,2.08,h+.22,h+1.72,'#9c9488','#d5d9ce',0,1,0,true)
   }
  }
- return {data,flat,picks,pins,mark,prism,tile,circle,rail,gable,standard,face,lid,send}
+ return {data,flat,picks,pins,mark,capture,prism,tile,circle,rail,gable,standard,face,lid,send}
 }

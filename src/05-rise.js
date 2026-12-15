@@ -57,7 +57,7 @@ function surfaceHeight(x,y){
  if(x>1911&&x<1987&&y>1045&&y<1089){
   const [u,v]=localXY(x,y,1994,1044,-.72),a=abs(v);
   const crest=stepZ(gymFlights,-u);
-  return crest*clamp((a-5.38)/1.18)*clamp((34.81-a)/5.53)*clamp((-u-49)/6.35)
+  return crest*clamp((a-5.38)/1.18)*clamp((34.81-a)/5.53)*clamp((-u-46.3)/2.05)
  }
  return 0
 }
