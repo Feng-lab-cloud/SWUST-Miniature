@@ -15,19 +15,30 @@ function orbitView(){
   const fits=orbitFit(a,b,s,c);
   cx=fits.x;cy=fits.y;bias=fits.bias
  }
+ if(relief.on)z+=cam.overall?31:landZ(cx,cy);
  const mx=view.width*.5,my=view.height*.5*(1-bias),zoom=scale;
  function project(x,y,h=0){
   const dx=x-cx,dy=(y-cy)/AXIS_Y;
-  return [mx+(a*dx-b*dy)*zoom,my+((b*dx+a*dy)*s-(h-z)*c/AXIS_Z)*zoom]
+  return [mx+(a*dx-b*dy)*zoom,my+((b*dx+a*dy)*s-(h+landZ(x,y)-z)*c/AXIS_Z)*zoom]
  }
  function flat(dx,dy){
   return [a*dx+b*dy/s,(-b*dx+a*dy/s)*AXIS_Y]
  }
  function ground(x,y,h=0){
   const [dx,dy]=flat((x-mx)/zoom,(y-my)/zoom+(h-z)*c/AXIS_Z);
-  return [cx+dx,cy+dy]
+  if(!relief.on||c<1e-6)return [cx+dx,cy+dy];
+  // 反求落在地形上的点。低角度遇到陡坡时用二分求交，不采用平地时的位移近似。
+  const k=c/(s*AXIS_Z),u=cx+dx,v=cy+dy;
+  let lo=-17,hi=86,t=landZ(u,v);
+  for(let i=0;i<29;i++){
+   const z=landZ(u+b*k*t,v+a*k*t*AXIS_Y);
+   if(abs(z-t)<.000005)break;
+   if(z<t)hi=t;else lo=t;
+   t=i<6&&z>lo&&z<hi?z:(hi+lo)*.5
+  }
+  return [u+b*k*t,v+a*k*t*AXIS_Y]
  }
- function depth(x,y,h=0){return (b*(x-cx)+a*(y-cy)/AXIS_Y)*c+(h-z)*s/AXIS_Z}
+ function depth(x,y,h=0){return (b*(x-cx)+a*(y-cy)/AXIS_Y)*c+(h+landZ(x,y)-z)*s/AXIS_Z}
  return {a,b,s,c,cx,cy,z,mx,my,bias,zoom,project,ground,flat,depth}
 }
 let borderSamples=null;
@@ -56,7 +67,7 @@ function orbitFit(a,b,s,c){
   const d=curve(campus);borderSamples=range(0,d.len,520,t=>d.at(t))
  }
  const area=cam.overall?orbitWindow():null;
- const params=[a,b,s,c,area?.key,view.width,view.height].join('/');
+ const params=[a,b,s,c,relief.on,area?.key,view.width,view.height].join('/');
  if(orbit.fit?.params===params)return orbit.fit;
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  const pts=borderSamples.map(([u,v])=>{
@@ -64,7 +75,7 @@ function orbitFit(a,b,s,c){
   minX=min(minX,x);maxX=max(maxX,x);minY=min(minY,y);maxY=max(maxY,y);
   return [x,y]
  });
- const roof=23*c,foot=8*c;
+ const roof=(relief.on?83:23)*c,foot=(relief.on?58:8)*c;
  minY-=roof;maxY+=foot;
  let x=(minX+maxX)*.5,y=(minY+maxY)*.5;
  const span=maxX-minX,tall=maxY-minY;
@@ -128,9 +139,10 @@ function orbitBounds(){
  }
  scale=baseScale*cam.zoom;
  worldWidth=view.width/scale;worldHeight=view.height/scale;
- orbit.pose=orbitView();
- worldLeft=orbit.pose.cx-worldWidth*.5;
- worldTop=orbit.pose.cy-worldHeight*.5
+ orbit.pose=freeCam.mode&&!orbit.software?freeView():orbitView();
+ if(orbit.pose.look){scale=orbit.pose.zoom;worldWidth=view.width/scale;worldHeight=view.height/scale}
+ worldLeft=(orbit.pose.tx??orbit.pose.cx)-worldWidth*.5;
+ worldTop=(orbit.pose.ty??orbit.pose.cy)-worldHeight*.5
 }
 function mapPoint(x,y,z=0){
  if(orbit.active&&orbit.pose)return orbit.pose.project(x,y,z);
@@ -146,6 +158,15 @@ function panDelta(u,v){
 function mapFrame(g,x,y,r){
  if(!orbit.active){g.rect(x,y,worldWidth*r,worldHeight*r);return}
  const pose=orbit.pose||orbitView();
+ if(pose.look){
+  const r0=pose.eye?119:clamp(pose.range*1.36,54,430),wide=view.width*.5/pose.focal;
+  g.moveTo(x+(pose.cx-worldLeft)*r,y+(pose.cy-worldTop)*r);
+  for(const u of [-wide,wide]){
+   const dx=r0*(pose.a*u-pose.b),dy=r0*(-pose.b*u-pose.a)*AXIS_Y;
+   g.lineTo(x+(pose.cx+dx-worldLeft)*r,y+(pose.cy+dy-worldTop)*r)
+  }
+  g.lineTo(x+(pose.cx-worldLeft)*r,y+(pose.cy-worldTop)*r);g.closePath();return
+ }
  for(const [i,[u,v]] of [[0,0],[view.width,0],[view.width,view.height],[0,view.height]].entries()){
   const [a,b]=pose.ground(u,v);
   g[i?'lineTo':'moveTo'](x+(a-worldLeft)*r,y+(b-worldTop)*r)
@@ -175,6 +196,7 @@ function orbitSpot(i,u,v){
 }
 function onOrbitBuilding(sx,sy,wallsOnly=false){
  if(!orbit.ready||!orbit.pose)return -1;
+ if(orbit.pose.look||relief.on){const hit=freeHit(sx,sy);return hit&&(!wallsOnly||hit.wall)?hit.id:-1}
  const p=orbit.pose,px=sx*view.width/view.clientWidth,py=sy*view.height/view.clientHeight;
  let best=-Infinity,id=-1;
  const floor=p.ground(px,py);
@@ -213,6 +235,7 @@ function pickSite(x,y,wallsOnly=false){
  return orbit.active?onOrbitBuilding(x,y,wallsOnly):buildingAt(...pointToWorld(x,y),wallsOnly)
 }
 function orbitWalkPoint(x,y){
+ if(relief.on){const hit=freeHit(x,y);if(hit&&!hit.wall)return [hit.x,hit.y]}
  const point=orbitPoint(x,y);
  const [u,v]=point;
  if(u<500||u>2110||v<412||v>1324)return point;

@@ -63,9 +63,11 @@ function orbitCompat(error){
 function orbitActors(p,L){
  const live=orbitMesh(),shade=orbitMesh();
  if(roam.active&&bridgeOn)orbitPlanks(live);
+ if(p.look&&roam.active)routeArrows(live);
  const within=(x,y,w=12)=>{
   const [a,b]=p.project(x,y);
-  return a>-w*scale&&a<view.width+w*scale&&b>-w*scale&&b<view.height+(w+16)*scale
+  const pad=p.look?min(290,p.focal/max(.25,p.depth(x,y))):scale;
+  return a>-w*pad&&a<view.width+w*pad&&b>-w*pad&&b<view.height+(w+16)*pad
  };
  function walk(x,y,a,angle,dir,t){
   if(!within(x,y))return;
@@ -76,6 +78,11 @@ function orbitActors(p,L){
   const flipped=(p.a*cos(angle)-p.b*sin(angle)/AXIS_Y)*dir<0;
   const foot=surfaceHeight(x,y);
   liveShadow(shade,x,y,foot,a.bike?2.31:1.51,3.32,L);
+  if(p.look){
+   const d=hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z);
+   if(d<3.8||roam.active&&r<2.12)return;
+   if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello);return}
+  }
   orbitSprite(live,x,y,foot+.15,7.6,8.5,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
  }
  function drive(x,y,r,a){
@@ -98,7 +105,9 @@ function orbitActors(p,L){
 // 主视图和导览始终共用一套相机投影。近景的高光、头像和天气最后合成。
 function paintOrbit(now){
  const ready=orbitReady();
- syncOrbit(ready);
+ if(orbit.software&&relief.on){relief.on=false;relief.lines=false;orbit.controlKey='';viewport()}
+ if(freeCam.mode&&orbit.software){closeFree();toast('此设备未启用 WebGL 2，已回到地图旋转');return}
+ syncOrbit(ready);updateRelief();
  if(!ready)return;
  viewport();activeLayer=overview;c=screenCtx;c.resetTransform();quality=scale;
  const p=orbit.pose,L=frameLight=lighting(),quick=orbitBusy(now);
@@ -106,8 +115,9 @@ function paintOrbit(now){
  const xs=bounds.map(a=>a[0]),ys=bounds.map(a=>a[1]);
  const left=min(...xs)-64,top=min(...ys)-52;
  box={x:left,y:top,w:max(...xs)-left+64,h:max(...ys)-top+52};
+ if(p.look)box={x:p.tx-620,y:p.ty-370,w:1240,h:740};
  const moving=ambient||roam.active&&roam.wave>0;
- const key=[cam.x,cam.y,scale,orbit.yaw,orbit.pitch,cam.overall,p.z,view.width,view.height,season,minutes,weather,useTilt,quick,bridgeOn,roam.active,roam.x,roam.y,myLook.lockPx,moving&&simTime,roam.wave].join(',');
+ const key=[cam.x,cam.y,scale,orbit.yaw,orbit.pitch,relief.on,relief.lines,cam.overall,p.cx,p.cy,p.s,p.focal,p.eye,p.z,view.width,view.height,season,minutes,weather,useTilt,quick,bridgeOn,roam.active,roam.x,roam.y,p.look&&roam.route.length,roam.next,myLook.lockPx,moving&&simTime,roam.wave].join(',');
  const flat=orbit.software;
  if(orbit.imageKey!==key){
   const start=performance.now();
@@ -120,8 +130,9 @@ function paintOrbit(now){
     if(quick)orbit.gpu.setDensity(orbit.scale=clamp(orbit.scale*(elapsed>29?.91:elapsed<13?1.038:1),.53,1))
    }catch(e){orbitCompat(e)}
   }
+  if(orbit.software&&p.look){closeFree();return}
   if(orbit.software)softOrbit(p,L,quick);
-  lens();
+  if(!p.look)lens();
   if(!orbit.ink)orbit.ink=makeCanvas(view.width,view.height);
   if(orbit.ink.width!==view.width||orbit.ink.height!==view.height){orbit.ink.width=view.width;orbit.ink.height=view.height}
   // 暂停环境动画时缓存底图，人物挥手、标签、截图无需重复绘制整个校园。
@@ -129,6 +140,8 @@ function paintOrbit(now){
    use(orbit.ink,false).drawImage(view,0,0);orbit.imageKey=key
   }else orbit.imageKey=''
  }else c.drawImage(orbit.ink,0,0);
- orbitTracks(p);walkInk(directionalLight(L));paintWeather(simTime,L);displayUi(now,L);
+ if(!p.look)orbitTracks(p);
+ if(p.eye)$('myPin').hidden=true;else walkInk(directionalLight(L));
+ paintWeather(simTime,L);displayUi(now,L);
  orbit.lastFrame=now;orbit.settled=!quick
 }

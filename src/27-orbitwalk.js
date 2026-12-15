@@ -37,6 +37,36 @@ function orbitLamp(x,y,L){
  }
  return best?{power:L.n*best,u:dx,v:dy}:null
 }
+// 自由视角下的路线是真实落在道路上的箭头，转身时不会从屏幕背后连出长线。
+function routeArrows(m){
+ if(!roam.goal||!roam.route.length)return;
+ let x=roam.x,y=roam.y,offset=3,remaining=172;
+ const normal=[0,0,1];
+ for(let j=roam.next;j<roam.route.length&&remaining>0;j++){
+  const [u,v]=roam.route[j],dx=u-x,dy=(v-y)/AXIS_Y,d=hypot(dx,dy);
+  if(d<.001)continue;
+  const a=dx/d,b=dy/d;
+  for(;offset<d&&offset<remaining;offset+=5.7){
+   const px=x+offset*a,py=y+offset*b*AXIS_Y;
+   for(const [w,color,h] of [[1.08,[.086,.235,.215],.188],[.83,[1,.856,.319],.245]]){
+    const arrow=[[-.83,-1.04],[.94,0],[-.83,1.04],[-.83,.44],[-.06,0],[-.83,-.44]];
+    for(const i of [0,1,4,0,4,5,1,2,3,1,3,4]){
+     const r=arrow[i][0]*w,s=arrow[i][1]*w;
+     const X=px+a*r-b*s,Y=py+(b*r+a*s)*AXIS_Y;
+     m.send([X,Y],surfaceHeight(X,Y)+h,normal,color,0,0,28,0)
+    }
+   }
+  }
+  x=u;y=v;remaining-=d;offset-=d
+ }
+ const [a,b]=roam.goal;
+ if(hypot(roam.x-a,(roam.y-b)/AXIS_Y)<182){
+  const z=surfaceHeight(a,b);
+  m.circle(a,b,1.05,z+.11,z+.29,'#24483b','#ffda66',0,1,12);
+  m.circle(a,b,.108,z+.27,z+3.39,'#213f39','#f8f1dc',0,1,5);
+  m.rail([a,b],[a+1.88,b],.18,z+2.18,z+3.32,'#ffad39','#ffdf69')
+ }
+}
 function orbitPlanks(live){
  const [x,y,r,len,w]=optionalDeck;
  const deck=(u,v)=>[x+u*cos(r)-v*sin(r),y+u*sin(r)+v*cos(r)];

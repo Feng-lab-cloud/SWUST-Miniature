@@ -31,7 +31,7 @@ function syncWalkerUI(){
  $('goRun').setAttribute('aria-pressed',String(roam.run));
  $('walkRoute').hidden=!on||!roam.goal;
  if(on&&roam.goal)$('routeLabel').textContent=(roam.search?'规划路线…':(roam.goalTitle?'前往 '+roam.goalTitle:'正在前往所选位置'));
- $('myPin').hidden=!on;
+ $('myPin').hidden=!on||freeCam.mode===2;
  $('home').title=on?'回到小人身边':'回到四海湖畔';$('home').setAttribute('aria-label',$('home').title);
  $('tourHeading').textContent=on?'小人去哪里':'校园导览';
  $('chooseMode').hidden=!on;
@@ -55,6 +55,7 @@ function walkerScale(){
 }
 function enterWalk(spot,keep=false){
  let starting=!roam.active;
+ if(starting&&freeCam.mode){freeCam.range=78;freeCam.held.clear()}
  if(!keep){
   stopInputs();stopTrail();stopTour();roam.active=true;
   roam.x=spot[0];roam.y=spot[1];roam.face=0;roam.phase=0;roam.moving=false;
@@ -64,9 +65,11 @@ function enterWalk(spot,keep=false){
  }else if(!roam.follow)centerWalker();
  syncWalkerUI();
  view.focus({preventScroll:true});
- if(starting)toast(innerWidth<600?'拖摇杆移动 · 点地面走过去':'WASD / 方向键移动 · 按住 Shift 跑步 · 点地面前往',3500)
+ if(freeCam.mode){freeCam.face={dir:roam.face,yaw:orbit.yaw};freeStatus()}
+ if(starting)toast(innerWidth<600?'左手摇杆移动 · 右手滑动转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
 }
 function leaveWalk(quiet=false){
+ if(freeCam.mode)closeFree();
  stopOrbitReel(true);
  if(!roam.active)return;
  savePlayer(true);stopInputs();stopTrail();roam.active=false;switchBridge(false);
@@ -81,12 +84,13 @@ function centerWalker(instant=false){
  if(!roam.active)return;
  const z=clamp(roam.walkZoom,1.15,5);
  roam.follow=true;
- if(instant){
+ if(instant||freeCam.mode){
   transit=null;cam.overall=false;cam.x=roam.x;cam.y=floorY(roam.x,roam.y)-3.4;cam.zoom=z;viewport();redrawAt=0
  }else travel(roam.x,floorY(roam.x,roam.y)-3.4,z);
  syncWalkerUI()
 }
 function detachWalker(){
+ if(freeCam.mode)closeFree();
  if(!roam.active||!roam.follow)return;
  if(orbit.active&&orbit.pose&&!cam.overall){[cam.x,cam.y]=orbit.pose.ground(view.width*.5,view.height*.5)}
  roam.follow=false;if(orbit.active)viewport();syncWalkerUI()
@@ -188,8 +192,9 @@ function moveSteps(dt){
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);
   roam.phase=mod(roam.phase+d*(fast?1.04:1.49),8);roam.fast=fast;rememberFeet(sx,sy,d);
   const p=orbit.active&&orbit.pose;
-  const fx=p?p.a*sx-p.b*sy/AXIS_Y:sx,fy=p?(p.b*sx+p.a*sy/AXIS_Y)*p.s:sy;
+  const fx=p?p.a*sx-p.b*sy/AXIS_Y:sx,fy=p?(p.b*sx+p.a*sy/AXIS_Y)*(p.look?1:p.s):sy;
   if(abs(fx)>.01||abs(fy)>.01)roam.face=abs(fx)>abs(fy)*.94?(fx>0?1:3):(fy>0?0:2);
+  if(freeCam.mode)freeCam.face={dir:roam.face,yaw:orbit.yaw};
   roam.wave=0;dirty=true;
   if(roam.follow){
    let destX=roam.x,destY=floorY(roam.x,roam.y)-3.4;

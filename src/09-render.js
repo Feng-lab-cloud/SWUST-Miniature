@@ -443,6 +443,7 @@ function frame(t){
  if(ambient)simTime+=dt;
  if(auto)minutes=mod(minutes+dt*17,1440);
  if(transit){moveCamera(t);dirty=true}
+ if(freeCam.mode)freeStep(dt);
  if(roam.active)moveSteps(dt);
  if(!ambient&&!auto&&!transit&&!dirty&&t>redrawAt+170&&activeLayer&&!busy&&activeLayer.season===season&&overview?.season===season){
   if(orbit.active&&orbit.ready&&orbit.land?.season===season&&orbit.lastFrame>=orbit.hot&&orbit.settled)return;

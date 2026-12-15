@@ -106,6 +106,28 @@ function orbitStairs({prism,tile,circle,rail,gable,mark}){
    tile(hillP,d+.87,side*16.3,1.94,6.38,0,h+.23,'#899259','#9ba85a',0,1,0,true)
   }
  }
+ // 沿阶梯边缘布置细立柱、连续坡扶手与绿篱，阴面保留立面接缝。
+ for(const side of [-1,1]){
+  for(const v of [3.35,12.92]){
+   const width=v<4?.082:.11;
+   for(let j=0;j<=22;j++){
+    const u=2+j*3.65,z=stepZ(hillFlights,u);
+    tile(hillP,u,side*v,width*2,width*2,z+.03,z+1.96,'#687373','#d5dbd0',0,1,0,true);
+    if(j===22)continue;
+    const q=stepZ(hillFlights,u+3.65);
+    for(const h of [.98,1.91]){
+     const a=hillP(u,side*v-width),b=hillP(u,side*v+width),c=hillP(u+3.65,side*v+width),d=hillP(u+3.65,side*v-width);
+     gable([[...a,z+h],[...b,z+h],[...c,q+h],[...d,q+h]],h>1?'#ebebdb':'#b4bfb9');
+     for(const [p,r] of [[a,d],[b,c]])gable([[...p,z+h],[...p,z+h-.155],[...r,q+h-.155],[...r,q+h]],'#78857d')
+    }
+   }
+  }
+  for(let j=0;j<37;j++){
+   const u=1+j*2.24,h=stepZ(hillFlights,u);
+   const [x,y]=hillP(u,side*(16.68+hash(j*43)));
+   circle(x,y,1.04+hash(j*131)*.45,h+.035,h+.61+hash(j*91)*.62,'#5a7946',j%3?'#8ca75d':'#a7b969',0,1,7,true)
+  }
+ }
  tile(hillP,-3,0,12,26.51,0,hillTop,stone,sand);
  mark(stairStart+1);
  for(const s of [-1,1]){

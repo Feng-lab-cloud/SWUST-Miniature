@@ -2,8 +2,8 @@
 const defaultPitch=35.31;
 const orbitTools=['orbitLeft','orbitRight','orbitUp','orbitDown','orbitReset'];
 function syncOrbit(ready){
- const on=orbit.active,plan=orbit.pitch>=89.999,deg=round(orbit.yaw)%360,tilt=round(orbit.pitch);
- const key=[on,deg,tilt,plan,ready,!!orbit.reel].join('/');
+ const on=orbit.active,plan=!freeCam.mode&&orbit.pitch>=89.999,deg=round(orbit.yaw)%360,tilt=round(freeCam.mode?freeCam.tilt:orbit.pitch);
+ const key=[on,deg,tilt,plan,ready,!!orbit.reel,freeCam.mode].join('/');
  if(orbit.controlKey===key)return;
  orbit.controlKey=key;
  for(const id of orbitTools)$(id).hidden=!on;
@@ -17,17 +17,18 @@ function syncOrbit(ready){
  $('orbitDegrees').textContent=orbit.reel?'停止':on?(ready?deg+'°':'载入'):'旋转';
  // 与左下角总图、日照方位使用同一个北向量，随俯仰重算其屏幕角。
  const a=deg*PI/180;
- const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*sin(tilt*PI/180));
+ const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*(freeCam.mode?1:sin(tilt*PI/180)));
  $('orbitNeedle').setAttribute('transform','rotate('+(north*180/PI)+' 14 14)');
  $('topView').textContent=plan?'回斜视':'正俯视';
  $('topView').title=plan?'回到之前的斜视角度 · V':'垂直向下看地图 · V';
  $('topView').setAttribute('aria-pressed',String(plan));
- $('orbitUp').disabled=orbit.pitch>=90;$('orbitDown').disabled=orbit.pitch<=22
+ $('orbitUp').disabled=freeCam.mode?freeCam.tilt>=90:orbit.pitch>=90;$('orbitDown').disabled=freeCam.mode?freeCam.tilt<=-90:orbit.pitch<=22
 }
 function configureOrbit(yaw,pitch=defaultPitch){
  const on=yaw!=null;
  orbit.active=on;orbit.yaw=on?mapHeading(yaw):0;orbit.pitch=on?clamp(pitch,22,90):defaultPitch;
  if(!on){
+  if(relief.on)setRelief(false);
   orbit.planBack=null;orbit.pivot=null;orbit.pose=null;
   cam.zoom=cam.overall?fitScale/baseScale:max(cam.zoom,fitScale/baseScale);
   if(cam.overall){cam.x=middleX;cam.y=723}
@@ -68,6 +69,7 @@ function prepareTurn(){
  previewTap=roofTap=previousPress=null;doubleInView=false;roam.pointer=null
 }
 function turnMap(delta,tilt=0,dragging=false){
+ if(freeCam.mode){if(panel)toggle();freeTurn(delta,tilt);return}
  prepareTurn();
  if(dragging||matchMedia('(prefers-reduced-motion: reduce)').matches){
   orbit.ease=null;configureOrbit(orbit.yaw+delta,orbit.pitch+tilt)
@@ -79,6 +81,7 @@ function turnMap(delta,tilt=0,dragging=false){
  }
 }
 function resetOrbit(){
+ if(freeCam.mode){closeFree();return}
  if(!orbit.active)return;
  endTurn();prepareTurn();orbit.ease=null;
  if(orbit.pivot){
@@ -142,6 +145,7 @@ function twistTouch(a,b,e){
 // 正俯视保留当前中心。转回斜视时沿用进入前的俯角，原始机位可直接恢复。
 function togglePlan(){
  if(room.open||closet.open||orbit.drag||pointers.size||firstPaint)return;
+ if(freeCam.mode)closeFree();
  const pitch=orbit.ease?.pitch??orbit.pitch;
  if(pitch>=89.999){
   const back=orbit.planBack;
@@ -162,7 +166,8 @@ function faceNorth(){
 }
 function mapKeys(e){
  const k=e.key;
- if(k.toLowerCase()==='v'){if(!e.repeat)togglePlan()}
+ if(k.toLowerCase()==='y'){if(!e.repeat)nextRelief()}
+ else if(k.toLowerCase()==='v'){if(!e.repeat)togglePlan()}
  else if(k.toLowerCase()==='n'){if(!e.repeat)faceNorth()}
  else if(k.toLowerCase()==='o'){
   if(!e.repeat){if(!$('buildingCard').hidden)$('circleBuilding').click();else beginOrbitReel()}

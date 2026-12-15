@@ -38,6 +38,7 @@ function stopOrbitReel(release=false){
  syncOrbit(orbit.ready&&orbit.land?.season===season)
 }
 function beginOrbitReel(i=-1){
+ if(freeCam.mode)closeFree();
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.reel){stopOrbitReel();return}
  prepareTurn();orbit.ease=null;

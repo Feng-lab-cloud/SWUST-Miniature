@@ -149,6 +149,7 @@ function studioTick(t){
  previewActive=requestAnimationFrame(studioTick)
 }
 function openCloset(){
+ if(freeCam.mode){exitCapture();freeCam.held.clear()}
  stopOrbitReel();
  closeBuilding();
  if(closet.open)return;

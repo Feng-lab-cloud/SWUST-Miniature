@@ -25,7 +25,9 @@ function revealGround(layer){
 // 角色和目标点同地图一起投影，姓名牌留在界面层，照片可保留人物。
 // 从鞋底到短发发顶为 30 像素。人物身高与路人共用地图单位，锁定时使用 CSS 像素。
 function playerPixelSize(dpr){
- return (myLook.lockPx>0?myLook.lockPx*dpr:pedestrianHeight*scale)/30
+ const fixed=myLook.lockPx??(freeCam.mode?clamp(walkerScale()*baseScale/dpr*pedestrianHeight,18,34):0);
+ if(fixed>0)return fixed*dpr/30;
+ return (freeCam.mode?min(156*dpr,view.height*.31,pedestrianHeight*scale):pedestrianHeight*scale)/30
 }
 // 在限定视野内按楼体和树冠的遮挡层拆分路线。小地图和远景保留全线。
 function drawGroundTrail(dpr,far){
@@ -74,7 +76,7 @@ function walkInk(L){
  const px=playerPixelSize(dpr);
  const hidden=!orbit.active&&blocked(x,y-.3)&&blocked(x,y-2.65);
  c.save();c.resetTransform();c.lineJoin='round';c.lineCap='round';
- if(roam.goal){
+ if(roam.goal&&!orbit.pose?.look){
   if(roam.route.length)drawGroundTrail(dpr,far);
   let [tx,ty]=mapPoint(...roam.goal,surfaceHeight(...roam.goal));
   c.save();c.translate(tx,ty);c.scale(dpr,dpr);
@@ -93,9 +95,10 @@ function walkInk(L){
   oval(0,-.3,7.7,2.4,'#2549369e');oval(0,-.3,6.1,1.65,'#4e735c');
   let wave=roam.wave>0?1+floor(roam.wave*6)%2:0;
   let blink=ambient&&mod(simTime,4.72)>4.58;
-  let image=avatarTile(myLook,roam.face,roam.moving?floor(roam.phase):0,blink,roam.fast,wave);
+  const face=freeCam.mode&&freeCam.face&&roam.wave<=0?mod(freeCam.face.dir-round((orbit.yaw-freeCam.face.yaw)/90),4):roam.face;
+  let image=avatarTile(myLook,face,roam.moving?floor(roam.phase):0,blink,roam.fast,wave);
   c.imageSmoothingEnabled=px<.88;if(px<.88)c.imageSmoothingQuality='high';c.globalAlpha=1;
-  if(weather===1){c.save();if(roam.face===3)c.scale(-1,1);c.drawImage(umbrellaTile(),-21,-44-(roam.moving&&floor(roam.phase)%4===2?1:0));c.restore()}
+  if(weather===1){c.save();if(face===3)c.scale(-1,1);c.drawImage(umbrellaTile(),-21,-44-(roam.moving&&floor(roam.phase)%4===2?1:0));c.restore()}
   c.drawImage(far?image:lightAvatar(image,L,lightAtFoot,bulb),-16,-34,32,36);
   // 远景只加定位环，保留全身，不再替换成放大头像。
   if(far&&!myLook.lockPx&&!document.body.classList.contains('clean')){

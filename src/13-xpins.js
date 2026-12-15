@@ -10,7 +10,7 @@ function readPins(){
   const seen=new Set(),out=[];
   for(const item of list){
    const {code,thumb}=item||{};
-   if(typeof code!=='string'||code.length>155||!/^#[^#]+$/.test(code)||seen.has(code))continue;
+   if(typeof code!=='string'||code.length>211||!/^#[^#]+$/.test(code)||seen.has(code))continue;
    if(!parseStudy(code)&&!decodeView(code))continue;
    if(typeof thumb!=='string'||thumb.length>56000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(thumb))continue;
    out.push({code,thumb});seen.add(code);
@@ -35,7 +35,7 @@ function pinTitle(code){
   }
  }
  const title=scene?sites[spot][0]:pos.o?'全校鸟瞰':dist<190**2?sites[spot][0]:'校园一角';
- const s='春夏秋冬'[pos.s]+' · ';
+ const s=(pos.f===2?'第一人称':pos.f?'自由视角':pos.g===2?'等高线':pos.g?'地形':'春夏秋冬'[pos.s])+' · ';
  return [title,s+(scene?(pos.h===undefined?'近看':timesOfDay[pos.h][0]+'近看'):stamp(round(pos.t*60)))]
 }
 function sceneThumb(source){

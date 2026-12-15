@@ -881,10 +881,75 @@ body.turning #view{cursor:grabbing}
 @media(max-width:365px) and (orientation:portrait),(max-height:590px) and (orientation:landscape){
  body.aerial #orbitPad #orbitLeft,body.aerial #orbitPad #orbitRight,body.aerial #orbitPad #orbitUp,body.aerial #orbitPad #orbitDown{display:none}
 }
+/* 拖动取景，单击切换镜头。人物栏和摇杆保持原位。 */
+#orbitPad #freeLook{color:#124e3e;background:#dceedd;gap:4px;line-height:1.2;padding-inline:8px;touch-action:manipulation}
+#orbitPad #freeLook[aria-pressed=true]{background:#144b3e;color:#fffbea}
+#orbitPad #freeLook:hover{background:#b3dec5;color:#103f32}
+#orbitPad #freeCapture[hidden]{display:none}
+#orbitPad #freeCapture{color:#24594a}
+body.freeView #view{cursor:grab}
+body.freeView.turning #view{cursor:grabbing}
+body.freeView #orbitPad #orbitToggle[aria-pressed=true]{background:transparent;color:var(--ink)}
+body.eyeView #myPin,body.captured #freeCapture{display:none}
+body.captured:after{content:"";width:5px;height:5px;background:#fff;border:1px solid #254a3ccd;border-radius:100%;pointer-events:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+@media(max-width:1030px),(max-height:540px){
+ #orbitPad #freeCapture{display:none}
+ #orbitPad #freeLook{font-size:12px;padding-inline:6px}
+ #orbitPad #freeLook svg{display:none}
+}
+@media(max-width:590px) and (orientation:portrait){
+ #orbitPad #freeLook{font-size:11px;padding:4px 6px;white-space:normal;line-height:1.22;width:41px}
+ #orbitPad{flex-direction:column}
+ body.aerial #orbitPad #freeLook{width:auto}
+}
+@media(max-width:590px) and (max-height:612px) and (orientation:portrait){
+ body:not(.walking) #orbitPad :is(#orbitLeft,#orbitRight,#orbitDown,#orbitUp){display:none}
+}
+#orbitPad #terrainToggle{gap:5px;line-height:1.15;font-size:13px;padding:4px 8px}
+#terrainToggle b{display:block;font-weight:650}
+#terrainStat{display:block;font-size:10px;font-variant-numeric:tabular-nums;margin-top:2px;color:#dbecdf}
+#orbitPad #terrainToggle[aria-pressed=true]{background:#276554;color:white}
+body.contours #orbitPad #terrainToggle{background:#77502e}
+body.contours #terrainStat{color:#feecbe}
+@media(max-width:1080px),(max-height:550px){
+ #orbitPad #terrainToggle{font-size:12px}
+ #orbitPad #terrainToggle svg{display:none}
+}
+@media(max-width:590px) and (orientation:portrait){
+ #orbitPad #terrainToggle{font-size:11px;padding-inline:3px;min-width:40px}
+ #terrainStat{font-size:10px}
+ #orbitPad :is(#orbitLeft,#orbitRight){display:none}
+ #orbitPad :is(#freeLook,#terrainToggle){width:54px;min-width:54px;padding-inline:2px}
+ body.walking #orbitPad #freeLook,body.walking #orbitPad #terrainToggle{width:55px;min-width:55px}
+}
+@media(max-width:590px) and (max-height:700px),(orientation:landscape) and (max-height:480px){
+ #orbitPad :is(#orbitLeft,#orbitRight,#orbitUp,#orbitDown){display:none}
+}
+@media(max-height:355px) and (orientation:landscape) and (max-width:620px){
+ body.walking #orbitPad{right:var(--space);top:calc(var(--top) + 105px)}
+ body.walking #orbitPad #orbitToggle{min-width:50px}
+ body.walking #orbitPad #orbitDial{display:none}
+}
+@media(max-width:590px) and (max-height:550px) and (orientation:portrait){
+ body:not(.walking) #orbitPad{flex-direction:row}
+ body:not(.walking) #orbitPad #orbitDial{display:none}
+ body:not(.walking) #orbitPad #orbitToggle{min-width:38px}
+ body:not(.walking) #orbitPad :is(#freeLook,#terrainToggle){width:47px;min-width:47px;font-size:10px}
+ body:not(.walking) #orbitPad #orbitReset{padding-inline:3px}
+ body.walking #orbitPad{top:calc(var(--top) + 166px);right:calc(var(--space) + 44px)}
+ body.walking #orbitPad #orbitDial{display:none}
+ body.walking #orbitPad :is(#freeLook,#terrainToggle,#orbitReset,#orbitToggle){min-height:29px}
+}
+@media(max-height:355px) and (orientation:landscape) and (max-width:620px){
+ body.walking #orbitPad{right:calc(var(--space) + 44px)}
+}
+@media(max-width:590px) and (min-height:670px) and (max-height:729px) and (orientation:portrait){
+ body.walking #orbitPad{top:auto;bottom:calc(var(--bottom) + 172px);flex-direction:row}
+}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
+<canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按 Y 切换地形，C 切换自由视角与第一人称，按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
 <div id="labels" hidden></div>
 <header class="ui box">
  <button id="brand" title="校园导览 · M" aria-label="校园导览" aria-expanded="false" aria-controls="tour">
@@ -980,6 +1045,9 @@ body.turning #view{cursor:grabbing}
 <div id="weatherChoices" class="box" hidden></div></div>
 </div>
 <div class="ui box" id="orbitPad" role="group" aria-label="地图旋转与俯仰">
+ <button id="terrainToggle" title="查看西高东低的地形 · Y" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 8-15 5 9 3-5 5 11H2ZM7 10l3 1.5 2.6-2M15 13l1.2 2"/></svg><span><b id="terrainLabel">地形</b><small id="terrainStat" hidden></small></span></button>
+ <button id="freeLook" aria-pressed="false" title="自由视角 · 拖动画面看四周 · C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4 8 8 5 12 5s8 3 10 7c-2 4-6 7-10 7s-8-3-10-7Z"/><circle cx="12" cy="12" r="3.1"/></svg><span id="freeLabel">自由视角</span></button>
+ <button id="freeCapture" title="锁定鼠标 · 移动鼠标转头 · G" aria-label="锁定鼠标，移动鼠标转头" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.7" y="2" width="12.6" height="20" rx="6.3"/><path d="M12 6v4"/></svg></button>
  <button id="orbitLeft" title="向左旋转 15° · [" aria-label="向左旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.2 10A9 9 0 1 1 6 19"/></svg></button>
  <button id="orbitToggle" aria-pressed="false" title="旋转地图 · 右键拖动或双指旋转"><svg id="orbitDial" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><g id="orbitNeedle"><path d="M14 3.5 18 14h-8Z" fill="#e56c43"/><path d="M14 24.5 10 14h8Z" fill="currentColor"/></g></svg><span id="orbitDegrees">旋转</span></button>
  <button id="orbitRight" title="向右旋转 15° · ]" aria-label="向右旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m5.8 0A9 9 0 1 0 18 19"/></svg></button>
@@ -1028,6 +1096,8 @@ body.turning #view{cursor:grabbing}
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 98 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
+<p>点「地形」或按 Y 查看西高东低的校园，继续点按依次显示 10 米等高线、关闭地形。海拔由参考图估算，地形对水面、操场和楼基做了局部调整，不能作测量依据。</p>
+<p>点「自由视角」或按 C 切换环绕、第一人称和地图。拖动画面看四周、抬头或低头，滚轮或双指调整远近。WASD 移动，方向键转头。按 G 可锁定鼠标，Esc 释放。小人漫游时也能按右键拖动，手机左手摇杆、右手滑动。按 0 返回地图。</p>
 <p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
 <p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
 
@@ -6729,6 +6799,7 @@ function frame(t){
  if(ambient)simTime+=dt;
  if(auto)minutes=mod(minutes+dt*17,1440);
  if(transit){moveCamera(t);dirty=true}
+ if(freeCam.mode)freeStep(dt);
  if(roam.active)moveSteps(dt);
  if(!ambient&&!auto&&!transit&&!dirty&&t>redrawAt+170&&activeLayer&&!busy&&activeLayer.season===season&&overview?.season===season){
   if(orbit.active&&orbit.ready&&orbit.land?.season===season&&orbit.lastFrame>=orbit.hot&&orbit.settled)return;
@@ -7329,7 +7400,7 @@ function announceArrival(label){
 function toast(s,ms=1800){clearTimeout(toastTimer);$('toast').classList.remove('placeToast');$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
 function toggle(name=''){stopOrbitReel();closeBuilding();
  panel=panel===name?'':name;
- if(panel&&roam.active)stopInputs();dirty=true;
+ if(panel&&roam.active)stopInputs();if(panel&&freeCam.mode){exitCapture();freeCam.held.clear()}dirty=true;
  for(let [id,btn] of [['tour','brand'],['weatherChoices','weather'],['info','about'],['lightPicker','clockBtn']]){
   $(id).hidden=panel!==id;$(btn).classList.toggle('active',panel===id);$(btn).setAttribute('aria-expanded',String(panel===id))
  }
@@ -7356,7 +7427,7 @@ function displayUi(t,l){
   const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,orbit.active,orbit.yaw,orbit.pitch,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
   if(chartView!==key){chart();chartView=key}
  }else chartView=null;
- const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
+ const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
  if(showNames&&labelKey!==labelsView){
   let used=[],cw=view.clientWidth,ch=view.clientHeight;
   const [selfX,selfY]=roam.active?mapPoint(roam.x,roam.y,surfaceHeight(roam.x,roam.y)):[0,0];
@@ -7449,7 +7520,7 @@ function interact(){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding(
   cam.overall=false;viewport()
  }dirty=true
 }
-function travel(x,y,z,overall=false){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
+function travel(x,y,z,overall=false){if(freeCam.mode)closeFree();stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
  if(panel)toggle();cam.overall=overall;
  let toZ=clamp(z,minMapZoom(),5);
  let distance=hypot(x-cam.x,y-cam.y),sweep=clamp((distance-65)/950);
@@ -7465,13 +7536,15 @@ function moveCamera(t){
 }
 function jump(i,show=true){
  if(roam.active){chooseWalkTarget(siteSpot(i),walkLabel(i));return}
+ if(freeCam.mode)closeFree();
  let [name,x,y,z]=sites[i];
  if(innerHeight>innerWidth){x=lerp(x,sites[i][4],.48);z*=.9}
  [x,y]=orbitFocus(i,x,y);focusPlace(x,y,z);insetFocus=i;if(show)showPlace(i)
 }
 function fullView(){if(roam.active){stopInputs();detachWalker()}stopTour();travel(middleX,723,fitScale/baseScale,true);toast(roam.active?(roam.mode==='walk'?'点选地点步行前往':'点选地点直接到达'):'全校鸟瞰 · 点选位置看近景')}
-function home(){if(roam.active){centerWalker();return}stopTour();travel(1194,866,1.235)}
+function home(){if(faceLevel())return;if(roam.active){centerWalker();return}stopTour();travel(1194,866,1.235)}
 function pinch(f,x=innerWidth/2,y=innerHeight/2){
+ if(freeCam.mode){zoomFree(f);return}
  interact();let old=cam.zoom,lock=roam.active&&roam.follow;cam.zoom=clamp(old*f,lock?.68:minMapZoom(),5);
  if(lock){roam.walkZoom=cam.zoom;x=innerWidth/2;y=innerHeight/2}
  let ratio=view.width/innerWidth/baseScale*(1/old-1/cam.zoom);
@@ -7488,7 +7561,7 @@ function focusPlace(x,y,z){
 function pointToWorld(x,y){return orbit.active?orbitPoint(x,y):[worldLeft+x*worldWidth/view.clientWidth,worldTop+y*worldHeight/view.clientHeight]}
 let previousPress=null,doubleInView=false;
 view.onpointerdown=e=>{
- if(orbit.drag||startTurn(e))return;
+ if(orbit.drag||freeDown(e)||startTurn(e))return;
  stopOrbitReel();
  // 触屏在不同地点先后点按相同的屏幕位置也可能产生原生双击。
  if(!pointers.size&&e.button===0){
@@ -7508,7 +7581,7 @@ view.onpointerdown=e=>{
  view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
 };
 view.onpointermove=e=>{
- if(dragTurn(e))return;
+ if(dragTurn(e)||freeMove(e))return;
  let a=pointers.get(e.pointerId);if(!a)return;
  if(roam.active&&updateWalkTap(e))return;
  if(roofTap){
@@ -7529,7 +7602,7 @@ view.onpointermove=e=>{
  pointers.set(e.pointerId,e);viewport();redrawAt=performance.now()+125;dirty=true
 };
 view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
- if(endTurn(e))return;
+ if(endTurn(e)||freeUp(e))return;
  if(pointers.size<=2)orbit.twist=null;
  endWalkTap(e);
  if(previewTap?.id===e.pointerId){
@@ -9826,13 +9899,17 @@ function openLocalCode(value){
 // 地址片段和可移植的视角码。仅保存数值，复制时不含本地路径。
 const short=n=>Number(n.toFixed(4));
 function encodeView(){
- return '#'+[short(cam.x),short(cam.y),short(cam.zoom)].join(',')+
+ const walk=freeCam.mode&&(roam.active||freeCam.anchor);
+ const [x,y]=cam.overall?[middleX,722]:freeCam.mode&&roam.active?[roam.x,roam.y]:[cam.x,cam.y];
+ return '#'+[short(x),short(y),short(cam.zoom)].join(',')+
  '&t='+short(floor(minutes)/60)+'&s='+season+'&w='+weather+'&d='+Number(useTilt)+'&l='+Number(showNames)+'&o='+Number(!!cam.overall)+
- (orbit.active?'&r='+(short(orbit.yaw)%360)+'&p='+short(orbit.pitch):'')
+ (orbit.active?'&r='+(short(orbit.yaw)%360)+'&p='+short(orbit.pitch):'')+
+ (relief.on?'&g='+(relief.lines?2:1):'')+
+ (freeCam.mode?'&f='+freeCam.mode+'&v='+short(freeCam.tilt)+'&k='+short(freeCam.mode===2?freeCam.zoom:freeCam.range)+(walk?'&u=1':''):'')
 }
 function decodeView(raw){
  let hash=String(raw).trim().split('#').pop();
- if(!hash||hash.length>156)return;
+ if(!hash||hash.length>211)return;
  let [pos,...pairs]=hash.split('&');
  if(!/^-?\d{1,5}(?:\.\d{1,5})?,\d{1,5}(?:\.\d{1,5})?,\d{1,2}(?:\.\d{1,6})?$/.test(pos))return;
  let [x,y,z]=pos.split(',').map(Number);
@@ -9840,29 +9917,47 @@ function decodeView(raw){
  if(x<leftEdge||x>rightEdge||y<0||y>H||z<=0||z>5)return;
  const seen=new Set(),opts={t:minutes/60,s:season,w:weather,d:1,l:0,o:0};
  for(let entry of pairs){
-  if(!/^(?:t=\d{1,2}(?:\.\d{1,6})?|[sw]=[0-3]|[dlo]=[01]|[rp]=\d{1,3}(?:\.\d{1,4})?)$/.test(entry))return;
+  if(!/^(?:t=\d{1,2}(?:\.\d{1,6})?|[sw]=[0-3]|[dlo]=[01]|[fg]=[12]|u=1|v=-?\d{1,2}(?:\.\d{1,4})?|k=\d{1,4}(?:\.\d{1,4})?|[rp]=\d{1,3}(?:\.\d{1,4})?)$/.test(entry))return;
   let [k,val]=entry.split('=');
   if(seen.has(k))return;
   seen.add(k);opts[k]=Number(val)
  }
  if(opts.t<0||opts.t>=24||opts.r>=360||opts.p<22||opts.p>90||seen.has('r')!==seen.has('p'))return;
+ if((opts.g||opts.f)&&!seen.has('r'))return;
+ if(opts.f){
+  if(opts.o||!seen.has('v')||!seen.has('k')||abs(opts.v)>90)return;
+  if(opts.f===2?(opts.k<.68||opts.k>2.8):(opts.k<8||opts.k>2600))return
+ }else if(seen.has('v')||seen.has('k')||seen.has('u'))return;
  return {x,y,z,...opts}
 }
 function receiveView(raw,initial=false){
  const pos=decodeView(raw);
  if(!pos){if(!initial)toast('视角码无效，请粘贴完整的号码');return false}
+ if(freeCam.mode)closeFree();
  if(roam.active)leaveWalk(true);
  stopTour();transit=null;playTime(false);
  const {x,y,z,t,s,w,d,l,o}=pos;
- stopOrbitReel(true);orbit.planBack=null;orbit.ease=null;configureOrbit(pos.r,pos.p);
+ stopOrbitReel(true);orbit.planBack=null;orbit.ease=null;
+ setRelief(!!pos.g,pos.g===2);configureOrbit(pos.r,pos.p);
  minutes=min(1439,round(60*t));
  let switched=season!==s;season=s;seasonUI();changeWeather(w);
  useTilt=!!d;$('tilt').setAttribute('aria-pressed',String(useTilt));
  if(showNames!==!!l)$('tags').click();
- if(initial){
+ if(initial||pos.f){
   rememberInset(x,y);
   cam.x=o?middleX:x;cam.y=o?722:y;cam.zoom=o?fitScale/baseScale:clamp(z,minMapZoom(),5);cam.overall=!!o;
-  viewport()
+  viewport();
+  if(pos.f){
+   // 收藏只还原机位，不更换本机保存的角色或落脚点。
+   enterFree(pos.f,true,true);
+   if(freeCam.mode){
+    if(!pos.g)setRelief(false);
+    freeCam.anchor=!!pos.u;freeCam.tilt=pos.v;
+    if(pos.f===2)freeCam.zoom=pos.k;else freeCam.range=pos.k;
+    freeMotion()
+   }
+   if(!initial&&switched)rebuild()
+  }
  }else{
   travel(o?middleX:x,o?722:y,o?fitScale/baseScale:z,!!o);
   if(switched)rebuild();
@@ -9894,7 +9989,7 @@ function readPins(){
   const seen=new Set(),out=[];
   for(const item of list){
    const {code,thumb}=item||{};
-   if(typeof code!=='string'||code.length>155||!/^#[^#]+$/.test(code)||seen.has(code))continue;
+   if(typeof code!=='string'||code.length>211||!/^#[^#]+$/.test(code)||seen.has(code))continue;
    if(!parseStudy(code)&&!decodeView(code))continue;
    if(typeof thumb!=='string'||thumb.length>56000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(thumb))continue;
    out.push({code,thumb});seen.add(code);
@@ -9919,7 +10014,7 @@ function pinTitle(code){
   }
  }
  const title=scene?sites[spot][0]:pos.o?'全校鸟瞰':dist<190**2?sites[spot][0]:'校园一角';
- const s='春夏秋冬'[pos.s]+' · ';
+ const s=(pos.f===2?'第一人称':pos.f?'自由视角':pos.g===2?'等高线':pos.g?'地形':'春夏秋冬'[pos.s])+' · ';
  return [title,s+(scene?(pos.h===undefined?'近看':timesOfDay[pos.h][0]+'近看'):stamp(round(pos.t*60)))]
 }
 function sceneThumb(source){
@@ -10560,6 +10655,7 @@ function studioTick(t){
  previewActive=requestAnimationFrame(studioTick)
 }
 function openCloset(){
+ if(freeCam.mode){exitCapture();freeCam.held.clear()}
  stopOrbitReel();
  closeBuilding();
  if(closet.open)return;
@@ -10651,7 +10747,7 @@ function syncWalkerUI(){
  $('goRun').setAttribute('aria-pressed',String(roam.run));
  $('walkRoute').hidden=!on||!roam.goal;
  if(on&&roam.goal)$('routeLabel').textContent=(roam.search?'规划路线…':(roam.goalTitle?'前往 '+roam.goalTitle:'正在前往所选位置'));
- $('myPin').hidden=!on;
+ $('myPin').hidden=!on||freeCam.mode===2;
  $('home').title=on?'回到小人身边':'回到四海湖畔';$('home').setAttribute('aria-label',$('home').title);
  $('tourHeading').textContent=on?'小人去哪里':'校园导览';
  $('chooseMode').hidden=!on;
@@ -10675,6 +10771,7 @@ function walkerScale(){
 }
 function enterWalk(spot,keep=false){
  let starting=!roam.active;
+ if(starting&&freeCam.mode){freeCam.range=78;freeCam.held.clear()}
  if(!keep){
   stopInputs();stopTrail();stopTour();roam.active=true;
   roam.x=spot[0];roam.y=spot[1];roam.face=0;roam.phase=0;roam.moving=false;
@@ -10684,9 +10781,11 @@ function enterWalk(spot,keep=false){
  }else if(!roam.follow)centerWalker();
  syncWalkerUI();
  view.focus({preventScroll:true});
- if(starting)toast(innerWidth<600?'拖摇杆移动 · 点地面走过去':'WASD / 方向键移动 · 按住 Shift 跑步 · 点地面前往',3500)
+ if(freeCam.mode){freeCam.face={dir:roam.face,yaw:orbit.yaw};freeStatus()}
+ if(starting)toast(innerWidth<600?'左手摇杆移动 · 右手滑动转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
 }
 function leaveWalk(quiet=false){
+ if(freeCam.mode)closeFree();
  stopOrbitReel(true);
  if(!roam.active)return;
  savePlayer(true);stopInputs();stopTrail();roam.active=false;switchBridge(false);
@@ -10701,12 +10800,13 @@ function centerWalker(instant=false){
  if(!roam.active)return;
  const z=clamp(roam.walkZoom,1.15,5);
  roam.follow=true;
- if(instant){
+ if(instant||freeCam.mode){
   transit=null;cam.overall=false;cam.x=roam.x;cam.y=floorY(roam.x,roam.y)-3.4;cam.zoom=z;viewport();redrawAt=0
  }else travel(roam.x,floorY(roam.x,roam.y)-3.4,z);
  syncWalkerUI()
 }
 function detachWalker(){
+ if(freeCam.mode)closeFree();
  if(!roam.active||!roam.follow)return;
  if(orbit.active&&orbit.pose&&!cam.overall){[cam.x,cam.y]=orbit.pose.ground(view.width*.5,view.height*.5)}
  roam.follow=false;if(orbit.active)viewport();syncWalkerUI()
@@ -10808,8 +10908,9 @@ function moveSteps(dt){
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);
   roam.phase=mod(roam.phase+d*(fast?1.04:1.49),8);roam.fast=fast;rememberFeet(sx,sy,d);
   const p=orbit.active&&orbit.pose;
-  const fx=p?p.a*sx-p.b*sy/AXIS_Y:sx,fy=p?(p.b*sx+p.a*sy/AXIS_Y)*p.s:sy;
+  const fx=p?p.a*sx-p.b*sy/AXIS_Y:sx,fy=p?(p.b*sx+p.a*sy/AXIS_Y)*(p.look?1:p.s):sy;
   if(abs(fx)>.01||abs(fy)>.01)roam.face=abs(fx)>abs(fy)*.94?(fx>0?1:3):(fy>0?0:2);
+  if(freeCam.mode)freeCam.face={dir:roam.face,yaw:orbit.yaw};
   roam.wave=0;dirty=true;
   if(roam.follow){
    let destX=roam.x,destY=floorY(roam.x,roam.y)-3.4;
@@ -10959,7 +11060,9 @@ function revealGround(layer){
 // 角色和目标点同地图一起投影，姓名牌留在界面层，照片可保留人物。
 // 从鞋底到短发发顶为 30 像素。人物身高与路人共用地图单位，锁定时使用 CSS 像素。
 function playerPixelSize(dpr){
- return (myLook.lockPx>0?myLook.lockPx*dpr:pedestrianHeight*scale)/30
+ const fixed=myLook.lockPx??(freeCam.mode?clamp(walkerScale()*baseScale/dpr*pedestrianHeight,18,34):0);
+ if(fixed>0)return fixed*dpr/30;
+ return (freeCam.mode?min(156*dpr,view.height*.31,pedestrianHeight*scale):pedestrianHeight*scale)/30
 }
 // 在限定视野内按楼体和树冠的遮挡层拆分路线。小地图和远景保留全线。
 function drawGroundTrail(dpr,far){
@@ -11008,7 +11111,7 @@ function walkInk(L){
  const px=playerPixelSize(dpr);
  const hidden=!orbit.active&&blocked(x,y-.3)&&blocked(x,y-2.65);
  c.save();c.resetTransform();c.lineJoin='round';c.lineCap='round';
- if(roam.goal){
+ if(roam.goal&&!orbit.pose?.look){
   if(roam.route.length)drawGroundTrail(dpr,far);
   let [tx,ty]=mapPoint(...roam.goal,surfaceHeight(...roam.goal));
   c.save();c.translate(tx,ty);c.scale(dpr,dpr);
@@ -11027,9 +11130,10 @@ function walkInk(L){
   oval(0,-.3,7.7,2.4,'#2549369e');oval(0,-.3,6.1,1.65,'#4e735c');
   let wave=roam.wave>0?1+floor(roam.wave*6)%2:0;
   let blink=ambient&&mod(simTime,4.72)>4.58;
-  let image=avatarTile(myLook,roam.face,roam.moving?floor(roam.phase):0,blink,roam.fast,wave);
+  const face=freeCam.mode&&freeCam.face&&roam.wave<=0?mod(freeCam.face.dir-round((orbit.yaw-freeCam.face.yaw)/90),4):roam.face;
+  let image=avatarTile(myLook,face,roam.moving?floor(roam.phase):0,blink,roam.fast,wave);
   c.imageSmoothingEnabled=px<.88;if(px<.88)c.imageSmoothingQuality='high';c.globalAlpha=1;
-  if(weather===1){c.save();if(roam.face===3)c.scale(-1,1);c.drawImage(umbrellaTile(),-21,-44-(roam.moving&&floor(roam.phase)%4===2?1:0));c.restore()}
+  if(weather===1){c.save();if(face===3)c.scale(-1,1);c.drawImage(umbrellaTile(),-21,-44-(roam.moving&&floor(roam.phase)%4===2?1:0));c.restore()}
   c.drawImage(far?image:lightAvatar(image,L,lightAtFoot,bulb),-16,-34,32,36);
   // 远景只加定位环，保留全身，不再替换成放大头像。
   if(far&&!myLook.lockPx&&!document.body.classList.contains('clean')){
@@ -11189,19 +11293,30 @@ function orbitView(){
   const fits=orbitFit(a,b,s,c);
   cx=fits.x;cy=fits.y;bias=fits.bias
  }
+ if(relief.on)z+=cam.overall?31:landZ(cx,cy);
  const mx=view.width*.5,my=view.height*.5*(1-bias),zoom=scale;
  function project(x,y,h=0){
   const dx=x-cx,dy=(y-cy)/AXIS_Y;
-  return [mx+(a*dx-b*dy)*zoom,my+((b*dx+a*dy)*s-(h-z)*c/AXIS_Z)*zoom]
+  return [mx+(a*dx-b*dy)*zoom,my+((b*dx+a*dy)*s-(h+landZ(x,y)-z)*c/AXIS_Z)*zoom]
  }
  function flat(dx,dy){
   return [a*dx+b*dy/s,(-b*dx+a*dy/s)*AXIS_Y]
  }
  function ground(x,y,h=0){
   const [dx,dy]=flat((x-mx)/zoom,(y-my)/zoom+(h-z)*c/AXIS_Z);
-  return [cx+dx,cy+dy]
+  if(!relief.on||c<1e-6)return [cx+dx,cy+dy];
+  // 反求落在地形上的点。低角度遇到陡坡时用二分求交，不采用平地时的位移近似。
+  const k=c/(s*AXIS_Z),u=cx+dx,v=cy+dy;
+  let lo=-17,hi=86,t=landZ(u,v);
+  for(let i=0;i<29;i++){
+   const z=landZ(u+b*k*t,v+a*k*t*AXIS_Y);
+   if(abs(z-t)<.000005)break;
+   if(z<t)hi=t;else lo=t;
+   t=i<6&&z>lo&&z<hi?z:(hi+lo)*.5
+  }
+  return [u+b*k*t,v+a*k*t*AXIS_Y]
  }
- function depth(x,y,h=0){return (b*(x-cx)+a*(y-cy)/AXIS_Y)*c+(h-z)*s/AXIS_Z}
+ function depth(x,y,h=0){return (b*(x-cx)+a*(y-cy)/AXIS_Y)*c+(h+landZ(x,y)-z)*s/AXIS_Z}
  return {a,b,s,c,cx,cy,z,mx,my,bias,zoom,project,ground,flat,depth}
 }
 let borderSamples=null;
@@ -11230,7 +11345,7 @@ function orbitFit(a,b,s,c){
   const d=curve(campus);borderSamples=range(0,d.len,520,t=>d.at(t))
  }
  const area=cam.overall?orbitWindow():null;
- const params=[a,b,s,c,area?.key,view.width,view.height].join('/');
+ const params=[a,b,s,c,relief.on,area?.key,view.width,view.height].join('/');
  if(orbit.fit?.params===params)return orbit.fit;
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  const pts=borderSamples.map(([u,v])=>{
@@ -11238,7 +11353,7 @@ function orbitFit(a,b,s,c){
   minX=min(minX,x);maxX=max(maxX,x);minY=min(minY,y);maxY=max(maxY,y);
   return [x,y]
  });
- const roof=23*c,foot=8*c;
+ const roof=(relief.on?83:23)*c,foot=(relief.on?58:8)*c;
  minY-=roof;maxY+=foot;
  let x=(minX+maxX)*.5,y=(minY+maxY)*.5;
  const span=maxX-minX,tall=maxY-minY;
@@ -11302,9 +11417,10 @@ function orbitBounds(){
  }
  scale=baseScale*cam.zoom;
  worldWidth=view.width/scale;worldHeight=view.height/scale;
- orbit.pose=orbitView();
- worldLeft=orbit.pose.cx-worldWidth*.5;
- worldTop=orbit.pose.cy-worldHeight*.5
+ orbit.pose=freeCam.mode&&!orbit.software?freeView():orbitView();
+ if(orbit.pose.look){scale=orbit.pose.zoom;worldWidth=view.width/scale;worldHeight=view.height/scale}
+ worldLeft=(orbit.pose.tx??orbit.pose.cx)-worldWidth*.5;
+ worldTop=(orbit.pose.ty??orbit.pose.cy)-worldHeight*.5
 }
 function mapPoint(x,y,z=0){
  if(orbit.active&&orbit.pose)return orbit.pose.project(x,y,z);
@@ -11320,6 +11436,15 @@ function panDelta(u,v){
 function mapFrame(g,x,y,r){
  if(!orbit.active){g.rect(x,y,worldWidth*r,worldHeight*r);return}
  const pose=orbit.pose||orbitView();
+ if(pose.look){
+  const r0=pose.eye?119:clamp(pose.range*1.36,54,430),wide=view.width*.5/pose.focal;
+  g.moveTo(x+(pose.cx-worldLeft)*r,y+(pose.cy-worldTop)*r);
+  for(const u of [-wide,wide]){
+   const dx=r0*(pose.a*u-pose.b),dy=r0*(-pose.b*u-pose.a)*AXIS_Y;
+   g.lineTo(x+(pose.cx+dx-worldLeft)*r,y+(pose.cy+dy-worldTop)*r)
+  }
+  g.lineTo(x+(pose.cx-worldLeft)*r,y+(pose.cy-worldTop)*r);g.closePath();return
+ }
  for(const [i,[u,v]] of [[0,0],[view.width,0],[view.width,view.height],[0,view.height]].entries()){
   const [a,b]=pose.ground(u,v);
   g[i?'lineTo':'moveTo'](x+(a-worldLeft)*r,y+(b-worldTop)*r)
@@ -11349,6 +11474,7 @@ function orbitSpot(i,u,v){
 }
 function onOrbitBuilding(sx,sy,wallsOnly=false){
  if(!orbit.ready||!orbit.pose)return -1;
+ if(orbit.pose.look||relief.on){const hit=freeHit(sx,sy);return hit&&(!wallsOnly||hit.wall)?hit.id:-1}
  const p=orbit.pose,px=sx*view.width/view.clientWidth,py=sy*view.height/view.clientHeight;
  let best=-Infinity,id=-1;
  const floor=p.ground(px,py);
@@ -11387,6 +11513,7 @@ function pickSite(x,y,wallsOnly=false){
  return orbit.active?onOrbitBuilding(x,y,wallsOnly):buildingAt(...pointToWorld(x,y),wallsOnly)
 }
 function orbitWalkPoint(x,y){
+ if(relief.on){const hit=freeHit(x,y);if(hit&&!hit.wall)return [hit.x,hit.y]}
  const point=orbitPoint(x,y);
  const [u,v]=point;
  if(u<500||u>2110||v<412||v>1324)return point;
@@ -11398,6 +11525,454 @@ function orbitWalkPoint(x,y){
   if(dist<.084)break
  }
  return found
+}
+
+// 青义校区参考地形。列方向为校图 x，行方向为校图 y。高程是插值估算，非官方测量值。
+const reliefFirst='fHx8e3t7ent7e3x8fHx8fHx7e3t7e3t7e3t7e3t7enp5eHZ0cnFwb29wcXJ0dXZ3d3d2dXNycG9ubm5ubm9wcXN0dXZ3eHh4eXl4eHd1c3FvbWtqaWhnZ2dmZmZlZWRkY2NiYmNjY2RlZmdoaWpqamlpaGdmZWVkY2JhYWBfX15eXV1dXV1dXV1cXFxcXFxcXFxcXFxcXFxcW1tbWlpaWlpaWltbXFxdXV1dXV1dXFxcXFtbWlpaWlpaWltbXF1dXl5eXl5eXl5eXl1dXFtaWVhWVVNSUFBPT05OT09PT09PTk5NTEtLSkpJSUlJSkpKS0tLS0tLSkpKSktLS0xNTk9QUVJTU1RVVVVVVVVUVFNTUlJSUVFRUVFRUlJSUlJSU1NTU1JSUlJSUVFRUFBPT05NTEtKSEdGREJAPjw6ODc2';
+const reliefSteps=`BAABABBABBBBBAABAAAABAAAAAAAAAAAAAAAA/AAAAAAAA/AAA/AAAAA/BAAAAABAABAABAABAABAABAAABABBACBBBCBCBBBCBBBBBBBBBBCBCCDDDDDCBBABABBBBCBBCBBBBBBABBAABABABBBBBBABBABABABAA/A/////+//A//A/A/AA//A/A/AAABABBBCBCBCBCBBBBBBBBBABAABAAABAABBABAABAAAAA/AAAA
+ABAABBABBBBBABABAAAAABAAAAAAAAAAAAAAA/AAAAAAAAA/AA/AAAAAAAAAAAABAABAABAAABAABAABABAABBBBBCBBCBCBBBBBBBBBBBBCBBCCDDDDDCBBABABBBBCBBCBBBBBBABABABABABBBBBBABBABAABAAAA//////////A//AA/A/A/A/A/AABABBBBBCBCBCBBCBBBABBBABABAAAABABABABAABAAAA/AAAAA
+AAABABBBBABBBABABAAAAABAAAAAAAAAAAAAAA/AAAAAAAA/AAA/AAAAAAAAAAAABAABAAABAABABAABABABBBBBBBCBCBCBBBBBBBBBACBBBCCCDDDDCCBBABABBBBCBBCBBBBBABBABABABBABBBBBBABAABAABAA//////////A/A/A/A/A/A/AAAAAABBBBBBCBCBCBBBBBBBBBABAABAAABAABABBAAABAAA/AAAAAA
+ABAABABBBBABBBABABAAAAAABAAAAAAAAAAAAA/AAAAAAAAA/AAAA/AAAAAAAAAAABAAABAABAABABABABBBBBBBBCBCBCBBBBBABBBBBBBBCBCDDDDDCBBBABBABBCBBBCBBBABBBBABABABBBABBBBABABAABAAA/A////////A//AA/A/A/A/AAAAAABBBBBBCBCBCBBBBBBBBABBAABAAABABAABABAABAAA/AAAAAAA
+AAABABABBBABBBABABABAAAAABAAAAAAAAAAAAA/AAAAAAAAAA/AAAA/AAAAAAAAAAABAAABAABABBABBBABCBBBCBBCBCBBBBABBABBBBBCBCCDDDDCCCBABABBBBBBBCBBBABBBBABBABABBBBABBBABAABAAAA/A////////A/AA/AA/A/A/AAAAABABBBBCBCBBCBBBBBBBBBABAABAABAABABAABAAABA/AAAAAAAAA
+AAAABABABBABBBABBABAABAAAAABAAAAAAAAAAAAA/AAAAAAAAA/AAAAA/AAAAAAAAAAABAABABABBBABBBBCBBCBBBCBCBBBABABBBBBBBCBCDCDDDCCBBABABBBBBBBBCBABBBABBBBABBABBBABBABAABAAAA/A////////A/AAA/AA/AA/AAAAABBBBBBBCBCBBBCBBBBABBABAABAABAABABABAAAAAAAAAAAAAAAAA
+ABAAABABABABBBABBABABABAAAAABAAAAAAAAAAAAAA/AAAAAAAAAA/AAAAA/AAAAAAAAABAABBABBBBBBBCBBCBBBCBBBBBBBABABBBBCBCCCCDDDCCBBBBABBABBBBBBBBBBBABBBBABBBABBABBABAABAAAA/A////////A/AAAA/AAA/AAAAABABBBBCBBCBBCBBBBBBBABABABAABAABABAABAAAAAAAAAAAAAA/AAA
+AAAAAAABABABBABBBABBABAABAAAAABAAAAAAAAAAAAAA/AAAAAAAAAA/AAAAA/AAAAAAABABABBBBBBBBCBBCBBCBBBBBBBABABBBBBBCCCCCCDDCCCBBABABBBABBBBBBBBBABBBABBBBABBABBABAAABAA/AA/////////AAAAAAAA/AAAAAABBABCBBCBBCBBBCBBABBBABAABAABAABABABAAAAAAAAAAAAAA/AAAAA
+AAAAAAAABABABABBBABBABABABAAAAABAAAAAAAAAAAAAA/AAAAAAAAAAA/AAAAAAA/ABAAABBBABCBBBCBBCBCBBBBBBABBBABBACBBCCCCCDCCDCBCABBABABBBABBBBABBBBABBBBBBABBABABABAAAAAAA/A/////+A//AAAABAAAAAAAABABBBBBCBCBBCBBBBBBBABABABAABAABABAABAAAAAAAAAAAAA/AAA/AAA
+AAAAAAAAAABABABBABBBABBABAABAAAAABAAAAAAAAAAAAAAA/AAAAAAAAAAA/AAAAAAAABABBBBBBBBCBBCCBBCBABBABBABBBABCBCCCCDCCDCBCBBBABABABBABBABBBBABBBBABBBBBABABABAAABAAA/AA////+///AAAAABAAABAAAABBABCBBBCBCBBBCBBABBBABAABAABAABABABAAAAAAAAAAAAA/AAA/AA/AA
+/AAAAAAAAAABABABABBBABBABABABAAAAAABAAAAAAAAAAAAAAA/AAAAAAAAAAAA/AABAABABBBBBBBCBCBCBCBBBBABABABBABBCBCCDCCDCCCCBBBBABAABABABBABABBABBBBABBBBBABABBAABAAAAAAA/A//+/////AAABABABABAABABBBBBCBCBBCBBBBBBBABABABAABAABABAABAAAAAAAAAAAAA/AA/AA/AA/A
+AA/AAAAAAAAABAABBABABBBABBABAABAAAAAABAAAAAAAAAAAAAAA/AAAAAAAAAAAAAABABABBBBBCBBBCBCCBBCABABAABBABBCBCDCCDCDCCBBBBABAABAABABAABABABBBABBBBBABBBABABABAAAAAAAA//////+/A/ABABBABBABABBABBCBBCBCBBBBCBABBBABAABAABAABABABAAAAAAAAAAAAA/AAA/A/AA/A/A
+AAAA/AAAAAAAAABABABABBBABBABABABAAAAAAABAAAAAAAAAAAAAAA/AAAAAAAAABAABABBBACBBBBBCBCBCBCBABAABABABBCBCDCDCDCCCBBBBABAAAAAABAABAABABABBABBBBABBABBABABABAAAAAA/A//+////AAABABBBBBBBABBBBBBCBCBBCBBBBBBABABABAABAABABAABAAAAAAAAAAAA/AAA/AA/A/A/AA/
+AAAAA/AAAAAAAAABAABBABABBABBABABABAAAAAABAAAAAAAAAAAAAAAAA/AAABAAAABBABBBBBBBBBBBCBCCBBBBABAABABBCBCCDDDCCCCBBBABAAAAAAAAAAABAAABABABBABBBABBABBABBABAABAAA/A////////ABABBBBCBBBBBABBCBBCBCBBBCBABBBABAABAABAABABABAAAAAAAAAAAA/AAAA/A/A/A/A/AA/
+AAAAAAA/AAAAAAAAABABABABBABBABBABAABAAAAAABAAAAAAAAAAAAAAAAAAAAAABABABBBBBBBBBBBBBCCBCBBABABABABCBCCCDDDCCCBBABAAAAAAA/AAAAAAAABAABABBABBABBABBABBABABABAAAA///////AAABBBBCBBCBBBBBBBBCBBCBCBBBBBABABABAABAABABAABAAAAAAAAAAAA/AAA/AA/A/A//A/AA/
+AAAAAAAA/AAAAAAAAABAABABBABBABBABABAABAAAAAABAAAAAAAAAAAAAAAAAAABABABBBBABBBBBBBBCBCBCBBBABABABBCBCDCDDCCCBBABAAAAA/AA/AA/AAAABAAABABABBABABABBABBABBABABAAA//A///AAABBBCBCBCBBBCBBBBBBCBBCBBBBBBABAABAABABAABABAAAAAAAAAAAA/AAA/AA/A/A/A//A/AA/
+AAAAAAAAA/AAAAAAAAAABABABABABBABBABABAABAAAAAAABAAAAAAAAAAAAAAABABABBBABBBBBABBBCBBCCBBBBABBABBBCCCCCDCCCBBBAAAAAAA/A/A/A/AAAABAABAABABABABABABBABBABBABABAA/A//AAAABBCBCCBCBCBBBBBBBBCBBCBBBBBBABABAABAABABAABAAAAAAAAAAAA/AAA/A/A/A/A/A/A//AAA
+BAAAAAAAAAA/AAAAAAAAAABABABABBABBABABABAABAAAAAAABAAAAAAAAAAAAABABBABBBBABBBBBBBBBCBCBBBBBABBBBBCCCCCCDBCABABA/AAA/A//A/A/AAABAABAAABABAABABABABBABABBBABAAAAAA/ABBBBCBCCCBCBBCBABBBBBCBBCBBBBBBAABAABABAABABAAAAAAAAAAAAA/AA/AA/A/A//A/A/A/A/AA
+AABAAAAAAAAA/AAAAAAAAAABAABABBABABBABBAABAABAAAAAAABAAAAAAAAAABABABBBABBBBABBBBBBCBCBCBBBABBBBBBCCBCCCCBBBABAA/AA//A//A/A/AABAABAABAAABAABABABABABABBABBBAABAAAABBBCCCBCCCBCBBBBBABBBBCBBCBBBBBABAABAABABAABAAAAAAAAAAAAA/AA/A/A/A/A/A//A/A/A/AA
+AAAABAAAAAAAAA/AAAAAAAAAABABABABABBABABBAABAABAAAAAABAAAAAAAABABABBABBBABBBBABCBBCBCBBBBBBBABCBBCBCCBCBBBBAAA/A/A//A//A/AA/BAABAABABAAAABABAABABABBABBBABBABABBBBBCCCCCCBCBCBABBBABBBBBCBBCBBABBAABABAABABAAAAAAAAAAAAA/AA/AA/A/A//A/A//A/A/AAA/
+AAAAABAAAAAAAAA/AAAAAAAAAAABABABABABBABBABAABAABAAAAABAAAAAABAABBABBBABBBABBBBBCBCBCBBBBBABBBBBCBBCCBCBABAAAA/A////A//A/AAAAABABABAABAAABAABABABABBABBBBABBBBBBCCCCCCCBCCBBBBBABABBBBBBBCBBBBBABABABABAABAAAAAAAAAAAAA/AA/A/A/A/A//A/A/A/A/A/AAA
+AAAAAAABAAAAAAAAA/AAAAAAAAAABAABABABBABABBABABAABAAAAABAAAAABABBABBABBBABBBBBBCBCBBCBBBABBBBBBBBBCBBCBBABA/A/A////A///AA/AABAABBABAABAAABABABABABBABBBBBBBBBBCCCCCCCCCCCBBBABABABBABBCBBBCBBBABABABABABAAAAAAAAAAAAA/AA/AA/A/A//A//A/A/A/AA/AAAA
+AAAAAAAABAAAAAAAAAA/AAAAAAAAAABAABABBABABABBABABAABAAABAAAABABABBABBBABBBBBBBBCBCBCBBABBABBBBBBBBBCBBBABAAA////A/////A/AAAABABABABABAABAABABABBBABBBBBBBBCBBCCCCDCCCCCBBBBBABAABABBBBBBCBBBBBBABABABABAAAAAAAAAAAA/AAA/A/A/A/A//A//A/A/AA/AAAA/A
+AAAAAAAAABAAAAAAAAAA/AAAAAAAAAAABABABABABABBABABABABAABAAABABABBABBABBBABBBCBCBCBBBBBBABBBABBBBBBBBBBBAAAA/A///////A/A/AABAABABABBABAABABABABBBBBBBBBCBBBBCBCDCCCDCCBCBBBABAABAABBBACBBBBCBABBBABABABAAAAAAAAAAAA/AA/AA/A//A/A//A/A/A/A/AAAA/AAA
+AAAAAAAAAAABAAAAAAAAAA/AAAAAAAAAAABABABABABBABBABBABAABAABABABABBBABBABBBBBBCCBCBBBBABBABBABBBBBBBABBAAB/A/A///////A/AAAAABABABABBABABABBABBBBBBCBBBBBCBBCBCCCDCCCCCBBBBBABAAABABABBBBBCBBBBBABBABABAAAAAAAAAAA/AAA/A/A/A/A//A//A/A/AA/AAA/AAAAA
+AAAAAAAAAAAABAAAAAAAAAA/AAAAAAAAAAABAABABABBABBBABBABABABABABABBABBABBBABBCBCBCBCBABBABABBABBBABBBABABAA/A////A///A/AAAAABAABBABBABBABBABBBBCBBCBBBBCBBBCBCCCCCCCCCBBBBBABAABAABABBBBBBBBBBBBBABBAABAAAAAAAAAA/AA/A/A/A/A/A//A/A//AA/AAA/AAAA/AA
+AAAAAAAAAAAAABAAAAAAAAAAA/AAAAAAAAAAABABABABBABBBBBBABABABABABBABABBABBBBBBBCCBCBBABABABBABBABBBABAABAA/AA///A///AA/AAAABABABABBABBBBBBBBBBCBBCBCBBBBBBCBCCCCCCCBCBBBBBABAABAABABABBBBBBBCABBBBABABAAAAAAAAA/AA/AA/A//A/A/A//A/A/A/AAA/AAAA/A/AA
+AAAAAAAAAAAAAAABAAAAAAAAAAA/AAAAAAAAAABAABBABBBBBBBBBABABABABABBABABBABBBBBBCCBBBBBABABABBABBABABABAAAA/AA//A//A/AAAAAAAABABABBBABBBBCBCBCBBCBCBBBBBBCBCBCCCCBCBCBBBBBABABAAABABABABBBBCBBBBABBABABAAAAAAAA/AA/A/A/A/A//A/A/A/A/A/AAA/AAA/A/A/AA
+AAAAAAAAAAAAAAAABAAAAAAAAAAA/AAAAAAAAAABABABBBBBBBBBBBABABABABABABABBABBBBBBBCBBBBBABABABBABABABABAAAAAA/A/A/AA/AA/AAABAABABABBBBBBBCCBCCCBBCBBBCBBBBBCBCCCBCBCBBBBBBABABAABAAABABBBBBBBBBBBBABBABAAAAAAAA/A/AA//A/A/A//A/A/A/AA/AA/AAA/A/A/A//A
+AAAAAAAAAAAAAAAAAABAAAAAAAAAAA/AAAAAAAABABABBBBCBBBBBABBABAABABAABABBABBABBBCBBBBABABABBABABABABAABAAAAAA/AA/AAAA/AAABAAABABBABBBCBCCCCCCCBBBBBBCBBBBCBCCCBCBBBBBBBBABBAABAAABAABABBBBBBBBBBBBABABAAAAAAA/A/A/A/A//A/A//A/A/AA/AAA/AAA/A//A///A/
+BAAAAAAAAAAAAAAAAAAABAAAAAAAAAAA/AAAAAABABBBBBBBCBBBBABABAABAABAABABABBABBABBBBBBABAABBABABBAABABAABAAAAAAAAAAAAAAAAAAAABABBABBBBCCCCCDCCBBBBBBBBCBBCBCCCBCBBBBBBABBABABAAABAAABABABBBBBBCBABBBABAAAAAAAA/A//A//A//A/A//AA/A/AAA/AAA/A/A//////A/
+AAABAAAAAAAAAAAAAAAAABAAAAAAAAAAAA/AAABABABBBCBBBCBABBABAABAAABAABAABABBABABBABBABAABABABBABABAABABBABAAAABAAAAAAAAAABAABABABBBBCCCCCDCCCBBBBBBBBCBCBCCCBCBBBBBABBABBAABAAAAABAABABBBBBBBBBBBABABAAAAAAAA//A////A//A/A/A/AA/AAA/AA/AA//////////A
+AABAABAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABABBBBCBBBBBBBABAABAAAABAAABAABABABAABABABAAABABABABABABABBBBABBABAAABAAABAAABAABABABBBBBCCCDCDCCBBBBBBBBBCBCCCCBCBBBBBBABBABAAABAAAAAABAABBABBBBBBBBBBABAAAAAAAA/A////A////A/A/AA/AAA/AAA/A/A////+//+//A
+AABABABAAAAAAAAAAAAAAAAABAAAAAAAAAAABAABABBBBCBBBBBABBAABAAAAAAABAAABAABAABAAABAAAABAABABABABBABBBBBBBBBBAABABAABABAABABABABBBBCCCDCCCCBCBABBBBBCCCBCCCCBBCABBBABBAABAAAAAAAAAABABABBBBBBBBABBABAABAA/AA/A////////A/A/A/AAA/AAA/A/A/////+/+//+A/
+ABABBABABAAAAAAAAAAAAAAAAABAAAAABAAAABABABBBBCBBBABBABAAABAAAAAAAAABAAAABAAAAABAAAAAABABABABBABBBBCBCBBBBABBABABBABBABABABABBBCCCCCCCCBBBBBBACBBCCCCCCCBBCBABBBBABAAAB/AAAAAAAABABABBABBBBBBABBAABAAA/AA//A/////////AA/AAA/AAA/A//A/+//+/+/++//A
+BABBBABBABAAAAAAAAAAAAAAAABAAAABAABAABABBBABBBBBBBABABAAAAAAAABAAAAAAAAAAAAABAAAAAAAABAABBABBBBBBCBCCBCBBABBBABBBBBBBABABABBBBCCCCBCCBBBBBABBBCBCCCCCCCBBCBBABBBBAAAAAAAAA/AAABAABABABBBABBBBABAABAAA/AA//////////A//AAA/AAA/A/A////+//+++/++///
+BABBBBBBABABAAAAAAAAAAAAAAABAAABABABABABBBABBBBABBABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBBACBBBCBCCCBCBBBBBBBBCBBBBBBABABBACBBCCBCBCBABBABBBBBCCCCCCCBCBBBCBBABBAAAAAA/AAAAAAAAABAABBABBBABBABAABAA/AA/A//////////A/AA/AA/AA///////+/++++++/+//
+ABBBBBBBBABABAAAAAAAAAAAAABAAABABABABABBBABBBABABBAABAABAAAAAA/AAAAAAAAAAAAAAAAAAAAABABBABCBBBCBCCCBCCBBCBBCCCBCBCBBBABAABABBCBBCBBBBBBAABBABCBCCBCCCCCBCBBBBBBBBAAAA/AAAA/AAAAAABAABABABBABBABAAAB/AAA/A//////////A/A/AA/A//A//+//++/++++++++//
+ABABBBBBBBBBAABAAAAAAAAAAABAABABABABBABBABBABABABABABAAAAAAAAAAAAAA/AAAAAAAAAAAAAABABABBBBCBBCCBCCCBCCBCCCDCDCCBCBBABABAAAABBBBCBBBABABABABABBCBCCCCCBCBCBCBBBBBAAAAAA/AAAAAA/AAABAAABABABABBABAAAAAAAA//A//////////A/AA//A/////+/++/+++9+++++/A
+ABABBBBBBBBBABABAAAAAAAAABAAABABBABBABABBABBAABABABAABAAAAAAAAA/AAAAAAAAA/AAABAAABABABBBCBBCCBCCCCBCCCCCEDDDCCCCBBBABAAA/AABBBBBBABABAAABABABBCBCBCCCBCCBBCBBBBBAAAAAAA/AAAAAA/AAAABAAABABABABABAAAAAA/A/A//////////A/A////////+/+++++++++9++///
+AABABABBBBBBBBBAABAAAAAABAAABABABBABBABABBABAABABAABAAABAAAA/AAAAAAAAAAAAAAAAAABABABBBBCBBCCCBCCCCCCCCDEEDDDCDBCBBBAAAA//AAABBBABBAAAABAAABABBBCBCBCCBCBCBCBBBBABAAAAA/AAAAAA/AAAAAAAABAABABABAABAAAA/AA//A/////////A///////+/+/+++++++9+++++///
+AAAAAABBBBBBBBBABABAAAAABAABABABBABABABBABABAABAABAABAAAAB/AAAAAAAAAAAAAAAABAABBABBBBBBCBCBCCCCCCBDCDDEEEEDCDDCBBAAA/AA///ABABABABAAAAAAAAABBBBBBCBCBCCBCBCBBBABAAAAAAAAAAAA/AAAAA/AABAAABAABABAAABAA/A/A//A/////////////+/+/++/+++++9+++9+/+///
+AA/AAAABABBBCBBBABABAAAABAABABBABABBABABABABAABABAAABAAAAAAAAAAAAAAAAAABAABBABABBBBBBCBBCBCCCCBCDCCDEEEFDEEDBAAAAAAAAAAAAAAABABAAAAAAAAAAAABABBBBCBCBCBCBCBBBBABAAAABAAAA/AAAAA/AAAAAAAAAABAABAABAAAAAA/A///A///////+//+/+/+++/+++9+++9+++++////
+AA/A/AAAABBBBBBCABBABAAABABABABABBABABABABABABAABAABAAAAAAAAAAAAAAAAABABBBABBBBBBBBCBBBCBBCCCCCCCDDEEEFEFDAAABAAAAAAAA/ABACBABAAAAA/AAAA/BAABABBBBCBCCBCBBCBABABAABAAAAAAAAAA/AAA/AAAAAAAAABAABAABAAAA/A//A//A///+//+/++/+++++++++++9+++++++////
+/A/A/A/AAABBBBBCBBABABABAABABABBABABABABABBABAABAABAAAAAAABA/AAAABAABABBCBBBBBBCBBBBBCBBBCBCCCCDCDEEEFFEBABAAAAAAAAAAAAAACCBBAAAAA/AAA/AAAAABABBBBCBCBCBCBBBABABAABAAAAABA/AAAA/AA/AAAAAAAAABAAABAAAAAA/A///A////+/++/+++++++++++9++++++++++////
+A/A//A//AAABBBBCBBBBABABABAABBABBABABABABBABABAABAAABAAAAAAAAAAABAABBBBBCCBBCBBBCBBBBBCBBCBCCCCDDDEEFFDAABAAAAAAAAAAAAAAADDCAB/AA/A/AA/AAAAABABBBBCBCBCBBBBBABABAABAAABAAAAA/AAA/AA/AAAAAAAAAABAAABAA/A/A////A/+//+++++++++9+++++++9+++/++++/+/A
+A/A//A//A/ABABCBBCBABBABABABABABBABBABBABABBABAABAAAABAAAAAAABAAABABBCBCCCCBCBBCBBBBBCBBBCBCCDCCDDEEFDABAAAAAAAAAAAAAAAABEDBBAA/A/A/AA/AAAAABABBBBCBCBCBBBBABAABAABAAABAAAAA/AAA/AA/AAAAAAAAAAAABAAAA/A/A//////+/+++++++9++++9+++++++++/+++++//A
+A/A/A///A/AABACBBBCBABBABAABABBABBBABBABBABBABAABAAABAAAABAAABAABBABCBCCCCCCCBCBBCBBBBBBCBCCCCCCDDDEEABAAAAAAAAAAAAAAAABDDDBAA/A/A/AA/AAAAAABABBBBCBCBBBBBBABAAABAABAAABAAAA/AAA/AA/AAAAAA/AAAABAAAA/A/A/////+//++++++9+9++++++++++++++/+++++///
+AA/AA///A/AAABBBBCBBBABABABABABBBABBBBABBBABABABAABAAABAABAABABBABBBCCBDCCCCBCCBCBBCBBBBBCCBCCCCCDCDCABAAAAAAAAAAAAAAABCEDBBA/A/A/A/AAAA/ABAABBBBBCBBCBBBABAABAAABAABAAAAAAAAAA/AAA/AAAA/AAAAAA/AAAAA/A////+//+/++++9+9+9++++++++/+++++++++++///
+AAA/AA/A//AAABBBBBBBBBABABABABABBBBBBBBABBABBABAABABABAABABABBBABBBCBCCCCCCCCCCCBCBBBBBCBBCBCCBCCCCBBABAAAAAAAAAAAAAABDDDCAB/A//A/AAA/AAAAABABBBBBCBBBBBBABAAABAAABAAABAAAAAA/AAAA/AAAA/AAA/AA/AAA/AA//A+///+/++++++99+9++++++/+++/++++++++++///
+AAAAAAA/A/AAABABCBBBABBABAABABBBBBBBBBBABBBABABABBABABBABABBBBBABBBCBCCCCCCDCCCCCBBCBBBBBBCBBCBBCBBBBAAAAAAAAAAAAAABCCDCCBAA//A/A/AAAAAAAAABABBBBBBCBBBABAABAAAABAAABAAAAAAAAAAA/AAAAA/AA/A/A/AA/A/A/A///+/+/++/+9++99+9++++/++/++/++++++9+/++/A
+AABAAAAAA/AAABABBBBBBBABAABABBABBBCBBBBABBBABBABBABBBBBABBABBBBBBBBBCBCCDCCDCDCCBCBBBBBBBCBBBBBBCBABA/AAAAAAAAABABCBDCBBBAAA//A/A/AAAAAAABABABBBBBBBBBBAABAAAAABAAABAAAABAAAA/AAAAAAAA/A/A//A//A/A/A/////+/++/+++9+9+9++9+/++/++/+++++++++++////
+BABABAAAAAAAABBABBBBABBAABABABBBBBBBBBBBBBBABBBBACBBBBBBABBBBBBBBBBBBCCCCDCDCDCCBCBBCBABBBBBBBBBBBABA/AAAAAABABBBBBCBBBAB/A/A//AA/AAAAABAABBABBBBBBABBAABAAAAAABAABAAABAAAAAAAAAAAAAA/A/A////A////A/////+/++/++++9+9++9++++/++/++/+++++++++/+//A
+ABBABBABAAAAABABBBBABABABAABBBBBBBBBBBBBBBABBBBBBCBBBCBABBBBBBBABBBCBCCCDCDDCCCCCBCBBBBBABBBABBBBABABAAAAABABABBABBBBABA/A/A/A/AAA/BAAAABABABBBBBABABAAAAAABAAAABABAABAAABAAAAAAAAAA/AA////////////////+/++/+++++9++9++++++/+++/+++/++++++/+//A/
+BABCBBABAABAABABBABBABABAABABBBBBBBBBCBABBBBBBBCBCBBCBBBBABBBBBBBBBBCCCCDDCDCCCCCBBCBBABBABBABBABBABAAABABABABBABABABAA/AA/A/A/AAAAAAABABABABBBABBAAAAAAAAAAABAABABABAABAAABAAAAAAA/AA//A+////+///+///+/++++/++++++9++++++++/+++/+++++/++/+///AA
+ABBCBBBBABAABABBABBABAABABABBABBBCBBBBBBBBBBBBCBCBCBCBBBBABBBBBBBBBBCCDCDDDCCCCBCBCBBBABBABABABABABABABAABBABBBABAAAAAA/A/AA/AA/AAABAAABABBABBBABAAAAA/AAAAAAABABABABABABAAABAAAAA/AA/A///+//+/+/+/+/+/+++++/++++/++++9++++/+++++/++++/+//+/A//A
+BBBBCBBBBABAABABBABABABAABABBBBBBBBBBBBBBCBBBCBCBCCBBBBBBBBBBBBBBBBCCCDDCDCDBCCBCBBBBBBABABABAABABABABAABBBBBBABAAAAAA/A/A/A/AAAAAAABAABABBABBABAAA/AA/A/AAABABABABBABABABAAABAAA/AA/A////+/+/++/++/+++++++/++/+/+/++9++++++++++++/++//+//////A/
+ABCBCBBBBABABABABBABAABAABABBBBBBBBBBBBCBBBCBCBCCBCBCBBBBBBBBBBBBCBCCCDCDDCCBBCCBBCBABBABAABAABAABABAABABBCBBBBAAAAAAA//A//AA/AABAAAABABABBABBAAAAA//A//AAAABABABBBABBABABAAAAB/AAA/A/////+/++/+++++++++++++///+//++++9+++9++++++/+/+//+/////A/A
+ABCBCBCABBABABABABABAABAABABBBBBBBBBBCBBBCBBCCBCCCBCBBBBBBCBBCBBBCBCCCDCDDCBABBCCBBBBABABAABAABAABAABABBBBCCBABAAAAAAA/A///A/AAAABAAABABABBABBAA/A//A///AAAABABBBABBBABBABAAAAAAAA/A//////++/+++++++++9++++////A/+/+9+9+9++9++++++/+///////////A
+ABCCBCBBABABABABABABAABAABABBBBBBBBBCBBBCBCBCCCBCCBCBBBBCBCCBBCBCBBCCCCCDCCABABBCCBBBABAABABAABAAABAABBBCCCBBAAAAAAAAAA/A//A/AAAABAAABABABBABAAAA///////AAABABBBABBBABBABABAAAAAA/A///////++/+++++++9+9+++///A/A//++999+9+9+9+++++/////+//////A/
+BBBCCBBBBABABABABAABAABAABABBBBBBBBCBBBCBCBCCCCCBCBCBBBCBCDBBCBCBCBBCCCCCCBAABABBCCBBBAABABAABAABABAABBCDCBBAAAAAAAAAAAAA//A/AAAABAAABAABBABBAAA////+//A/ABABBABBBBBABBABAABAAA/A/A///////+/++/+++9++9+9+////AAA//+999999+9+99+++/+////////////A
+BBBCBBBBBABABABABAABAABABABABBBBCBBBCBBBCCBCCCCCCBBCBBBCCCCBBBCDBCBBCBCCCBABAABABCCBBBABABAABAABBABABBBDCCBAAAAAAAAAAAAAAA/A/AAAABAAAABAABBBAAAA//+/////AAABBABBBBBABBABABAAAAAA/A////////+//++/+++9++9++////AAA//+9989999+999+++/+////////+///A
+BBBCBBBABABAABABABABABAABABBBBBCBCBBBBBCBCCCCCCBCBCBBBBCDCBBABCDCCBBBBCCBBABABABBBCCBABAABAAABABBBBBACCCCCAAAAAAAAAAAAAAAAA/AAAAAABAAAAABABBAB/A/+/+///A/BAABBBBBBABBABBAAABA/AA/A///////////+/+/++9++++++/A/AA///+9989899+9999++/////+///+////A
+BBBBBBBABAABABABABABABABABBBBCBCCBBBBBBBBCCCCCCCBBBCBBCCCCBAABCDCCABBCBCBBAABBABBCBCBBABAAAAAABBCCBABCCDBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBAAA//+/+///AAABABBBBBABBABBAABAAAA/A/A///A/////////+/++++++++/////A/A++998899999999++/+/////+/+//+A/
+ABBBBBAABAAABABABBABABBABBBBCCCCCCBBABABBBCCCCCCBBBBBCCCCCAAABCDCBABBBCCBABABBABBCCCBBBAAAAAAABBCCBBCBCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBA///+++//AABABAABBBBBBABBAABAAAAAA/A//A///A//A//////+/++++++/+////A/++98898999+89+9++///+//+/+/+/A/
+ABBBBAABAAAAABABBABBBABBABCCCDDDCBBAAAAABBCCCCCCBBBBBCCCCBAABBBCCABBACBCCBAABABACBDCCBBAAAAAAAACCDBBCBCCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAA/+++9///ACBBABAABCBBABBAABAAAAAAA/A/A//A/A/A/A/A/////++++++/++///+//9998899999999++++/+//+/+/+/+A/
+BABBABAAAAAAABABBABBBABBBBCDDEECBAAAAAAAABBDDCCBCBBBBBDCCAAABBBCABABABCCCCABAABABCCDDBBAAAAAAABCCCCBCBCBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAA+9+99+/ABDCBBABABBBBBABABAABAAAA/A/A/A/A/AA/AA/AA/////++++++++/+/+/++998899999999+9++/+/+/+/++////
+BABABAAAAAAAABABBABBBBBBBCCDFECBAAAAAAAAAABDDDCCBBBBBCCCBBAABBBABAABAACCCDBBABAABCCDDCAABAAABABCCDBBCBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//9988++AABDDDBBABBBBBABABABAAAAAAAA/A/A/A/AAAAAAA/AA///+++++++9+/++/++989899999+9999+++/++/++++///A
+ABABABAA/AAAABABBBBBABBBCCDEFDBAAAAAAAAAAAADEDCCBACBBCCBCAAABBABAAAABABCCCCCBBAABBCDDCBBAABBBBBCCCBBBBCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+8879/AAAABDDDCBBBBBABABABAABAAAAA/A/AA/AAAAAAAAAAA/A//+/++9++9++++/+9+8989999+9999+9++++++/++++//A
+AABBAAAAAAAAAABBABBBBBBBCCEEFCAAAAAAAAAAAAADEDCBBBBCBBBCBAABBBAA/AABBBBBBBCCCCAABBCDDCBBBBBBCBCBCBCBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8878/AAAAAABCEDCBCBABABABABAAABAAA/AA/AA/AAABAAAAAAA/A/+/+++9+9++++++9+8989999+9+999+9++9++++++////
+ABABABAAAA/BAABABBBBBBBBCDDFEBAAAAAAAAAAAAADFDBBABBCBBBBAABBBBAA/ABBBBBBABBCBCBBBBDCCDBCBCBCBCBCCBBBBBBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/9877+AAAAAAAABDECCCBBABABABAABAAAAAAAA/AAAAAAABAAAAAA/A//++/9++9+9+++++9998989+9+9+999+99++++9+++//A
+BABABAAAAAAABABABBBBBBBBCDDFEAAAAAAAAAAAAABEECBBAACBBBBAABABBBAAABABBBCABAABBCBBCCCDCCCCCBCCBCCBCBCBABBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+8778AAAAAAAAAACDDDCBBBABABAABABAAAAAAAAA/AAABAAAABAA/A/A+//+++9++9++++9+9988999+9+9+9999+9+9++9++///
+AABBABAAAAAAABABBBBBBBBBCDDFDAAAAAAAAAAAAACEDDABAABCBABABAABBABABABABBCBBAAABBBCCCCDCCDCBCCCCBCCBCBBBABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/9877+AAAAAAAAAAADDDCCBBBABABABAABAAAAAAAAAAAAAABAAAAA/AA///+/++++9+++9+++99898999+9++99999+99+9++9///
+AABBABAAAAABAABBABBBCBBBCDDECBAAAAAAAAAAAADEDCBAABBBABABABAABBABABAABACCBBAAABCCCDCBCDCCCCCCCCCBCBBBBABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+9769/AAAAAAAAAAABDDDBCBBABBABABABAABAAAAA/AAABAAAAAAA/A/A////+++++++9+++9+9898899+++9+999999+99+9++//
+BABABABAAABAABABBBBBBBBCCCDDDBAAAAAAAAAAABDEDBBAABBABBABAABABABABAAAABBCCBAABBCDDCBBCCDCCDCCBCCCBBBBBABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+8779AAAAAAAAAAAAADDBCCBCBABBABBABABAAAAAAAAAAAAAAAA/AAA/A/////+/++++9+++999988989++++9+99999999+9++//
+ABABABAABAAABABBBBBBBCBBCCCDCCBAAAAAAAAAACDECBBAABBABABABABAABBAAAABAABBCBBABCDEDCABBCCDDCCCCCBCBBBBBABAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+9877/AAAAAAAAAAAAABDCBBCCCBBABBBABABABAAAAAA/AAAAA/AAA/AA/A//////+++++++9+99888989+9++++9999999+99++//
+AABABABAABABABABBBCBBBCBCCCCCBCBAAAAAAAAADDDCBBAABBABABAABABABABAAAAAABBBBBBBDEEDBBAACDDDCCCCCBCBBBBABAAAABAABAAAAAAAAAAAAAAAAAAAAAAAAAA++8889/AAAAAAAAAAAAABCCABCDCBBBBBBBABBAABAA/AAAA/AA/AA/AA/AA/A//A//+/++++9+998988889++++++9+9899+999++//
+ABABABAABABABBBBBBBBCBBCBCCCBCCBBAAAAAAACCDCCBBAABABBAABABAABABABAAAAAABACBBCDEFCBBAABCEDDDCBCBBABBBBBAAAAAABABBAAAAAAAAAAAAAAAAAAAAAA//+9988+AAAAAAAAAAAAAAACCBBBDCCBBBBBBBBABAAAAAAA/A/A/A/A/AAA/AA/AA/////++++9+989888889+++++++99999+99+9+//
+ABAABABABABBBBBBBBBCBBCBCBCBCCBBBBAAABBBBCCCCBBAAABBABABAAABAABBAAAAAAABBBBCBDEEEBBAAACDEEDCCBBAAABCBBAA/AAABABCABAAAAAAAAAAAAAAAAAAA//+99999/AAAAAAAAAAAAAAABCCACCDBCBBBBCABBBAAAAA/A/A/A//A//AAA/AAAAA/A///+/+9+98988788999+/++/9+999999+9++//
+AABABAABBABCBBBBBBCBBCBBCBCBCBBCAB/BBBCBBCCCCBAAAABBBABAAAAAABABBBAAAAAABBCCCCDEDCBBAABCEFECCBAAAABBBBAA/AAAABBBCBBAAAAAAAAAAAAAAAAAA++9989+/AAAAAAAAAAAAAAAABCBBCCCCCBBCBBBBBBAAAA/A/A/////A//AAAAAAA/AAA/A/+/9+99988788889+++/+++9+9999+9++++A
+AAABABABACBBCBBBCBBBCBBCBCBBCBBBBAABABCCCBCBCCAAAAABBCAAAA/AABABBBBAAAABBBCCCDDCDDBBAAACEFFCCABA/BABBAA/AA/ABABBCCCABAAAAAAAAAAAAAAA/98989++ABBAAAAAAAAAAAAAAABCCCCCCCBCBCBBBBABAA/A/////////A/AAAAAAAAAAAA///+++998878788999+/+/+9+999+9+9+++//
+AABAABABBBBCCBCBBBCBBCBBBCBCBBBABBBAABBCCBCBCBBAAAABBCBAA/AAAABBBBBBAAABBCCCDCDCDCBBAABCEFECBBAAAABAAAA/A/AAAABBBBBCDCAAAAAAAAAAAAA/988889+/ABCBBABAAAAAAAAAAABCCCDCCBCCBCBBBBABA/A/A/+//+////A/AAAABAABAAA////+999887787899+++/++9+999+9+++++//
+ABAABABABCCBCCBCBCBBBBCBBBCBCABBBABBAABBBCBCBBBAAABACBCAAAAAAABACBCBAAABCBDCDDDCCCBBAABDFEDBBBAAAAAAA//A/AAA/AAAA/BDDEFAAAAAAAAAAA/9877899+/ABBBBBCBCBAAAAAAAAACDCDCCCCBCCBBBBAB/AA//+/+/+/////AAAAABAABAAAA///+9998877788999+/+++9+999+9++++///
+AABAABABCBCCCCCBCBBBCBBBBBBCBBBABBABBAABBBBBBBBBAABACBCABAAAABABBCBBBABBCBDDDDCCCCCBABBEDDCBBAABAAAA/+//A/AA/A+///BCDFFFCAAAAAAA//9778889++//BABBBBDEDBAAAAAAAACDDDCCCCCBCBBBBAAAA///+/+++/+//A/AAAABBABABA/A/+++99887778889++++++999+9+9+++////
+AAABABBBBCCCCCCCBBCBBBBBABBCBCABABBABBAABABCBABBABABCBCBAABAABABACBCBBBCBBCEDDDCCBCBBCCCDCBABAAABAAA++///A///+/++/ACDFFGFDABA/A/998787999++/AAABACBDEEEBAAAAAAADDDDCCCCCBCBBBBAAA////++++++/////AAABABABBAAAA//+9+8978778889++++9+9999+9+++/+//A
+AABAABBBCCCCDCCBCBBBBBBBAABBCCBBAABABBBAABABBBBABABBCDBABAABABAABBBCCCBCBBCDEDDCCBCCBCCCBBBBA/AABAA/+/+/A+/+++++9+/CDHFGGECBA+/9+888889++++/AAAABBCDDEEDCBAAAABDDDDDCCBCBCBBBABA/A/+/+++9+++////AAAABABBBABA////9+9888787889++9++99999+9+++////A
+BAAABBBBCCDCCDBCBCBBBBABAAABCCBBABABABBBAABABBABABBCCDBAABAABBAABABCCDCCBBCCDDECCCCCBCCBBBAAAA/AAA///+A/+/+99++++AAAAEHGGEDB//++998899++++//AAABABCCDDEDECBBABCDDDDCCCBCBCBBABAA/A/+/+9++9+++///A/ABABBABBAAA///+999888878999+9+9999999+++/+//A/
+AABABBBBCDCDCCCCBBBBBBABAAABBCBBBAABABBBABAABBABBABCCDCAABAABABABABBDDCCBCCBCDDEDCBCCBCBABAA///A//A///A/++899+AAA/AAABCIGEDB//++9989+9+/+///AABABCBCDDDDDDCCBCDDDDCCCCBCBBBBBAAA/A+/+++9+9++++///A/BABABBBAAAA/+/9+98888889999+99998+99+++/+/A/A
+AAABABCCCDCDCCCCBBBABBABAAAABCBBABABABBBABAABBABBBBBCDCBAABABABABBBBBDDCCCBBBCEEECCBCBBBAB/A//+//A//A/A++989AAAAA/AAABADGEDB//+9+99+++/+////ABABCBCCDCDDECDDCDCDDDCCCCBBBBBBABAA////++9+99+9++/+//AAABBABBBAA/A+/+9999898899999+8999999+++////AA
+ABABACBCDCDDCCCBBBBABBABAAAABBBBABABABBABABABBBBBABCCCCBBABAABABBBBBBCDDDCBABBEFECCBCBBAAA///+/////AA///+89A/AAAAAAAAABBEDBB/+/9/++++/+////AAABCBCCDCDDDDDDDDDDDDCCCCBBBBBBBAAAA/A/++++99+999+++///AABABBBABAA//+/9+999989999999989999+9/++//A/A
+AABABCBCDDDCDCBBBBABABBBAAAABABBABBABAABABABBBBCABBBCCCCBAABAABBCBABBBCEEDABACEEECCBBBBA/A+//+/+//AA/A//+9//AAAAAAAAAABACCBA//++/+++/+/////ABACBCCDDDDCDDDDEDDDDDCCBCBBBBBABAAAAA//+/9+99+99999+/+A/AABBABBAAAA//++++99999999+89989999++++////A/
+AABABBCCDDDDCCBBBBAABBABBAAAABBABABABABAAABBBCCBABABCCCCBBAABABCBBBABBCFEDABBCEDCCCBBBAA///++/+///A/AA///+A/AAAAAAAAAABABBAA+/+/++/++/////AABBBCCDCEDDDDDDDDEDDDCCCBCBBBABBAAAAAA//+/+99+8999999+///AABABABABA/A/+/++++9999+999898999++9/++///A/
+ABABBBCCDDDCDBCBBAABABBBABAAABABABABABAABAACBCCBAABBBBDBCBABABCBCABABBEEEDBBBCDCCCBBBAAA/+/+++/////AAAA//AA/AAAAAAAAAABAAA////+/+++/+/+A/AABBBBCCDDEDDEDCDEDDDDDCCCBBBBBABABAAAA/A/+/+9+98989899++/A/AABABBAAAAA///+/++9+99+9998998+9+9++/+/+/A/
+AABABCBDCDDCDCBBBABAABBBABAAABBABABABAABABACCCBABAABBBCBCBBABCCCBAABBCEEEDCBBBCBCBCBAAA//+/+++////A/ABAAAA/AAAAAAAAAAAAAA///+/++/+++/+/AAABABCBCCDEDEEDDDDDEDDDCCCBCBABBABABAAAA/A/+/+99998988999+//AAAABABAAAAA/A/+/+/9++9+99989999+9++++/+/+/A
+ABABBBCCCDDCDCBBBBAABAABBAABABBABBABAABBABABCCBBABAABBBBCBABBCDCBBABCDDEDDCBBBBBBCBBAAA/++/++/+//A/AAABBAAAAAAAAAAAAAAAA/++/+/++/++++/A/BABBCBCCCDDEEEDDEDDDDDDCCCBBBBABAABAAAAAA///+++999888889+++/AAAAAABABAAA/A///++/9++9+989999+9++++++/++//
+AABABBCCCCDDCCCBBBAABAABABABABBABBBAABBBBABABBBCBABAABCBBBAAACDEBBBBCDDDDDCBBBABBCBAB/A/+/++/+////AAAABCBAAAAAAAAAAAAAA/+++++/+/+++++/AABBBBCBCCDDDEEEEDDDEDDDCCCBCABBAABAABAAAA/A//+++9988878999+///AAAAABAABA/AA////++/9++999999+9+++++++++++/
+ABABBBBCCCDCCCCCBBABAABAABABABBABBBABBBBBBAAAABCBCABACCBAABAAABEDCBCDDCCCDCCBABBBABBAA///+/+/+////A/BBBCCAAAAAAAAAAAAAA99+++/+/+++++//AABBCCBCCCDDDEEEEDEDDDDDCCCBBBAABAAABAAAAAA/A+/+9998887889+++//AAAAABAAAB/AA/////+/+9++99999+++++++++9+9/+
+AABABBCBCCCDCCCBCBABABAABABABABABBABBCCBBAAAAAABBCBBCCCAAAAAABACDECDCDBBCCDCBBBABABBA/A/+//+///+//A/BBBECAAAAAAAAAAAAA+89+++//++++++//BACBDCCBCCDDDEFEDEDDECDDCCBBBBAAAABAAAABA/AA//+++988878889+++///AAAABAAAB/AA/A///+/++9+99+9+++++++++99+9+/
+BABABBBCBCCCDCCBCBBABABAABAABABABABBCCCCAAAAAAAABBBCDEAAAAAAAABADFDDCCCABCCDCBABABAAAA/A/+///+///+A/ABCEDBAAAAAAAAAAA/889++//++++++//AABCCDCDBCCCDEEEEEEDDDDCDCBCBABAAAAAAAAABA/AA//+++9888788899+/+/A/AABAAABAA/AA/////+/++9+9+9++++++++9+999+/
+BABABBBCBCCCCCCCBBBBBABAAABAABAABABCCDCBAAAAAAAAABBCEEAAAAAAAABADFDDCCBBABCCCCBABAABA/A/////+//+////ABCDEDAAAAAAAAAAA9789++///+++++//ABCCDDDCCBCCCEEEFEDDDDDCCCCBBABAAA/AAAAAAAAA/A+/+99987888899++///AAAAABAAAA/AA/A///+/+++9++9++++++++99999++
+AABBBBBBBCCCCCCBCBBBBABAAAABAAABABBCCDCBAAAAAAAAAABBFFAAAAAAAABAFFCCBBBBBBBCCCABABBAAA/A////+/++/////BBDDDDBBAAAAAA/9879++///++/+++/AACCEDEDCBBBBCDEEFFEDCDCCDBCBBAAAAAAA/AAAAAA/A//+++988888889+9+///AAAAAAAAAAA/AA//////++++9++++++++9999999+/
+ABABBBBCBBCCCCCBCBBBBABAAAAABAABABBBCDCCAAAAAAAAAAABDGCAAAAAABACGEBABBBBBBBCBCABABBBAA/A////++/+++///ABBDCDCDCBAA/+988+9+/////+++///ABCEEEEDBBAAABCEGFFEECDCCCBCBABAAAA/AA/AAA/AA///+++9988888999+++/A/AAAAAAA/AA/AA/A///+/+++++++++9+9999989++/
+BABBBBBCBBCCCBCCBBBBBABAAAAABAABBBBABCDCBAAAAAAAAAAABFECBA/ABACFFBB/BABBBBBCCBAABBBBAA/A///+/++++++++AABCCDCCCBAA/++99++///////+/+/AACEEFFEBAAAAAABCGHGFDDCCCBCBBBAAAAA/AA/AA/A//A/+/++998889899+9+////AA/AAAAA/A/AA/A/A+//+++++++++99998998+++/
+BABBBBCBBCBCBCCBBCBABABAAAAABABACABABBBDCBAAAAAAAAAAADFFAAAAADFECB/AAAABBBBCCBBAABBBAA/A//+/+++999+9///BBDCDCCBAA/+++++//A//A+/////ABDEGGFBAAAAAAAABGHHFECCCBCBBBBABA/AA/A/A//A/////+++9999899999+++///A/AAAA/A/AA/AA/A///+/++++++999998989+9+/A
+ABBBBCBBCBBCBCBCBBBABABAAAABABBABBAABABCDBBAAAAAAAAAACGHDA/CCDDCAA/AA/AAABBDCCAAAABABAA////+++998989+//BBDCDCCBAA/+/+//A/A//A/////ABBEFHHCAAAAAAAAAAFIHFECCBCBBCABAB/AA/A/A/////////++++999999+99+++/+A//AA/AA//AA/AA/A////+/+++99+89898999++///
+BABCBBCBBCBBBCBBBBBABBAAABAABBBABAAABAABDDBAAAAAAAAAAEHHGBABCBBAAA/AA//AAABCDCAAA/AAABB////++9987889+/AABCCDDCBAA//+/A/AA/AA//A//AABCEHHGBAAAAAAAAAAFHHGDCCBBBBBBBAAAA/A//A////+///+/+++++9+999+9++++////A/A/A/A/AA/AA/A///++++9999898989+9/+//A
+BACBBCBCBBBBBBBBBBBBABAABAABBBABAAABAAABCDCAAAAAAAAABHHHFBBBAAAAAAAA/A//A/BCDBBA////BCAA///++887778/AAAAAACCDCBB//++/ABAAAAA/A/AAAABCFHHGBAAAAAAAAABFHGFDCBBBBBABBAAA/A/A/////+///+///++++++9+9+9+9+/+///A/A//A/A/AA/AA////+++99989889999++///A/
+BBBBCCBBBBBBBBBBABBBABABABBBABAAAABAAABBDDCAA//AAAAAEHIHDBAAAAAAAAAAA/A//AACCBB/////BBBA//+++87768/AAAAAAAABCCBB/+++/ABBBAAA/AAAAAACCFHHHBAAAAAAAAABGHFEDBBBAABBABAAAA//A////+///+//////+++++9+9+9++++///A//A/A//A/AAA/A//++99998988999++++/A/AA
+ABCCBCCBBBABBABBABBBABBABBBBAAAAABAAABCDDDCB/+++AAACHHHGBAAAAAAAAAAAAAA//AABBCA/A/+AAAB////+98776+AAAAAAAAAABCA//++/AABABBAAAAAAAABBDEGHIDAAAAAAAAACFHEECBAAA/ABBBBAA/A//////////////////+++++9++9+9+/+//A//A//A/A/A/AA//+++9988898999+++//A/AAA
+ABCBCCCBBABABABBABBBABBBBBBBAAAAAAAACFECDBCCA+89+/BFHHHCAAAAAAAAAAAAAAAA//ABBBAA////AA/A/+/+98868/AAAAAAAAAAAAA++/AAAAAABAAAAAAABBBBCEGGHGBAAAAAAAACGFEDBBA/+/ABBBBBA/A//A////////A//A//+/+++++9++9+++/////A///A//A/A/A/+/9998889899+9/+//A/AAAA
+ACBCCCBBBAABABBABBBBBABBCBBAAAAAAAAEGFDDCBBCB+898/BHHGCBAAAAAAAAAAAAAAAAA/AABBA/A///////+//+99879/AAAAAAAAA/AA++//ABABA/AA/AAABABBBCCEEGHHDAAAAAAAADFEECBAA+++/BBACBAB/A//A/////A/A/A////+/+++++9+9++/+//A////A////A////+++89888899+++////AAAAAA
+ABCCCBBBBABAABBBBBBBBBBBCBBAA/AAABFGGFDDBAABB//88/BGGDBAAAAAAAAAAAAAAAAAAA/ABAAA///A/+9+//+++9999/AAAAAAAAA/A+++/BAABAAA///AAABABCBCCDFFGHFBAAAAAABDEECCAB/+++/A/ABBCBA/A//A///A/A/AA/////+/++++9+++++/////A//////////+/+9998889999+/+/A/AAAABAA
+BBBCCBBBABAABBBBBBBBCBBCBBBAAA/ABGGHGFDCB//+AA//+/BEDBBAAAAAAAAAAAAAAAAAAAAAAA/A//A//98+/+++++++++ABAAAAAA/A/9+/AAABAAB///+AAABBBCBCDCEGFHFDAAAAAABDEDCBAA//+//+//ABBBBAA///A//A/AAA/A////+/+++++++++////////////+//++/++99898899+++///A/ABAABAA
+ABBCBCABABAABBBCBCBBCBBCBBBAAAABFHHHHEDC/++9+/A/AABCCBAAAAAAAAAAAAAAAAAAAAAAAA///A//+88++++9+//+//BABAAAAA/A+8+/BAAAAAAA////ABBBBCCCCDEEGFGEBAAAAACDDCCAAA/////++//ABABAAA///A//AAAA/A//////++/+++++///////////+/+++++++9+899899++++/A/AAAABABAA
+BABBCBABAAABBBCBCCBCBCBCBBBAAABFHHIHGFAAA++99++AAABCBBAAAAAAAAAAAAAAAAAAAAAAAA/////+9889+999+A//+ACCBAAAAAA/88+ABAB///BAA//AABBBCCCCCDDEFGFECBAABBCCCCABA/A///+++///A/ABAA//A//A/AAAAA//A/+//+/++/+//+/A//////+++++9+9+9+999999++++//A/AABAABABA
+BABBBBABAAABBBCCCCCBCCBCBCAAABEHIHIHFAAAAA++99++ABBBBAAAAAAAAAAAAAAAAAAAAAAAAAA//++988989899+A/++/BDCCBAA/+9+++BBBA/+/ACAABAAABCCCCCCDDEEFFDDCBABCCBCBAAAA///++//////+AAA//A///A/AAAAAA//A/+///+//+////A/////++++9999+9+99+999++++///A/ABAABABAB
+BABBABABAAABBBCCCDCCCBCCCBAABBHIJIIFAAAAAAA/++9+/ABBA/AAAAAAAAAAAAAAAAAAAAAAAAAA/++97787889+//9++/ACBCA//A//+/AACBAA+/BBCBAAABBDCCBCCCEEEEEECCCBBCCBBBAA/A///+++/A//////A/+////AA/BAA/AA//A//////////////A/+/+++999899+9+9+9+9++/+//A/AAAABABABA
+BABABBAAABABBBCCCDCCCCCCCBABAEHIJIICAAAAAAAAA++//AA////AAAAAAAAAAAAAAAAAAAAAAAAAA/+9865579+//+9+//ABB/++/A///BABCBAAAABCBBBAABBDDCBACDEDEEEDDCCBCBCBBAAA/A/+/++///AA///A/++9+//AAAAAAAA/A/A//A///A//A///////+++9989899+9++9+++++/+/A/A/AABABAABA
+AABABABAAABABCBDCCDCCCCCCCABBFHJIIHBAAAAAAAAAA//AA//++//AAAAAAAAAAAAAAAAAAAAAAAAAA/9854559/A/99/+/AAA+89//A/BCBCBBBAABCCBBBAABCDDBBACDDEDEDDDCCCBCBBBAAA/////++///AAA/A//998+//AA/AAAAAAA/A/A/A/AA//A//////+++999989999+++++9/++////A/AAAAABABAA
+AABBABAAABABBBBDCCDDCCCCCBBBBGIIIHIAAAAAAAAAAAAAAA//+++//AAAAAAAAAAAAAAAAAAAAAAAAAA+854547AA+9++/+///988+AACCCCCBBABACCCCABABBCDCBBACDDEDDDDDCCBCBBBAB/A/////++///BBAA//+9789/A/AAAAAAAA/A/AAA/AAAA/A//+//+/+99999899+++9+/++++/////A/AAAAAAABAA
+ABABABABAABABBCCCDCDCCCCCCBBCGHIIIGBAAAAAAAAAAAAAAA//+9///AAAAAAAAAAAAAAAAAAAAAAAAAA+54544///89+//+989++AAABCCDBCBBABCCDBBAABCDCCAABCDDDDDDDCCCBCBBABAA/////+/++//ACAA+/+978+//AAAAAA/AAA/A/AAAABA/A/A+/+/++++999999+9++/++++/+/////A/AAAAAAAAAA
+ABABBABAABABBBBCCDDCDCCCCBCBCGIIIHGBAAAAAAAAAAAAAAAA//+9///AAAAAAAAAAAAAAAAAAAAAAAAA/854456/+88++/987+AAAABABBDCCCBBBCDCBBABCCCCBAABCDDDCDDCCCCBBBBAAAAA///+/+/++//AAA+/+989+/A/AAAAAA/AA/A/AAABAAAA///+/+++++99+99++++/+++/+/+////A/A/AA/AAAAAA
+BABABABABABABBCCCDCDCDCBCCCBCGIIHIFBBAAAAAAAAAAAAAAAA//+++//AAAAAAAAAAAAAAAAAAAAAAAAA/554457978+/+978/BAABAAAACCDDCBCCDCBBACCDCBAAABCDDDCCCCCCBBBBABAA/A////+/+++/+//A+/+999///AAAAA/AAA/A/A/BAABAAA///+++++++++9+++/+/++/+/+/+///A/A/A/A/AAAAAA
+AABABBABABABBBBCDCDDCCCCCCCBCGHIHHEDBBAAAAAAAAAAAAAAAAA/++++/AAAAAAAAAAAAAAAAAAAAAAAAA844445578///889/BBAAA/AABCDCDCDCDDBBBCDCBBAAABCDDCCCBCCBBBBBAAAA/A///+//+/+++/+++++++++//AAAAAAA/A/A/AAAAABAAA///+++/++++/+++/+//+//+/+/+/A//A/A/A/A/AA/AA
+ABABABABBABABBCCCDDCDCCCCCCBCFHHHEEEDCBAAAAAAAAAAAAAAABB/+99+/AAAAAAAAAAAAAAAAAAAAAAAA+44334449///99+AAAB/A/AABCCDCDDDDDCBBDCCBBAABBDCCCBBCBBCABBAAAAA////////+/+/++++9++9++/+/AAAAAAA/AA/A/AAABAAAA//+/+/+/+/+/+//+/////+/+//////A/A/A//A/A/AA/
+BAABABBABABBBBCBDCDDCDCCCCCCCFGHEDCDEFCBBAAAAAAAAAAAAACCC+889+/AAAAAAAAAAAAAAAAAAAAAAA/44323347//+++/AAAAA/A/BCBDCCDDDEDCCCCDCABABBCCCBBBBBBBBBAAAAAA//A/////+//+/+++9+9+9++++A/AAAAAAA/AA/AAAAAAAA/A/+///+////+//////////+//////A/A/A//A//A//AA
+AABABABBABBABCBCDCDDCDCCCCCCDFGEDCBBEFGDCAAAAAAAAAAAAADED/8789+/AAAAAAAAAAAAAAAAAAAAAA/44322346++//+A//AA/AAABCCDCCCCDEEDDCDCCABBBBCCBBBABBABBAAAAA/A//////////+/++++9+99+9+/+/AA/ABAAAA/AAAA/AAAA/A/////////////A//////////////A/A/A/A/////A//A
+ABAABBABBABBBCBCDCDDCCDCCCDCEFEDCBBACEHGEBAAAAAAAAAAABEFE/97689//AAAAAAAAAAAAAAAAAAAAA/44232344+/+/+///AAABAABBDDDCBBCEFEECDCBBBBCBBBBBBABABAAAAAA//A+////+//A/+/++++9+99++++//A/AAAAAAAAAAAAA/A/A/A//A///A///A////A////A/+/A//A/A/A/A////////A/
+AAABABBABBBBBCBCDCDDCCDCCDCEEEDCBBBBADGHHCAAAAAAAAAABCFGDA97678+//AAAAAAAAAAAAAAAAAAAA/43322344++/++///ABABBAABDEDBBBBDGFEDCDBBCBBBBBBBABAAAAAAA/A//+/+/+////////++++9+9+9+/+/A/AAAAAAAAAAAAA/A/A//A//A/A/A/A////A//A//A/////A/A/AA/A//////+/A//
+ABAABBABBBBBBCCCCDCDCDCCDCDEFDCBBBBBBCFHIDB/AAAAAAABBEGGC/987688+/AAAAAAAAAAAAAAAAAAAA+43222345+++/++/AABBBABABDEDCAABDGFFDCCCBCBBBBABBABAAAA/A/A/+/+++/++////////+++9+++++/+/A/AAAAAAAAAAAAA/A/A///A/A/AA/A/A///A//A//A///A/A/AA/A/A////+//////
+AABABABBBBBBCBCDCCDCDCCDCDDFFCBBABBBCDGHGDBAA/ABAABCDEGEB/9877789//AAAAAAAAAAAAAAAAAAA843222346+++++/A/BACBABABEEDBAABEFFEDDCCBBBBBBABBAAAAAA/A//+/+++9+++/////////+++++/++////A/AAAAAAAAAAAAA/A///A/A/AA/AA/A///A//A/A//A/A/A/AA/A///////+/////
+AAABABBBBBBCBCCCDCDCCCDCCEEEECBABABBDFHHFDB/AABBBCBCDEEBB/9887788+//AABAAAAAAAAAAAAAA/6423233479++////ABABBBBACDECCAACEFEEDCDBCBBABBABABAAAA/////+++9+9++++///A//A+//++/++/////A/AAAA/AAAABA/AA/A//A/A/AAA/A/A///A//A/AA/A/A/A/AA/A/////+/+/////
+AAABABBBBBBCCCCDCCDCCCCCDEEFDBBAABACFHHGEDBABACDBCBDCBCB//99878888//AAAABAAAAAAAAAAAA94423234489+///A/AABBBBBBBDDDBBADEEEEDCCCBBBBABAABAAAA/A//++++9+99++++/A//A/A//+//+/+/////A/AAA/AAAAAAAAA/A/A/A/AAA/AA/A//A///A/AA/A/AA/AA/A///////+//+///A
+AAABABBBBBCCCCCDCCDCBCCDDFEECBABAACEHHHEDDCBBCDDBCAABBBA/++9888878+/AAABABAAAAAAAAAA/5433324458+//AA/AAAABBCABBCDCCBBDFEEDDCCBCABBAAABAAAA/A//+/+9+999+9/+////A/A/A///+//+/////A/AA/AAAA/AABA/AAA/A/AA/AAA/A/A////A/AA/AAA/AA/A/A/////+//+//+/A/
+AAAABBBBBCCCCCDCCDCBCCCCEFFDBBAABBDHHIFDCCDCCCCCBBAAABBA+/9+988678+AAAAABAABAAAAAAA/55433434569//AAA/AAABBBBBBACCBCBCEFEEDDCCBBBAAAAAAAAAA////++++99+9+++/+A//AA/A//A/+////+//A//AA/AA/AAAAAAAAAAA/AAA/AAA/A///A///AA/AAAAA/AA//A//+//+///+////A
+AAAABBBBCBCCDCDCDCCBCCCCDFFDBABAACIHHHECCBCDCDCBBAAAABAA/+++987679+AAAAAA//BCBAAA/975544444468//A/AAAAAABBBBBABABBBBDEFGEDDCBBBBAA/AA/AA/A////++9+9++9+/+///A/A/A/A/A//+/////////A/AA/AAAAAAAAAAAAAAA/AAA/A/A////A/AA/AAAAAA/A//A+///+/+//////A/
+AAAABBBBCCCCDCDDCCCBCCBCDEEDCBABAFIHHICBBCBDDDCBAAAABAAA/++9+7667+/AAAAA8+ABBBCA+9875545445689/AAA/AAABBBBBAABAAABABBEFHGEDBBBBAAA+/A/AA//A+//++9++++++/////A/A/A/A/A////+///////A/AA/AA/AABAAABAAAAA/AAA/A//A////AAAAAAAA/AA//A/+//+/+//////A/A
+BAAABBBBCCCDDCDDCCCCBBCCCDEDCCABBHIHHHBBBBBDDDCBAAAABAAA/++997558/AAAAA889+BACBA+986654555779//AAAA/ABBBBBBAAAAAAAABACGHHGCAABBBA+++/AAA/////++++/+++/+//A//A/AA/A/A//////+//////A/A/AA/AAAABAABAAAAAAAA/A/A///A//AAAAAAAAAA//A//+/+//+////A//AA
+ABAABBBCBCDCDDDDDCBCBBCCCDCCDCBBEHIHIEBBBACCDDCBAAAABAAA+++9+6568/AAAA88889/BBAA+97765656789+/A/AAA/AACCBBAAAAAAAAAAACGHHGBA/ACB/+8+/BAA///+//++/+/+/////A/A/A/A/A/A///////+/////A/A/A/AAAAABABAABAAAAA/A/A/A///A/AAAAAAAAAA/A///+/+//+//A//A/AA
+ABAABBBCCCCDDEDDCCCBBCBCDCBCCCDCGHHIGCBBBBBCDDCBABAAAAA//+9+97568/AAA8888889BAA/+9776666999++/A/AAA/+ABDCCAAAAAAAAAABCGHHF///ABB/+8+AAA//+///+//+/////A/A/A/A/A/A/A/////////+////A//A/AA/ABAABBABAAAAAAA/A/A/A//A/AAAABAAAA/A////+//+////A//AA/A
+AABABBBCCCDDDEDDCCCBBCCCCCBBCCCFHHIHDCBBBBCCDDBBBABAAA//++9+986789AA888888899A//+9777679+++++/AAAA+++/BEDCBBAAAAAAABBEHHFB////AAA++/AA/+9+///+/////A/A/AA/AA/A/A/A///////////+///A///A/AAAABABABBAAAAAAA/AA/A/A/AA/ABAAAAAA/A/////+//////A/A/AAA
+AABABBBCCCDDEEDDDCBBCBCDCBBBBBDGHIHGDCBBBCCDDBCBBAAAAA/+++99998779/98888888989/++987789+/++/+/AAA/+9+/BCEDDBBAAAAABCDFGFB//A///B////AA+999///////A/A/AAAAA/AA/A//A////////////+////A//A/AABABABBABAAAAAA/AAA/A/AAAAAAAAAAAAA/////////////A/AA/AA
+AABABBBCCDCEEEDDDCBCBBDCBCABBBDGHHHGDDBCBCDDCBBBBABA///++9+999888887988888988899+987++++/++/+//AA/99//BBDEDDBBBABACDEFEC/+/B//AA//9/AA+98+///A//A/AA/AABAAAA/A//A/////////////+///////A/AABABBBABAAAAAAAAAAA/AAAAAAAAAABA/AA///A+////A//A/A/AA/A
+AABABBBCCDDDEEEDDCCBBCCCBBBBABDGHHHFEDCCBDDDBBABABAAA/++9+999998877788888988888//888++++/+++/+//A++///BBCDDDCCCBBCCDEECA++AABA/A+999AA+98//AA/AA/AAAAAAABAAA/A///////A////////+///+//A/A/BABABBBAABAAAAAAAA/AAAAAABAAABAAA/A/A//////A//A/A/A/AAA
+AABABBBCCDDEEEEDDCBCBBCCBCABBBEGHGGFEDDCCDDCBAAABABA//+9+9999+8987776887988888A/+878+++/++++/++///+A/AABCCCDDDCDBCCDDDB/+//BBBA/9879A/+99/AAAA/BAAAAAAABAAAAA/A///+//A/A//+/////+//////AAAABBBABABAAAAAAAAAAAAAABAABAABAAA/A/A///A//A/A/A//A/AAA
+ABAABBBCCDDEEEEEDCBBCBBCCBBABDFGGFGEEEDCCDDBBAAAABAA//9+999+99988867678788888AA++788++++++++/++/+/A/AAABCBDCDDDDCBBCDDAA+/AABB/+988+A++99/AAA/ABBAAAAAA/BBBA/A//+/+//AAA/+//A/+//+////A/AABABBBABAAAAAAAAABAAAABAABABAABAA/A/A/A//A/A/A/A/A/A/AA
+ABAABBBCCDDEEFEDDCCBBBBCCBBBCEFFGFFFEDCDDDCBAAAAAAB///9999+99999776787777788AA/+9789++++++++++/+///AAAABCBDCDDEDBBABDCBA//AAB//999+///98+/AA/AAABBAA//+ABCBB////++///AAA/+//AA/+//+//A/AAAABABBABAAAAAAAABAAABAABABABABAAAAAA/A/A/A/AA/A//A//A/A
+ABAABBBCCDDEEFEEDCBCBBBBCCBCDEFFFFFEEDCDDCCBAAAAAAAA/9+99999+99876589976667AB//9888+9++9++++/++////AAABBBCCCDEDDBBAABBCBAAAAA++9+++A/+99+/AA/AAAAAAA/9+/BCDBA+/+//+A/AA/+//AAA//+/////AAAAABABABAAAAAAABAAABAABAABABBBABAAAAA/AA/AA/AA/A///A//AA
+ABAABBBCCDDEEFEEDCCBBBCBCCCDDEFEFFEEECDDDCBBAAAAAAA//999999+99986568/+85569AAA9979999++9+++++/+////AAABBBCCDDDDCBB/AAACCBBBA/++9+/+//99+//AAA/AAA///+++AACCCA+////A/A//////AAA+//+/A//AAAAABAABAABAAAAAAABAABAABABABBBBABAAAAA/AAA/AA/A/A////A/A
+ABAABBBCCDDEEFEECDCBBCBCCCDDEEEEFEFDECDDDBBBAAAAAAA/9+899+99+8986569A/8656+///89889+99++++9/++/+//A/ABACBCCCDDCCBAA/AABCCBBB//+9+/+++8+/A/AAA/AA//+9+/AAABBCA/A/AA///A/+/AAA//++///A/A/AAABAAABAAAAAAABAAABAABAABABBBBBBABAAAAAA/AAAA//A/////A/A
+AABABBBCCDDEEFEDDCCCCBCCCDDDEEEEEFEDDDDDCCABAAAAAA//999999+99987658+//97689++9989899+9+9+++++/+////AAABBBCCCDDCBBAAAAAACBBBBA/+9/+++89//A/A/AAA//+9+/ABAAABBBAAA/A////A//A/A+++////A/AAAAAAABAAAAAAAAABAAABAAABABABBBBBBBABAAAAAAAA/A/A///////A/
+AABABBBCCDDEEEEDDDCCCCCCCDEDEEEEEEDEDCEDCBAAABAAAA/+98999+999987569///888899+8989899+9+9+++++/+////AAAABCBCCDDCBABAAAABABBBAA/+++/++8++/A/////AA/+9/ABABAAABBBAA/A+///AA/A/+/++////AAA/ABAAAAAAAAAAAAABAABAAAABABABBBBBCABBAAAAAAAAA/A/////////A
+AAABBBBCCDDEEEDEDCCDDCCCDDDEEDEEDEEDDDEDBBAAAAABAA+99999999+8977679A/+8889+998989899+9++9+++/++/////AABBBBCCDDCBBABAA/ABBAA/A/+//A++8++////+++AAA++ABBABAAABBB////+//AAAA//++/+//A/AAAAAAAABAAA/AAAAABAABAAAABAABABBCBBBBBBAAAAAAAAA//A///+///A/
+ABABBBCBDCDEDEEDDCDDEDDBCCEEEEDEDEDDDEECBBAAAAABA/+998999+99888668///9889+9+89988999+9++++++++/+////AAABBBCCDDCBBBAA//AABA////AAAA/999+///999+/BB/AABBAABABBA/+/+/+//ABAA///+////AAAAAAAAAAAAAAAAAAAAABAAABAAAABABBBBCBBBBBAABAA/AAA///////////A
+AABBBBCBDCDDEEDDDDDFEEBBBDDFEDEDEDDDEEDDABAAAAABA/9998999999887779//+988+9+999898999++9++++/+++/+///A/BABBBCCDCCBCA/+//BAAA/+ABAB//99++/++989+ABBAABBBAABABA/+9+//+/AAAAAA/A////A/AAAABAAAAAAAAAAAAAAAABAAAAABAABBBBBCBBBBBAABAAA/A/A////+////A/
+AABACBCCCCDDEDDDDDFFFDBABCDFFEEDDEDDDEEBBABAAABAA+998899999988777+//+889+++999898999++++++++++/++////AAABBBBCBCCCBB/++AABAA//ABAA/++9+/++999+/AAABBACBAAABA/+99/////AAAAAAA/A///A/ABAAABAAAAAAAAAAAAAABAAAAAAABABBBBBCBBBBBABAAA/AA////////+/A/A
+ABABBCCCCCDDDEDDDDFGECBBBBCFFGEEDEDDEECBBAAABABB/+898898999897878+//9899++++98989999++++++/+++++/+////AAABBBBBBCBBBA//AABAAA/AA//++++/+++8++A/AAAABABCBAAA/+99///A/A/AAAAB/A///A/AAABAABAAAABAAAAAAAAAAABAAAAAAABBBBCBBCBABABAAA/A/A////+//////A
+AABBBCCCCCDDDDDDDFFFEBBBBBBEHHFEDEDDEEBBBAAAABBB/9898889989888888+++999+/++9998899+9++++/+++++++/++///AAAABABBBBABBBABABAAAAA//+++++//++8++AAAA/ABAAABBBA/9+9///AA/ABAAAAAA/////AAAABAABAABAAAAAABAAAAAAAAAAAAABBACBBCBBBBAABAAA/A//A/+////+/A/A
+AABBBCCCCCDDDDDDEFFECCBBBBBEIHGEEDDEECBBABAAABCA+9987988998888888+9+++9/+++999898+9++++/+++++++++++/+A//ABABABABABBBBBCBABA///+++99/A//99+AA/AAAAAAA/ABBA+9++/A/AAAAABABAAA/+//A/AAABABAABAABAAAABAAAAAAAAAAAAABABBCBBBBBBAABAA/AA///////+////A/
+AABBBCCCCCDCDDDEEFFDCBCBBBCGHHGEEDEEDCABAAAABBC//98888889898788899++9/+++++99989999++/+/+++++++9+9++////AABABABABABACBCCCAA//+++99+/AA/9++AAAAAAAA//+/ABA++///A/AAAABABBAB///+A/AAAAABAABABAABAABAAABAAA/AAAAAABABBBCBBBABAABAA/A/A////+//////A/
+AABBBCCCCCDCDDDDFFEDBCBBBCEHHHFEEEDECCAABAAABCB/+98888889888888899+++++/++99989999++++/+/++++998999+///AAABABBABAABBBBCCCBA/+/+99+/AAA/++//AA/AAAA/99/ABA/////AA/AABABBABAA////AAAAAAABAABABABAABABAAAAAA/AAAAABABBBBBBBABAAAAAAA//A/+////////A/
+AABBBCCCCCCCDDDFFECCCCCBBDGHHGFEEEEDCBAAAAABCBB/+988888888888888+9++++++++9998989++++//+/++9997778++A/AAAABBBBABBABABBCBCBAA/++++//AAAA++//A/AAAA++99/ABA/A/A/A/AAABABABBAA/A/A/AAAAAABAABABABABABAAAAAAA/AAAAABABBBBABBABAAAAAA/A////////////AA
+ABABCBCCCCCCCDEGEDCBCCCCCEGIHFFEEEEDBBAAAAABCCA/+998878888888798+9+++++++99989899+++//+/+++9776678++AAAAABBBBCBBBABBBBBBBBAA//++/AAAAA/A++//AAA//+99+AAAAAA/A/A/AABAABBABAAAA/AA/AAAABAAABABABABABAAAAAAA/AAAAAABBABBBABAAABAAA/A/A//////////A/A
+AABBBCBCCCBCCDEGFDBBBCCDDFHHGFFEEEEDBABAAAACCBA/+9998788788888899++++++9+98898999++/+//+++98655678+AAABAABBBBCBCBBBBBBBBBABA/+//AAA/AAA//++/AAA/+99+/AAAB/A/A/AAAAABABABABAAAA/AAAAAAAAABAABABABABAAAAAA/AAA/BAABABABBAABAAAAAAAA//A////////A/A/
+ABABCBCBCCBCBDEFFEBBBCCEEFGGGFFFEFECBAAABABCCB//++998878788888899+++++999988898+9+/+/+/++98654559/AAAAAAABABBCCBCBBCBBBABBAA/+/AAAAAAA//+++/BA/++9+/AAAAAAA/A/AAAAAABABBABAAAAAAA/BAAAAAAAABABABABAAAAAA/A/AAAABABABAABAAAAABAA/AA//A//////A/A/A
+AABBBBCBCBCBCCDEFEDBCCDEEEDFHHFFGFDCBAAAABBCCBA/++998887788888999++9++9988888899++/+//+++8545548AAAAAAAAAAAABBCCBCBCBCABBAB/A//AAAAAA//++++/AA/+++/AAAAAAAA//AA/ABAABABABABAAAAAAAABAAAAAAAABAABAABAAA/AA/A/AABAABAABAAAABAAAAAAA/A//A////A/A/AA
+ABABBCBBCBCBCCCEDEEDCDEEDDCEHHGGFGDCBAAAABCCCB///+999877878889999+9+9999787888+9++//+/++8554547AAAAAAAAAAAAAABBBCBCCCCBABAAAA/AAAA/AA/+++9//AA/++A/AAAAAAAA//AA/AABABABABAABAAAAAABABAA/AAABAAABAAAAAAA/A/AA/ABAABAAABAAAAAAAAAAAAA//A///A/A/A/A
+AABABCBBCBCBDCCCDDEEDFEECCBDIHGGFGEBBBAAABCDCAA//+9+88877879899999+999978777899++/+//++8645447/AAAAAAAAAAAAAAABBBBBCDCCBAAAAAA/AAAA/A+++++/A/A+///AAAAAAAA/A/A/AAAABABABABAAAAABAABBAAAAAAAAAABAAAAAA/A/A/AA/AABAABAAAAAAAABAAAAAA/A/A//A/A/A/AA
+AABBACBBBCCCDDCBBDEEGFEDCBBEHHGEFFECCBABACCDBB/A+/+9987877889999999+89877777899++/+//+9645445/AAAAAAAAAAAAAAAAABABACEDCBAAAAAA/AAB///++++/A/A/////AAAAAAAA//AA/AAAAABABABAAABAAAABBBAAAAAAAABAAAAAA/AA/A//A/AAABAAABAAAAAAAAAABAA/AA/A//A/AA/AAA
+AABBABCBBCCCEDCBACEGGGECBBCEGHFEFEECBCBBCCCDBAAA+/+998878788999999998877767798+++//+/+744534+AAAAAAAAAAAAAAAAAAABAACDDCBBAAAAA/AAAA/++++/A/AAA/+//AAAAAAA/A/AA/AAA/BABABAAAABAABAABBBAAAABAAAAAAA/AA/A/A//A/AAAABAAABAAAAAAAAAAAAAAA/A/A/A/AAAAA
+AABBABBCBCCDEDBBACEGGGEBBBDFGFFFEEDCBCCCCDCCBBA///+999877879899+89988876767789++/+//+9454428AAAAAAAAAAAAAAAAAAAAAABBCDCBBBAAA/AA/B//++///A/AAA//+//BAAAA/A/AA/AA/AAAABABAAAABBAAABBABBAABAAAAAAA/AA/A//A///AAAAAABAABAAA/AABAAAAAAAA/A/A/AAAAAAA
+AABABBBBCCCDEDCAACEGGFDCBCEFFFFEFFCCBCCCCDDCBBA///+9+8887788999989897867666889++//+/+744434/AAAAAAAAAAAAAAAAAAAAAAABBBCCBCAB/AA/AA//+///AA/AAA/++/AAABA/A/AA/A/AAAAAAABAAABABAABABABBABABAAAAAAA/A/A///A///AAAAABAABAAAAA/AABAAAAAAA/A/AAA/AAAAA
+AABABBBBCCCDEDCAACEFFFDCDCEFFEFGFFCBCBCCCDDCCAAA//+9+897878889998988777657688+9/+//+9644427AAAAAAAAAAAAAAAAAAAAAAAAABBBBBCBBAA/AA/////A/A/AAA//++/AABAA/AAA/A/AAAAAAAAAABAABABAABABABBBABAAAAAAA/A////A////AAAAABABAAAAAAAAAAAAAAAAAA/A/AAAAAAAA
+AAABBBBBCCCDEDCAACEFFDDDDDEFEFFGHEBCBBCBDDECBBAA/+/9+9888778898989878676576899++/+/+9454429AAAAAAAAAAAAAAAAAAAAAAAAABABABCBBBA/A/A/A///AA/AAA++/+AAAAAAAA/AA/A/AAAAAABAAABABAABAABABBBBABAAAAAA/A//A//////A/AAABABAABAA/AAAAAAABAA/AAA/AAAAAAAAA
+BAABBBBBCCCDEDCABCEEEDDDDEEEFEGGHECBBBCBCEECBBAA//+++9888877889889787766667799+/+/++854433/AAAAAAAAAAAAAAAAAAAAAAAAAABABABCBAAAA/A/A/A/AAA/A/++//A/B/AAAAAAA//AAAAAAAABAAAABBAAABABABBBBABAAAAA//A////////A/AABABABAAAAAAAAAAAAAAAAA/AAAAAAAAAAA
+ABABBBBBCCDDDDCBBCEEECDDDEEEEFFHHECBBCACCEECBBB/A/+++9988778788888877766667899++/+++844534/AAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBAAAA/AA/A/AAAA///++/AAA/AA/AAAAAA/AAAAAAAAAB/AABBABAAABABBBBBBAAAA/A///A///////AAABABABAAAAAAAA/ABAAAAA/AAAA/BAAAAAA
+AABBACBBCCDDDDCCCCDEDCDDDDEFEEFGGFDCCBBBDEDCCABA//+/9+988877788788787666667899+/+/+9845435/AAAAAAAAAAAAAAAAAAAAAAAAAAABABABBAAAAA/AA/AA/AAA+/+//AAA/A/AAAAAA/AAAAAAAAAAAA/AABBBAAAABBBBBBBBAAA/A/////////A/AAABABABAAAAAAAA/AABAAA/AAAA/ABAAAAAA
+AABBACBCBDCDDDCDCDCDDCDCEDEEEFEFFFEDCBCCDDDCBBBA///++999887777878787766666789++++/+9854444AAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABAAAAAA/A/AA/AA/////A/A/A/AAAAAAA/AAAAAAAAAAA//A/BBBBA/ABBCBBCABAAAA//A///////A/AAABABABAAAAAAAAAAAAAAA/AAAAAAAAAAAAB
+ABBABCBCCCDDDDCCDCDCDCDCDEEEEEFEFFDDDBCDEDCCBBBA/A++++98887877778778666666789+++/++9855445/AAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABAAAAAA/A/A/A/AA/A//A/A/A/AAAAAA/AA/AABAAAA/A////BBBAAABBBCBCBBABAA/A//A/////A/A/BAABABAAAAAAAAAAAAAAAA/AAAAAAAAAABAA
+ABABBCBCCDDEDCCCCCDCDCDCDEEEEEEFFFDCCCCEEDCCBBBAA/+/9+988887777787776756667999++/++9955454/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABAA/A//A//AA/AAAAA/A/A//AAAAAAA/A/AAAABA/AA/////ABBAABBBBCBCBBBAB/AA//A////A/A/AAAABABAAABAAA/AAAAAAAAA/AAAAAAABAAAA
+BABBBCBCCEEEDCBBBDDCDCDDDDEEEEFEGFDBBBCEFECCBBBA/A+++9998877877778767656667999+/++++865445/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAA///////A/ABBAAAAA//A/AAAAAA/A/A/AABAAAA/////AAAABABBBBCCBBCABAAAA/A///A//A/AA/BAAABAABAAAAAAAAAA/AAAA/AAAAABAAAAA
+ABBBBCBCDEFFCBAACCDDDDCDDEDEEEFFGFDABACEFEDCBBBA///+99998878778777776656667999+/++++965544/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///+/+/AA/BACBABAA//A/AAAAAA/A///AABAB/A////AAAAAAABBBCBCCBBBBAAAA/A/A//A//A/AAAAAABAAABAAAAAAAAAAA/AAA/AAABAAAAAA
+ABBBBCBCDEGECBAABCDEDDDDDDEEEEEFHFCBAABEFFDCBBAAA/++9998888878777876756566799++++/++975553+AAAAABAA/AAAAAAAAAAAAAAAAAAAAAAAA////++//AAAAAABBBBAAA/A/AAAAA/A///AAAABAA////AAAAAAAAABCBCCBCBBABAAA/AA/A//A/A/A/AAAABAAABAABAAAAAA/AA/AAAAAAAAAAAAA
+ABBBBCBCDEFEDBAAACDEEDDEDDEEEDEFGGCBAABDFFEBCBAAA+++9988898878787777656566799+++/+/+9865548/AAABBA/A/AAAAAAAAAAAAAAAAAAAAAA///+++/AAAAAAAAABBBBAA/AA/AAA/A///AA/ABAAA///AAAAAAAAAABBCCCBCBBAABA/AAAA/A/A//A/AA/AABAAABABAAABAA/AA/A/AAAAAAAAAAAA
+ABBBBCBCCEEEEBBAABCEFFDEDEDEDEDFGGDAAABDFFDCCABA/++99988988888787777665566889++//+/+9986556+/AABBA//A/AAAAAAAAAAAAAAAAAAAA//++++AAAAAAAAAAAACBAAAAAA/AA/A///A/AAAAAAA//AAAAAAAAAAABBCCCBBCABAAAAAAAAA/A/A/A//AA/AABAABABABAAAAAA/A/A/AAAAAAAAA/A
+ABBBBCCCCDEEDCBAAACEGFEEDEDEDDEEFGEBAAACFGDCBBAA/++9889889889788777766556688+++/+//++9886778+/A/AA/A/A/AAAAAAAAAAAAAAAAAAA/+9++AAAAAAAAAAAAABBABAA/AAAA////A/AAAAAAAA//AAAAAAAAAAABBCCBCBBBAAAAAAAAB/AAA/A/A//A/AAABABABABAABA/AA//A/AA/AAAAAAAA
+BABBCBCCDEEDDBBAABBEHFEEEDEDDDDDGGEBAAACFFECBBA//+998889898988878777665566899+//+//+++9887899+++A/A/A/A/AAAAAAAAAAAAAAAAAA+99+AAAAAAAAAAAAAABAAABAAAAAA/////AAAAAAAA/A/AAAAAAAAAAABCCBBBBBBAAAAAAAABAAAA/AA//A/A/AABABABABABAAA/A//A/A/AAAAAA/AA
+ABBBBCCCEFEDBABAACCFGFEDEDDECDDDFGECAAACEFECBBA/++98988989898888787765656689++/+///++++98899999+///A/A/A/AAAAAAAAAAAAAAAA/98+AAAAAAAAAAAAAAAAAAAABAABA/////AAAAAAAAA//AA/BAAAAAAABBCBBABBBBAAA/AAABAABAAAAA/A//A/AABAABBABABAAA/A//A//AA/AAAAAAA
+BABCBBCDFFECAABABDEFEEEDEDDDDCDDFFFCAAACDFEDBAA+/998889899898888887765566788+/+////+/9+999999+9++/+//AA/A/AAAAAAAAAAAAAA/+8+/AAAAAAAAAAAAAAAAAAAAAABAB/A+//AAAAAAA/A//AAAABAAAAAACBCABAABBAAAAAAAAAAABABAAAAA/A/A/ABAABBABABAAA/A///A//AAA/AAAAA
+ABBBCBCDFFEBAABACEEFEDEDDDDDDCDDEGFCAAABDFEDBA//+989889899898888887766566789++/////++++9+9999+9++++//AAA/A/AAAAAAAAAA//+//9/AAAAAAAAAAAAAAAAAAAAAAAABAAA////AAAAA//A//AABAAABAAABCBBAABAAABAA/AAAAAABAABBAABA/A/AA/BAABABBAABA/A//A///A/AAA/AAAA
+ABBBBCBDEFECAABACEFFEDDDDDDDDCCDEGFCBAABCFEDAA//999898899898989887876565778+++////+/++9+99+99+9+/+++/AAA/A/AAAAAAAAA+99//AAAAAAAAAAAAAAAAAAAAAAAAAAAABAAA+//AAA/A///AA/BAABAAABBBBBBAAAAABAAA/AAAAAABAABABABAAA/AAAAAABABABAAAA//A////A/AAAA/AAA
+BABBCBCCDEEDBAABBDGFFDDDDDDDCDCDEFFDBAAACFECB//++989898998889998887766567799+///+//++++99+99+9+++++//AA/AA/AAAAAAAA+89/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAA////A/A////AAAAABABAABBCBABAAAAAAAAAAAAAAAAAAABAABBAAB/AAAAAAABABAAAAA//A///A/A/AAAAAAA
+ABBBBCBCDEDDCAABADFHFDDCDDDDDCDDDFGCBAABBEECB//+999989898878+9+888776666788+++///+/+++9+9+99+9+++/++A/AAAA/AAAAAAA+89/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAA/////A/////AAAABABAABBCBBABAAAAAAAAAAAAAAAAAAAAABABABAAAAAAAAAABAAAAAA///A//A/AA/AAAAAA
+ABBBCBCCDEDCBBABBDFGFDCCDDDDDDCDEFEDBAABBDECB/+++99899888689+/+8878676667899+/+/+/++++++99+9+9+++/+//AAA/A/AAAAAA+8+/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA/A+//A/////AAAAABABAABBBCBABAAAAAAAAAAAAAAAAAAAAAAABABABAA/AAAABAAAAAAA////A/A/AAAAAAAAA
+BACBBCCDEDCBBABBCEGFDCCBDDEDDDDDDFEDBAAABDECA/+++9999888679+/A+877776676888++++/++/++9+++9+99++9/+//AA/AA//A/AAA++9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA/////////A/A/ABABBAAABACBBBBAAAAAAAAAAAAAAAAAAAAAAAABABAAAAAAAAAAABA/A/A///A/AAAAAAAAAAA
+BBBBCBDEECBBABBCEEFEDBBBCDEEDDDEDEEDBAAABCDCA//+9+99897678///A+7677767678899++++++/++++9++9+99+++///AAA/A///A///+/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A///////A/AAAABABAAAABBBCBABAAAAAAAAAAAAAAAAAAAAAAAABAABAAAA/AAABAA/A//A//AA/AAAAAAAAAA
+BBBBCCCEEDBAABBDEFEECBABBDEEEEDDDEECBBAAACDC///++99997678+/A//976777677788999++++/+++++++9+9+9++++/A/BA///A//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////A///A//AAABABAAAAABACBCABAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAA/A//A/A/AAAAAAAAAAAA
+BBBBCBDEDDBBAACDEFEDDBAABCEEFEDEDDDDBABAACCBA/++++988669+/A//+77677777778989++9++/++++++++9+9+9++///AAA/A//A////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A///A//A/A/AAAABAAAAAAABBCCABAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAA/AAAAAA/A/A/A/AAAAAAAAAAAAA
+BACBCBCDEDBBBBBDDEEECCBABBDEFFEDDDDDBABAACBB///++997678+A/A/+8677787777798999+9++/+++/++++9+99+++///A/AA/A/A///AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A//A/A//A/AAAAAAAAAAAAABCBCBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA/AAAA/AAA/A/A/AAAAAAABA/AAAA
+ABBCCBCDCDCCBCCCDDDDDCCAABCEFFFDECDDBBAAABBB///+998669+/A//+87778877768889999++++++/+/++++99+9+++///A/AA/A/A//AAAAAAAAAAAAAAAAAAAAAAAAAAAA/ABAAAAAAAAAAA/A/A/A/A/A/AA/AAAAAAAABBBCBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AA/AA/AAABAAAAA/AAA
+ABBCCCCCCCCBDCDCDCCCDCDBABBDGFFEDDDCCBAAABAA//++98678+/AA/+87688887666899+999+++++/+/+/++9+99+9+////A/A/A/AA/AAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAABAAAAAAAAAAAA/AA/A/A/A/A/A/AAAAAABCBCABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/AAA/AAAAAAAAAAAA/AAA
+ABBCCCDCBBBCCEDDDCBBCCDCBBBDGFEEDDDDCBAAAAA///+98768+A/A/+8768888875569+/+999+++/+/+//+++9+99+9+////AA//A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/BAABAAAAAAAAAAAAAAA/AA/A/A/A///AAAABBCBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AAAAAAAAAAAA/AAA/AA
+BBBCCDDCBAABCEEFDCABBCDCBCCDFEEEDDDDCBBAA/A/+/98778+/A/A98768888876558+/A+989++/+///+/+++9+99++++//A/A//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/ABABAAAAAAAAAAAAAAAAAAA/AAA//A+//AABBBCBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAA/A/A/AAA
+ABCBCDDDABAACDEFEDABBCCCCBDDFEEDDDDDCCAAA///++8778+/AA/+8667898876567+/AA+9799/+////+/+++9+99++++/A/A//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAABBAAAAAAAAAAAAAAAAAAAAAAAA/A/A+//ABBBBBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAABAAAAAAA/A/A//AAA
+BBBCCCDDBBAABBEFFEBCBBCBCCDDEEEEDCDCDBBA/A+++9788+/A//+86678889775589/AA/+879++/////+/+++99+9+++///A/A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A//BABBAAAAAAAAAAAAAAAAAAAAAAAAAAA/A///ABBBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAA/A/A///AA/
+BBBCCCCDCBBAABCFFFDCCBBBBCDEEEEDDCCCCCAAA//+9879+//A/+7766888886667+/A/A+9779///////+/++9+99+++////A/A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAA///ABBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABAAA/A/A///A/A/
+BBBBCCCDCCBBAACDGGEDCBABBCCEEFDECDBCBBAB///9988+/A//+86677888776689/AA//9777+/A/A//+/++++999/+//+/A/A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAA////BBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABAAAAAA/////A/A/
+BACBCBCDCCCBBACDFFFECBABBBCDFFEDDCCBBAAAA/+989+/A//+8667787877668+//AA+98679+AAA/////+++999+////+//AA/AAAAAAAAAAAAAAAAAAAAAAAAAAAA////ABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABAABAA/A////A//AA
+ABBBCCCCCCDBBBCEEEEEDCBBABBDEGEEDCBBBAAA//999+/A//+8766877876677+/AA//97678//AAA////+/+9999//AA+/+/A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAA////ABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABAAAA//A/////AA
+BABCBCCCCCDCCBDDDEDEECCBABACEFGEDCBBBAAA/+99+//A/+8767787776668+/A/A+98578+AAAA/////+++999///AA/++//AAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABAAA/A/////AA/
+ABACBCCCCCDCCDCDEDDDEDDBABABCFHFECBBAAA//+9+//A/+9767877766668+//A//97668+/AAB/A+//+/+99++//A/A+/+//A/ABAAAAAAAAAAAAAAAAAAAAABA/A////AABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABAAA/A///A/A/A
+ABBBBCCCCCDDCDDDDDDDDEDBBBAACEHHDCBBAAA//+++////97778876756689/A///976689/AAAAA/+//+++9++/A/////++A//AAAAABAAABAAAAAAAAAAAAAAAA/////AAABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABAAB/AA//A/A/AA
+AABBBCCCCDCDDDDDEDDCDDDDBABACEHHDCBAAAA//+++///9887887765568++A///97667+//AAAA/+//+/+9++//AA/+++//A//A/ABAABABAAABAAAAAAA/AAAAA/////ABAABBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABAAAAA//A/AAAA
+BABBBBCCDCDDDDEDDDDDCDDCCBBBDFGFDBBAAA/A+/++/++9889877655589///A+976679/A/AAA/+/+//++++/A//A/+9///A/A//AABABABABAAAAAAAAAA/AAA/A///AAAAABBABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABAAA/AA/AAAAA
+AABBBBCCCDDDDEDDEDDCDCDCDBCCEFFDCCAAAA//+/++/+9999887655569//A/++75679//AA/A+/+////+++/A/A///9++/AAA/A/A/BABBABAAAAAAAAAA/AAA/A//A/AAAAABABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABA/AAA/ABAA
+AABBBBBCDCEDDEDEDDDDCCDDCDCDEFDDCBAAA///+++/+++99988755548/A///976669//A/A//++////++//A/A///++++A/AAAA/A/ABABBAAAB/AAAA/AAA/AA/A/A/AAAABAABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAB
+AAABBBBCCDDEEDEDEDCDCDCDDDDDEEDDBBB/A/+9++///+9+998775555+/A//+76579+/A////+++A//+////AA/A++/++//A/ABA/A/AABBAABAAA/AA/AA/AA/AAA/A/AABAAAABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAABAAA
+BAABABBCCDDEEDEDEDCDCDCDDDEDEEDCCAAA/+99+//A/999++8765557+/AA+86578+/A////9++///////AA/A///+/+////AAAAAA/AABABAAAAA/AA/A/AA/AAA/AAAAAAAAABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//ABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAABABAA
+BAAABBBCCDDDEDEEDDCCCDDDEDDEEDDCCAA/+9+9//A/+88++/8756567+AAA97568+///A+/99++A////AA/AA///+/////+A/AAAB/AAABAAAAAAA/AA/A/A/AAA/AAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAABABABA
+AAAABBBBCDDDEEDEECCBCDEDEDEEDEDCBA/+99+/AA//978+//8654679/A/A86579//A//+989///A//AAA/AA//+////////A/BAAAAAABAAAAA/AA/A//AA/AA/AAAAAAAAAABBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABABABAA
+AAAABBBBCDDDDEDEEDCACDEEDEEDEDDCB//999/AAA/9979/A+655558//A//9648+///A+989+//A///AAAAAA+/+//A/A/+/AAAAAABAABAAAA/A/A/A/A/A/AAA/BAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAAABABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABABBABA
+AAABABBBCCDDEDDEFDCABDEEEDEEEDCCA/9+9/A/A/+989+A/+45456/////+97679////+899//A//A/AAAAA/+/+/AA/A////AAABABAABAAA/A/A/A/A//AA/AAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAA/BAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABABBAA
+AAABABBBCCDDDDDEFEBBBCEEEEEEDDCBA+9+/A/A++999+A//65454+A//++9+8778+///+89+/A/A//AAAAA//++/A/AAA/A///BABABAABAA/AA/A//A/A/A/A/AAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBABAA
+AAABABBBCCDCDDDEFECBACEFEEEEDDBA/++/A///99+9+/A/755459/A/++8++9868+//++99///A//AAAAA//+/+/AAAAAA//A/BAABABAAAAAA/A/A/A//AA/A//AAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBABABA
+AAABABBCBCDCDDDDFEDBACEFEEEDDDAA/+/A/A+989+//A/755558/A//+98+++868+//++9++/A//A/AAAA/+////AAAAAA/A/AABABAABAAAA/AA/A/A/A/A//A//AAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAA/AAAAAA/AAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBABBAABA
+AABABBBCBDCCDCDDFEDCACDFFEEDDBB//A/A/+9899/A//855559//A++9+9++9878/+/++9+//////AAAA//////AAAAAAAA/AAAABAABABAAA/A/AA/A/A/A/A/+A/AAAAAAABAAAAAAAAAAAAAAABAA/AAAAAAAAAABBAA/AA/AAAA/AAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBABABAA
+AAABBBBCCCCCDCDDEFDCABEFGEDDCBAAAA//+998++/A/756559/A//+99+++98989/+++9++/////A/AAA/+/A/AAAAAAAAAA/AAABABABAAAAAA/AAA/A/A/A/////A/AAAAABAAAAAAAAAAAAABABAAA/A/AAAAAABBAAAAAA/A/AAA/AAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBABABAAA
+AABBBBBCCCCCDCDDDFEBBBEGFEDDCBAAA//+9999+///765569/A//+9+9+++8999+/+99++/+////AA/A////AAAAAAAAAAAA/AAABABABABAAA/AAAAA/A/A////////AAAAAABAAAAAAAAAAABBAAB/AAAA/AAAABAABAA/AAA/A/AAAA/AAABAABA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBABAAAA
+ABABBCBCCCCCDCDDDEECCCDFFEDCCBBA///998++//+75565+/A//+9+9/+99999/++99+++//+//A/AA/////AABAAAAAAAAA/AAAABABBAABAAAAAAAAA/A///////////AAABBAAAAAAAABABAABAAAAA/AAAAAAABAAAAA/AAA/AA/AAA/ABAABAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABCABBAAAAA
+BABBBBCCCCCCDCDDDEECDDDFEDDCCBAA//999++//+65556+/A//+9+9/+99+99/++999+/+//+/A/A/A////AAAABAAAAAAAA/AAAABABABAABAAAAABAAA//////+////AAAAABBAAAAAAABAABAAAAAAAAAAA/ABAAAAAAAA/AAAA/AA/AA/BABAABAAAA/A/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBABAAAAA
+AABBBCCCCCCCDCDDDEDEDDEEDDCCCBA//+++9/+/965556+/A//+9+9+/+999+/++999++/+/////A/A////AAAAAAABAAAAA/A/AABABABABAABAAABAABA/////+/+///AAAABBBAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/AA/AAAABABABAAAA///AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBABAAAAA
+ABBBBBCCCDCCDCDDDDEEEDEDDDCCBB///+/++/+955556+/A//+9+9+/9+99/+/+998+/+//+///A/A////AAAAAAAAABAAA/A/AAAABABABABAABAAABBAAA//+/+/+///AAAABBBAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/AA/AABABABABAAA///A/AAAAAAAAAAAAAAAAAAAAAAAAAAAABABCABABAA/AA
+AABBCBCCCCDCCDDDDDEEEEDDDCCCBAA+/////+945547+////+9+9+/9+9++//+9899//+//+/A//A///A/AAAAAAAAAABA/A//AAABABBAABAABAABABABAA//+/+/+///AAABABBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AAAABABABAAB/A//A/A/AAAAAAAAAAAAAAAAAAAAAAAAAABBBBABAAAAAAA
+BABBBCCCCCCCDCDDDEEEEEDDDCCBBAA+///A/845546+/A+/+9+9+/9+9++//+998++///+////A//A///AAAAAAAAAAAAAA//AAAAABABABABAAABABABBAA//+/++/+A/AAABBABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAABAABAABAAAA////A/AAAAAAAAAAAAAAAAAAAAAAAABABBBABAAAA/AA
+BABBBCBCCCCDCDCDEDEEEEEDCCCBBAA/+/A/945546+///++9+9+/9+9+/+A+9899+///+///A//A////AAAAAAAAA/AAAAA/AAAAAAAABBABAAAABABBBAAA///+/++//AAABABABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAABABABAAAABAAA//+/A/AAAAAAAAAAAAAAAAAAAAAABABABBAAAAAAAAA
+BABBBBCCCCCCCDCDEDEEEEEDDCBBBAA////955457++/++9++9/+9+9+///+9899/+////+/A/A/////A/AAAAABA/AA/AAAA/AAAAABAAABBABAAAABBBAAA///+/+/+AAAABABABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAABAABBAABAABAB/A+/////AAAAAAAAAAAAAAAAAAAAABABBAABAAA/AAAA
+BABBBBCCBCCCCDCDDEEEEFDECCBBBAA//++65547+/++999++/++9+++///9889///+//////A//////AAAAAAAAAAA/AAAA/AAAAAAAAAABBABAABAABABAA///+/+///AABABABBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/ABAAABBABABBABAA///+////AAAAAAAAAAAAAAAAAAABABABAAAAAAA/AAA
+AABBBCBBCCBCCDCDDEDFEEEECCCABA///+85555+//99899/+/+9+++/A+9889////+////A///////AAAAAAAAAAA/AA/AAAAAAAAAAA/ABABBBAAAABAAAA/////+///AABBBABBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBABBBBBAA////+////AAAAAAAAAAAAAAAAABABABAAAAAA/AA/AA
+ABBABCBBCBCBCCDCDEEEEFEDDCBBAA///985558+/99889+//+9++////987++/A/+++/AA/A/+///A/AAAAAAAAAAAA/AAAAAAAAAA/AAAAABBBABAAAAAA/A/////+/A/ABBBBABBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBCBAB/A/+/+///A/AAAAAAAAAAAAABAABAABAAAA/AA/AAA/
+BABBBBBBBCBCBCDCDDEEFEEEDCBBA///+987468++8889+//+9++////+789+/A/+++//AAA/+/+A/AAAAAA/AAAAAAAAAAAAAAAAAA/AA/AAABBBBAAAAA/A/A///////AAABBBBBBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBBBBAA////+///A/AAAAAAAAAAABAABABAAAAA/A/AA/AAA
+AABBBBBBBBCBCCCCDDDFEEFDDCCAA//++98766889889+///99+//A++879+A///9+//AA/A++///AAAAAAAAAAAAAAAAAABAA/AAA/AA/AA/ABABBBAAA/A/A/A////A/AAABBBBBABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBBBAA////+///AA/AAAAAAABAABABAAAAAA/A/AA/AA/A
+ABABBBBBBBBCBCCCDDDEEEFDDCCA///+99886668999+A//99++/A/9888///A++9+/AAA//++/A/AAAAAAAAAAAABAAAABAAAAA/AA/A/A/AAAABBAB/AA/AA//A//A/AAAAABBBBBBAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABABBBBBA///+///A/AA/AABAAABAABAAAAAAA/A/A/AA/AA
+ABABBBBBBBBBCBCCDDDDEFEDDCBAA+++99877568++///A+98+/A/+888+/A/+++9/AAA//++///AAAAAAAAAAABAABAAABAAAAA/AA/A//A/AAABABAAAA/AA/A//A/AAAAAABBBBBABAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABBBBBB////////A/AAAAAABAABAABAAA/A/AA/A/AAA/A
+ABABBBBBBBBBBCCCCDDDEEDEDBBA/+++89886579///A/++89//A+9799A/A/99++A/AA/+++///AAAABAAAAAABABABABAAAAAAA/A/A//A/AAAAABAAAA/AAA/A/A/AAAAABABABBBBAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBBAA///////AA/AABAAABABAAAAA/AA/A/A/AAAAA
+AABBBBBBBBBBBCBCDCDDDEDDDBBA+++99988668+/A/A+989+//A+889/A/A+99+//AA/+9+///A/ABAAAABAABABABABBAABAA/AA/A//A//AAAAAAAAAAAAAA//A/AAAAABAABABBABBAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABBBBB/A////A//AAAAAABAABAAAAAAA/A/A/AAAA/AA
+AABBBBBBBBBBBBCCCDCDDDDCDBAA+++99989778//A/+9899+A//+99+/A/A999+/AA/+9++///A/BAAABAABABABBABBBABAAAAA/A//A//A/AAAAAAAAAAAAA/A/A/AABAABAABABABABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAA//A///A/AAAABAABAABAA/AA/A/AAA/AAAAA
+BABBBBBBBBBBBBCCCCCDCDCDBBB//+999999889////888++////++9//A/++8++A/A+9++/+//AAAAABABABABABBBBBBABAAAAAA/A///A//AA/AABAAAAAAAA/A/AAAABAABAAABAABABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBABAA/A///AA/AABAABAABAAAA/A/AA/AAAAAABA
+ABBBBBBBBBBBBBCCCCCCCCCCBBA//++99+99999+/+9889+//////++/+A/9+9++A//+9+/++//AAAABABABBABBBBBBBBABABAAA/A/A////A/AA/BAAAAAAAAAA/A/ABAABAABAAAAAAABABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBAAA/A//AA/AABAABABAAAAAA/A/AAAAAAABAA
+ABBABBBCBBBBBCBCCCCBCCBCBAA//++9+9+999+9++9899/+/A//+/+/+/+++9/+///+++++///AAAABABABBABBBBBBBBBBBAAAAAA///A///A/AAAAAAAAAAAAAA/AAABABAABAAA/AAAABABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABABAAA/A/AA/AABAABABAAAAAA/AAA/ABAAABAA
+BABABBBCBBBBCBCBCCBCBCBABAA//+++++9+9999+989+++///////+/+++++++//+/++/++///AAAABABABBBBBBBBBBBBBBABAAA/A/////A//AAAAAAAAAAAAAAAAAAABABABAA/AA/AAABABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAA/AA/AAABAABABAAAAAAA/AAAAABAABAA
+AABBABCBBBBCBBCCBCBCBBABAAA//+/+9+++999999999+////////++/++++++//+/++/++//A/AABABABBABBBBCBBBBBBBABAB/AA///////A/BA/AAAAAAAAAABA/BABABAAAAAA/A/AABAABAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABA/AA/AAAAABABABAABA/AAAA/ABAABABAA
+AABBBBBBBBCBBCCBCBBBBBAAAAA//+/+++++9+9899999++///A//+/++++/++/+/+/+/++////AAAABABBABBBBBBCBBBBBBBABAAA/////A///AAAA/AAAAAAAABAAAAABBABAAAA/A/A/BAAAABAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAABABABAABA/AAAAAAAABABABA
+BABABBBBBCBBCBCCBCBABAAAA/A///+/+++++99998999++///////+/++++/+/+//+/+/+///A/AABAABBABBBBBBCBBBBBBBABAAAA////////AAAAA/AAAAABAAAAAABBABAABA/A/A/AAAAAAABAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAABABABAABAA/AAAAAABABABAA
+ABABABBBCBBCBCCBCBBAAB/AA//////+/++++99999899++/////+//++/++/+//+//+//+//A/AAAAABABBABBBBBCBBBBBBBBABA/A////////AAAAAAA/ABAAAAAAAABBABABAAA/A//AAAAAAAABAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AAABAAABABABAAAAAAAAAABAABABAA
+AABABBBBBBCBCCBCBBBAAAA//A///+//+/++++9989989+++/////+/+/+/+//+////+//////A/AABAABABBBBBBBBBBBBBBBABAB/A//////A//AAAAAAAAAAAAAAAABABBABAAAA/A/A/AAAAAAAABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AAAAABAABABABAAAAAAAAAAABABABAA
+AABABBBBBBBCBCCBBBBAA/A////////+//++++99989999++//+///+/+///+/////+//////A/AAAAABABBABBBBBBBBBBBBABBAAA/A/////A/A/AAAAAAAAABA/AAABABABABAAA/A/AA/AAAAABAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAAA/AAAAABAABABAABAAAAAAAAAABAABAAB
+AAABBABBBCBBCCBCBBAAA//////+/////++/+9+9998999++/+//+//+///////////+////A/AAAAAAABABBBBABBBBBBBABBBABA/A///A//A/AAA/AAAAABAAAA/AABABABAABA/A/AAAA/AABAAAAABAAAAA/ABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/AAAAABAABAABAAAABA/ABAAAAABAABA
+AAABBABBBBCBCBCBBBAA/////+////+//+/+++9+99899+9+/+/+/+////////A//////////A/AAAAABABBABBBBABBBBABBBABAAA//A//A/AAA/AAA/AABAAAA/AAAABABABAAAA/AAAAAA/BAAAAABAAAAA/AAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/AAAAAABAABAABAAAAAAAAAABAAABAAA
+AAABABBBBBBCBCBCABAA//+/+/+////+//+++++999+999+++++//+/////A//A/////////A/A/AAABABABBBABBBABBABBBABAAAA/A//A/AAAAAA/AAAAAAAAA/AAAAABABABAA/AAAAAAAAAAABAAAAAAAA/AAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/ABAABAAABAAABAAAAAAAAAABAAABA
+AAABABBBBBBBCBCBBAAA/+/++/+/+///+/+++++9+9+99+9++++/+/////A/A/A///A+///A//A/AAABABBABBBABBBABABBABAAB/AA/A/A/AAAAAAA/AAAAAAA/AA/AABABABAAAAAAAAAAAAAAABAAAAAAA/AAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AABAABAAABAAAAAAAAABAAAAABAAA
+AAABABBABBCBCBBCAB/A+/++++/+//+/+/+++++++9++9+9++++++////A/A/AA/A//////////AAAABABBABBBBABBABABABABAAA/AA/A/AAAAAAAAA/AAAAA/AA/AAAABABABAAAAAAAAAAAAAABAAAAAAA/AAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AAABAAABAABAAAAAAAAAAABAAAAAB
+BAABABABBBBCBCBBBA///+++++/+/+/++/+++++/++9++9++9+++/+///AA/AAA/A//////////A/ABABBABBBBBABBABABABAAAAAAA/A/AAAAAAAAAAA/AAA/AA/AAAAAABBABAAAAAAAAAAAAAAABAAAAAA/AAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AAAABAAABAAABAAAAAAAAAAABAAAA
+ABAABABBBBBCBCBBAAA+/++9+++/+/+++/+++/++/++++9+9+9++/+//A/AAAAA/A///////+A//AAABABBBBBBABBABBAABAABAAA/AAA/AAAAAAAAAAA/AAA/AA/AAAAAABBABAAAAAAAAAAAAAAAAABAAA/AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AAAAABAABAAAABAAAAAAAAAAABAAA
+AAABABABBBCBCBCAB/A+/9++9++/+++/+++++/+//++/9++99++++/+A/AA/AAAAA/////+////A/AABBBBBBBABBBABABABAAAAAAAAA/AAAAAAAAAAA/AAA/AA/AAAAAABABABAAAAAAAAAAAA/AAAABAAAAAA/BAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AAAAAABAABAAAAAAAAAABAAAAAABA
+AABAABBBBBBCCBBBAA/++++9+9+/++++++++/+///+/+++99+9+++////AAAAAAA/A////+//////ABABBBBBBBBBABBAABAABAAAAAAA/AAAAAAAAA/AAA/AAA/AAAAAAABBAABAAAAAAAAAA/AA/AAABAAB/AAAABAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA/A/AAAAAABAABAAAAAAAAAAAABAAAAAA
+AABABABBBBCBCBCAAA/+++99+9++/++9+++/+/////+/+9+999+++///AA/ABAA/A/A/+//+////AAABABCBBBBBABBABAABAAABAAA/AAAAAAAAA/AAA/AAA/AAAAAAAAABBAAABAAAAAAA/AA/AA/AABAABAAAAABAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AAA//AAAAABAABAAAAAAAAAAAAAABAAAAA
+AABABABBBBCCBCBAAA+/9+9+9+9+++++++++/+/A//+/++999++++////AAAAAAAA/////+//+/A/ABABBBBBBBBBBABABAABAAAAAAAAAAAAAA/AAA/AA/AAAAAAAAAAABABAAAABAAAAA/A//AAAAAAAAABABAAABAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AA/A/AAAABAABAAAAAAAAAAAAAAABAAAA
+AABAABBBBBCBCBBBA//++99+9+9++++9++++////A//+++9+99+++///A/AAAAAAA/A//+/+////AAABBBBBBBBBBABABAABAABAAAAAAAAAA/AAA/AA/AA/AAAAAAABAABABAAAAABAAA/A////ABAAAAABABABAABAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AA/AA/AABAABAAABAA/AAAAAAAAAABAAA
+AAABABABBCBCCBBAA//++99+99+++9++9++//////A/++++99++++///A/AAAAAA/A////+//+/AAAABBBBBBBBBABABABAABAAAABAAAAA/AAA/AA/A/AAAAAAAAAAABABABAAAAAAAB/A//+A/BAABAAAAABBBAAABAAAA/BAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAAABAAABAAAA/AAAAAAAAAAABA
+ABAABABBBBCCBBBAA//+9+99+9++9++9++++//A/////+++9++9/+////AA/AAAAA/A//+//+//AAAABBBBBBBBABABABAABAABAAAAAAAAAA/AA/A/A/AAAAAAAABAAABABABAAAAAAAA//+/AAAABAAAAABABBBAABAAA/AAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAAABAABAAAAAA/AAAAAAAAAAAA
+AAABABABBCBCBBBAA/+++9+99++9++9+++++///A////++++9++/+////A/AAAAA/A//////+//AAABABBBBBBBABABAAABAABAABAAAAAAA/A/AA/A/A/AAAABAAABAABABAABAAAAAA/+///AAAABAABAAABBBBABAAAA/AAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAABAABAAAAAAAA/AAAAAAAAAAA
+ABAABABBBBBCBBAB//++++99+9+++9++9++////A////++++++/+///////AAA/AAA//////+/A/ABABBBBBBABBAAABAAABAABAAABAAA/AA/A/A/AA/AAAAAAABAABABABAABAAAAA/++//AAAAABABAABAABBBBBAAAA/AAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAABAABAAAAAAAAA/AAAAAAAAAA
+AAABABABBBCBBBAA//++++9+9+++9++9+++////A////+/++++//+/////A/A/AAA/A////////AAABBBBBABBABAAABAAABAAABAAAAAAAA/A/A/AA/AAAAAAAABAABABABAAAABA/A+++/AAAAAABABBAAABABBCBAAAA/AAAAAABAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAABAABAAAAAAAAAA/AAAAAAAAA
+ABAABABBBBBBABAA//++++9+9++++++9+++////A////+/+/+/+/////////A/AAA/A/A//////AAABBABBBBABAAABAAAAABAABAAAAAAA/AA/A/A/AAA/ABAAABAABABABAAAAAA//+++AAAAAABABABBAABABBBCAAAAA/AAAAAAABAAAAAAABAAAAAAAAAAAAAAAAAAAAAA/A/AAAAAABAABAAAAAAAAAAAA/AAAAAAA
+AAABABBABBBBAB/A//++++9++++++++9++/+///A////+//+////+//////A/A/AA/AA////A//AAABBABBBABABAAAAAAABAAABAAAAAA/AA/AA/A/AAAAAAAAABABAABABAAAA/A//+++AAAAAABBABBABABAABCCAAAAA/AAAAAAAABAAAAAAAAABAAAAAAAAAAAAAAAB/AA/A/AAAAAAABAABAAAAAAAAAAAA/AAAAAA
+AAAABBABBBABAAA///+++9++++++/++9+/+/+/A//////+///////////////A/AAA/A/A///A/AAABABBBABABAAAAAAABAAAABAAAAA/AAA/AA/AA/AAAAAAABAABABABAAAA/A///+/+/AAAABABBBABBABABBBCBA/AA/AA/AAABAAABAAAAAAAAAAABAAAAAAAAABAA/A/A/AA/AAABAABAABAAAAAAAAAAAA/AAAAA
+ABAABABBABBAAA///+/9++++++/++/+++++//////////////////////////A/AAA/AA/A//A/AAABABABBABAAABAAAAAAAABAAAAA/AAAAA/AAA/AAA/AABAAABABABAAAAA//A+//+//AAAAABBBABBABBBBBBBBA/AA/AA/AAAAABAAABAAAAAAAAAABAAAAAAABAAA/A/A/AA/AAAABAABAABAAAAAAAAAAAA/AAAA
+AABABABBABAAA/A+/++++++++/+/++/+++/+///////////A////A/+/////A//AAAA/AA/A/A/AAAABABABABABAAAAAAABAAAAAAA/AAAAAAAA/AAA/AAAAAABAABABAAAAAA/////+///AAA/BABCABABBBBCBBABA/AA/AA/AAAAAAAABAAABAAAAAAABAAAAABAAAA/A/A/AA/AAAAAABAABAABAAAAAAAAAAAA/AAA
+AABABABABAAAA///++++++++/+/+/+/++/+/+//////A////A///A/+/////A//AAAAA/AA/A/AAAAAABABABAABAAABAAAAAAAAAA/AAAAAAAAAAAAA/AAAAAAABAABABAAA/A////+//+A/AAAABBBBBBABCBBBBBAA/AA/AA/AAAAAAAAAAABAAABAAAABAAABAAAAA/A/AA/A/AAAAAAAABAABAABAAAAAAAAAAAA/AA
+AABABABABAAA///++++++++/+/+//+/+/++///+/A//////A/A///////////A/AAAAAA/AAA/A/AAABAABABABAAABAAAAAAAAAAA/AAAABAAAAAAA/AAA/AABAABAABAAAA/A///+///+A/AA/BACBBBBBBBBCABABA/AA/AA/AAAAAAAAAAAAABAABAABAABAAAAAA/A/A/AA/AAAAAAAAAABAABAABAAAAAAAAAAAAAA
+AABABABAAAAA//+/++9+++/++///+//+/+/+/////////A//A/A///////////AA/AAABAA/AA/AAAAAABAABABAABAAABAA/AAAA/AAAABAAABAAAA/AA/AAAAABAABAAAAAA/////+/////AAAABBBBBBBBBCBABAAAAAA/AA/AAAAAAAAAAAAABAABABAABAAAAAAA/A//AA/AAAAAAAAAAAABAABAABAAAAAAAAAAAAA
+ABAABABAAAA///++++++++++//+////+/+//+/////A////A/A///////////A/AAAAAABAAA/AA/AAAABAABABABAABAAAAA/AAA/AAABAABAAAAAAAAA/AAAAAABAABAAA/A///////+A//AAAAABBBBBBBCBABBAAAAA/AAA/AAAAABAAAAAAAAABABABAABAAA/A/A//A/AAAAAAAAA/ABAAABAABAABAAAAAAAAAAAA
+AAAABAABA/A///++++9++++/+//////+//+///////////A//A//A///+////A/AAABAABAAAA/AAAAAAAABABABAABAAAAAA/AAA/AAABABAABAAAAA/AAA/AABAAABAAAAA/A///+////A/AAAAABBABBBBCABBBAAAAA/AAAA/ABAAAABAAAAAAAABABABAAB/AA///A//A/AAAAABAA/AABAAAABABAABAAAAAAAAAAA
+AAAABAAAAA////+++9++++++//////+///+//////////A//A//A/////+///A/AAABABABAAAA/AAAAAAABABABABAABA/AAA/AA/AABAABABAAAAAAAA/AAAAAABAAABA/AA/////////A/AAAAABABBBBBBABBABAAA/AAAAAAAAAABAAABAAAAAABABABAAAA/A/////A/AAAAAAAABA/AABAAAABABAABAAAAAAAAAA
+AAAABAAAA/A/+/+++9++9+/+/+/////////+//A////////A//A//////+////AAABABABBAAAAAA/AAAABABABABABAAAAA/A/AA/AAABABABAAAAAAAAAAA/ABAAABAAAA/A/A//////A//AAAAAABABBBBBBABABAAA/AAAAAAAABAABAAAAAABAAABABABAA/A////////AAAABAAAAAB/AAABAAABABAABAAAAAAAAA
+AAABAAAA/A///++++9++9++/+//////////////////////A/A//A/+//+////AAABABBBABAAAAA/AAABAABABBABAAAAAA/A/A/AAAABABABAAAAAAAAAAAAAAAABAAAAAA/A/A/////A//AA/ABAABBABBBBABABAA/AAA/AABAABABABAAAAAABAABABAAAA/A///+//A/AAAAABAAAAAB/AAABAAABABAABAAAAAAAA
+AAABAA/AA////++++9+9++++//////////////////////A/A/A////+/+/////ABBACBABBAAAAAA/AABABABABBAABAA/AA/A//AAAABAABABAAAAAAAAAAAAABAAAABA/AA/A//A///A//AA/AAABABBABBBBABAAA/AAA/AABABABABAABAAAAAABABAAB/AA///+////A/AABAAABAAAAAAAAABAAABABAABAAAAAAA
+ABAA/AAAA////+++9+9+9+++/////+///A/////A/+///A//AA//A+//+/+/+A/ABBBBBBBBAAAAA/AAABABABBABABAAAA/A/A//AAAAABABAABAAAAAAAAABAAAABAAAAAA/A/A//A//A//A/AAAAABABBBABBABAAA/AA/AAABABABABABAAAAABAABAABAA/A///+////A/AAABAAABAAAAAAAAABAAABABAABAAAAAA
+AAA/AAAA/A//+/9++99+9+++///+//////A////A//+/A//A/AA////+/++///AAABBCBBBABAA/AAAAABABABBABBAAAAAA//A//AAAAAABAABAABAAAAAABAAAABAAAAAAAA/A/A//A//A//AA/AABABABBBBABAAAA/AA/AAABABABBAABAAAABAAABABAAA/A/////+A//A/AAAABAABAAAAAAAAABAAABABAABAAAAA
+AA/AAAAA//A+/+++9+99++9/+/+////////A////////A//AA/A/A/+/+/++/A/ABBBCBBBAAAAAA/AABABABBBBABAAAAAA/A///A/AAABAABAABAABAAABAAABAAABAAA/AAA/A/A//A//A//AAAAAABABBBBABAAAAA/A/AAABABABABABAAAABAAABABAAA/A/////////A/AAAAABAABAAAAAAAAABAAABABAABAAAA
+AA/AAAA/A////+++99+99++++/+//+////A//A//////A/A/AA/A////++/+/A/BABBCBBBAAA/AAAAAABABBBBBABAAAAAA/A///A/AAAABAABAABAABAABAABAABAAAAAAA/AA/A/A//A///A/AAAAABBABBBBAAAAAA/A/AAABABABABABAAAAABAABABAAA/A//////A///A/AAAAABAABAAAAAAAAABAAABABAABAAA
+/AAAAA/AA////++9+9+99++++++/+//+/A//A/A//////AA/AAA/A//+/+////AABBBBBBABA/A/AAAABABBBBBBABAAAAAA/A////AAAAAAABAABAABABABABAABAAABA/AAA/A/AA//A///A/A/AAAABBABBBBAAAAAA/A/AAABAABBAABAABAAAABABABAAA/A/A//////A//A/AAAAABAABAAAAAAAAABAAABABAAABA
+AAAAAA/A/A//+/+9+9+99+9++++/++/////A//A///A//AA/AAAA//////+//AAABABCABAAAA//AAABABBBBBBABBAAAAAA//A///AA/ABAAABAABABABABABABABAAAAAA/AA/A/A/A//A///A/AAAABBABBBBAAAAAA/AA/AABAABABAABAAAABAABABABAA/A/A//A////A//A/AAAAABAABAAAAAAAAABAAABAABAAA
+AAAAA/AA/////++++9+999++9++++/+////A/A//A//A/AAAA/AAA////////AAAABBBBAAAA//A/AABBBBBBBABBABAAAAA//A///A/AAABAAABAABABBABBABABAAABA/AAA/A/A/A//A////A/AAAABABBBBABAAAAA/AA/AABAABAABAAABAAABAABBAABA/AA/A//A////A//A/AAAAABAABAAAAAAAAABAAABAABAA
+AAAA/AA//A//+/+++99+999+9++++++/////AA/A//A/AAAAAAA/AA/////A/AAAABBBAAAA//A/AAABBABBBBBBBABAAAA/A//A//A/AAABAAAABABABBABBABBAABAAAAAA/A/A/A//A/////A/AAAAABBBBABBAAAAA/AA/AABAAABAABAAAABAABABABAAAAAAA/A//A////A//A/AAAAABAABAAAAAAAAABAAABAABA
+AA/AAA/A/////+++++999+999++9+++/////A/AA/A/AAAAAAAAAA/A//A//AAAAABBAAAAA///A/ABBABBBBBBBBAABAAA/A//A//A/AAABAAAABABABBABBBABABABAAA/AA/A/A//A//////A/A/ABABBABBBABAAAA/AA/AAABAAABAAABAAAABABABABAAAAAA/A/A/A////A//A/AAAAABAABAAAAAAAAABAAABAAA
+A/AAA/A//////++/9+9+99999+9++9/++//A/AAAA/AAAAAAAAB/AAA/A//AA/ABABAAB/A/A//A/BABBBBBBABBABAABA/AA//A//AAAAAAAAAABAABBABBBBABBABAAAAAA/A/A//A////////A/AAABABBBBABABAA/AAA/AAAABAAABAAAAABAABABABABAAAAAA/A/A/A////A//A/AAAAABAABAAAAAAAAABAAAABA
+AAAA/A///////++/9+99+99999+9+++++//A/AAAAAAAAABAAAAAAAA/A/A/AAAABAABA/A/A//AAAABBBBBBABBABAAAAAAA//A/A/AAAAAAAAABAABBABBBBABBBAABAAA/A/A/A//////////A/AAABABBABBBAAAAAAA/AAAAAABAAAAABAAAABABABABABAAAAAA/A/A/A////A//A/AAAAABAABAAAAAAAAABAAAAA
+AAA/A////////+++++9999999+9+9++++///AAABAAABAAABAAAAAAA/AA/AAAAAAABAA/A/A/A/ABABBABBBABBAABAAAAAA/A//A/AAAAAAAAABAABABBBBBABBBABAAAAAA//A///////////A/AAAABABBBABABAAAA/AAAAAAAAABAAAAAABAABABABABABAAAAAA/A/A/A////A//A/AAAAABAABAAAAAAAAAABAAA
+A/AA////////+/++9+99999+99+9+9+++///AABABABAABAABAAAAAA/AA/AAAAAAABA/AA/A/AAAABABBBABABABAABAAAAA/A/A/AA/AAAAAABAAABABBBABBBBBABABAA/A/A///A///+////A/AAAAABBABBABAAAAAAAAAAAAAAAAAABAAAAABABABABABABAAAAAA/A/A/A////A//A/AAAAABAABAAAAAAAAAAABA
+AAA////////+/+++9+9999+99+9+9+++++/AAABABBABABAABAAAAAA/AA/AAAAAAAB/AAA/AA/ABAABBABABABAABAABAAAA/A/A/AAAAAAAAAAAAABABBABBBBBBABABAAA/A//A//////+///A/AAAAABABBABABAAAAA/AAAAAABAAAAAAAABAABABABABABABAAAAAA/A/A/A///A///A/AAAAABAABAAAAAAAAAAAA
+A/A///////+/++++9+999+99+9+9+++9/+/AAABBBABBABAABAAAAAA/AAA/AAAAAAAAAAAA/AAAABABAABABAAABABAABAA/AA/AA/AAAAAAAAAAABAABABBBBBABBBABAAA/A/A///////+///A/AAAAAABABBABAAAAAAAAAAAAAAABAAAAAAAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAAAAAAA
+AA///////+/+++++99+999+9++9+++++++/AABBABBBBABAABAAAAAA/AA/AAAAAAAAAAAAAAAAAAABAABAAAABAABABAAAAAAAA/AAAAAAAAAAAAAAAABABBABBBBBABABAA/A/A////////+/A//AA/BAAABABABAABAAAAAAAAAAAAAAABAAAAAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAAAAAA
+/A//////+/+++++9+99+99+9+++++++++//AABBBABBBABAABAAAAAA/AA/AAAAAAAAAAAAAAAAAABAAABAAAAAABABAABAAAAAA/AAAAAAAAAAAAAAABAABABBBBABBBAAAAAA//A///////+/A//AA/ABAAABABABAAAAAAAABAAAAAAAAAAAABAAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAAAAA
+/A/////+/+++++9+99+9+9++++++++/++/A/BABBBBABABABAAAAAA/AA/AAAAAAAAAAAAAAAAABAAAABAAAAAAAABABAABAAAAAA/AAABAAAAAAAAAAAAABABBABBBABABAAA/A//A//////+A///AA/AABAAABABAAAABAAAAABAAAABA/AAAAAABAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAAAA
+A/////+/+++++9+9+99+9+++++/++/+////ABABBBBABAABAAAAAAA/AA/AAA/AAAABAAAAABAAAAABAAAAAA/ABAABABABAAAAAAAAAAAAABAAA/AAAAABAABABBABBABAAAAA/A//////////A//AA/AAAABAABAAABAAAABAABAABAAAAA/AAAAABAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAAB
+/A///+/+++++9+9+9+9+9+++/+/+//+//AAAABDECB/++/AAAAAAAA/A/AAA/AAAAABAAAABAAABAAAAAAAA/AAAABABABABAAAAAAAAABAAAAAAAAAAAAAAABABABBABAAAAAAA//A////////A//AA/AAAAABAAABAAABAABAABABAAAAAAA/AAAAABAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAAB
+/A//+/+++++9+9+9+9+9+++/+////////AABCFEEDB/9989/AAA/AA/A/AA/AAAAAABAAABAABAAAAAAAAAAA/AAABAABBAABAAAAAAABAAABAAAAAA/AAABAAABABABAABAAA/A/A///A//////A/AA/AAAAAAABAAABAABAABBABAAAAAAAAA/AAAAABAABABABABABABABAAAAAA/AA//A///A///A/AAAAABAABAAAAA
+/A/+/+++++9+9+9+9++9+/++/////A/A/BAEGFGFEC+87777+/A/AA/A/AAA/AAABAAABAAABAAABAA/AAAAAA/AABAABABABAAAAABAAABAAAAAAAAAAAAAAABAAABAABAAAA/AA//A/////A//A/AA/AAAAAAAAABAABAABABBABABAAAA/AAA/AAAAABAABABABABABABABAAAAAA/AA//A///A//A/A/AAAABAABAAAA
+A///+++++9+9+9+9++9+/++////A/AAAABFGHHHHFC97656569///A/AA/AAAAAAAABAAABAABAAAAAAA/AAAAAAAAAABABABAAABAAAABAAAABAAAAAAAAAAAAAAABAAAAAAAA/A//A///A//A/A/AA/AAA/BAAAAABAABABABBABABAAAAA/AAA/AAAAABAABABABABABABABAAAAAA/AA//A///A//A/A/AAAABAABAAA
+A//+++++9+9+9+9++9+/++////AAAAAABGHIJIJIHD854444457///A/AAAAAAAAAAABAAABAAAAAAAAAA/AAAAAAAABAABABAABAAAAABAAABAAAAAAAAAAAAAAAAAAAAAAAAA/A//A//A//A/AA/AA/AA/AAABAAABAABAABBABBABAAAAAA/AAA/AAAAABAABABABABABABABAAAAAA/AA//A///A//A/A/AAAABAAABA
+///++++9+9+9+9+++++++///A/AAAABBGIJKKLKJIF6432223346//A/AAAAAAAAAAABAAAABAAAAAA/AAAA/AAAAAABABABAABAAAAABAAABAAABAAAAAAAAAAAA/AAAAAA/AA/A//A/A//AA/AA/AA/AAA/AABAAABAAABABBABBABAAAAAAA/AAA/AAAAABAABABABABABABABAAAAAA/AA//A//A///A/A/AAAABAAAA
+///+++9+9+9+9++++++/+//A/AAABACFIKLMNMMKJH43201002245//AAAAAAAAAABAAAAAAAAAAAAA/AAAA/AAAAABAABABABAAAABAAAAABAAABAAAAAAAAAAAAA/AAA/AA/A/A//A/A/AA/AAA/AA/AAAAAAAAAABAAABABABBABABAAAAAAA/AAA/AAAAABAABABABABABABABAAAAAAA/A//A//A///A/A/AAAAABAA
+A/+++9+9+9+9++++++/+//A/AAABBBEILLOOOONMJH4300yzy00237//AAABAAAAAAAAAAAAAAA/AAA/AAA/AAAAAABAABABBAABAAAAAAAABAAABAAAAAAAAAAAAA/A/AA/A/A//A/AA/AA/AAAAA/AA/AAAAAAAABAAAABAABBABBAABAAAAAAA/AAA/AAAAABAABABABABABABABAAAAAAA/A//A//A///A/A/AAAAAAA
+A+/+9+9+9+9++++++/+//A/AAABBBCJKMNQQQQOMKH420zxxwyy0238A/BAAABAA/AAAA/AAAAAA/A/AAA/AAAAAAABAABBABABAAAAAAAAABAAABAAAAABAAA/AAA/A/A/A//A/A/A/AA/AAAAAAA/AA/AAAAAAABAAAAAABABABABBABAAAAAAAA/AAA/AAAAABAABABAABBABABABAAAAAAA/A//A//A///A/A/AAAAAA
+//++++99++9+++++/+//A/AAABBBBHKLOQRSSQPMKI420yxvvwwy024+AAABAAAAA/AA/AAA/AA/AA/A/AAAAAAAAAABABBABABAAAAAAAAABAAAABAAAABAAA/AAA/A//A///A/A/A/AAAAAAAAAA/AAA/AAAABAAAAAAAABAABABABBABAAAAAAAA/AAA/AAAAABAABABAABBABABABAAAAAAA/A//A//A///A/A/AAAAA
+//+++9+9+9+++++/+//A/AAABABCEJLNPSTTTRPNKH520ywvuuuxy126/ABAABA/AA/A/A/A/AA/A/A/AA/AAAAABAABABBABBAAAAAAAAAABAAAABAAAAABAA/AA/A/A///A///AA/AAAAAAAAAAAA/AAAAAAAAAAAAAAAAABAABABBABABAAAAAAAA/AAA/AAAAABAABABABABABABABAAAAAAA/A//A//A///A/A/AAAA
+//+++9+9+9+++/+/+/A/AAABABBCIJMPRTVUTSPMKH531ywvtstvxz13+/BABAAA/A//A//A/A/A/A/A/AAAAAAAAABABBABBBAABAAA/AABAAAAAABAAAAABA/AA/A//A////A//AAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAABAABABBABABAAAAAAAA/AA/AAAAAABAABABABABABABABAAAAAA/AA//A///A//A//AAA/
+//+++9+9++++++/////AAAABBBBDJLNQTUWVURPMJG741zwutsrtwx126/BABAAA//A///A//A/A//A/AA/AAAABAAABBABBBBAABAAAAAAAAAAAAAABAAAAAAAAA/A/////A///AAA/ABAAAAAAAAA/AAAAAAAAAAAAAAAAAAABABABABABBAAAAAAAAA/AA/AAAAAABAABABABABABABABAAAAAA/A/A/A///A///A/AA/
+//++9++9+++++/+///AAAAABBBBGJMPRUWWVUSOLKD+410xusrrsuwz23/ABABA/A/////A//A//A//A/AAAAAAAABABABBBBBABAAAAAAAAAAAAAAABAAAAAAAAA/A//////A//AA/AAABAAAAAAAA/AAAAAAAAAAAAAAAAAAABAABABBABABAAAAAAAA/AA/AAAAAAABABABAABABBABABAAAAAAA/A/A///A///A//AA/
+//+++9++9+++/+////A/BABABBCGKMQTWWXWUROKHAA920xutqrrsvx139BABAAA/////A///A//A//A/AAAAAAAABABABBBBBABAAAAAAAAAAAAAAAABAAAAAAAA/A///////A/A/AAAABAAAAAAAA/AAAAAAAAAAAAAAAAAAAABABABABBABAAAAAAAAA/AA/AAAAAABAABABABABABBABAAAAAAA/A/A//A///A///AA/`;
+
+// 校图与地形共用同一平面。高度表以米为单位，几何高度沿斜投影竖轴。
+// 网格取自用户所给等高距 10 米的青义校区参考图，不能作为校方测绘、路线坡度或无障碍依据。
+const relief={on:false,lines:false,grid:null,unit:.85,cols:241,rows:321,base:470,cache:null};
+function reliefGrid(){
+ if(relief.grid)return relief.grid;
+ const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ const first=atob(reliefFirst),deltas=reliefSteps.replace(/\s/g,'');
+ const {cols,rows}=relief,grid=new Float32Array(cols*rows);
+ for(let j=0,i=0,k=0;j<rows;j++){
+  let value=first.charCodeAt(j);
+  grid[i++]=460+.4*value;
+  for(let u=1;u<cols;u++){
+   const d=keys.indexOf(deltas[k++]);
+   value+=d>=32?d-64:d;
+   grid[i++]=460+.4*value
+  }
+ }
+ return relief.grid=grid
+}
+function altitude(x,y){
+ const g=reliefGrid(),w=relief.cols,h=relief.rows;
+ const u=clamp((x-leftEdge)*(w-1)/W,0,w-1),v=clamp(y*(h-1)/H,0,h-1);
+ const a=min(w-2,floor(u)),b=min(h-2,floor(v)),i=b*w+a,tx=u-a,ty=v-b;
+ // 依照 WebGL 中同一条对角线做三角插值。人物脚底与路面使用完全相同的高程。
+ return tx+ty<=1?g[i]+(g[i+1]-g[i])*tx+(g[i+w]-g[i])*ty:
+  g[i+w+1]+(g[i+w]-g[i+w+1])*(1-tx)+(g[i+1]-g[i+w+1])*(1-ty)
+}
+function landZ(x,y){
+ if(!relief.on)return 0;
+ let h=altitude(x,y);
+ // 林间阶梯沿山体已有约 19 个模型高度单位的起伏。台阶下方扣掉坡高，保留两边的山坡。
+ if(x>784&&x<916&&y>598&&y<708){
+  const [u,v]=localXY(x,y,827.5,641.5,hillAxis);
+  const m=clamp((29-abs(v))/15.6)*clamp((u+27)/20.2)*clamp((92-u)/9.67);
+  h=lerp(h,505,m)
+ }
+ return (h-relief.base)*relief.unit
+}
+function floorZ(x,y){return landZ(x,y)+surfaceHeight(x,y)}
+function groundVertex(x,y){
+ const z=landZ(x,y);
+ if(x>784&&x<916&&y>598&&y<708)return z+max(0,surfaceHeight(x,y)-1.08);
+ return z
+}
+function buildHills(){
+ if(relief.cache)return relief.cache;
+ const {cols:w,rows:h}=relief,dx=W/(w-1),dy=H/(h-1),stride=orbitStride;
+ const points=new Float32Array(w*h*stride),idx=new Uint32Array((w-1)*(h-1)*6);
+ const terrain=new Float32Array(w*h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)terrain[j*w+i]=groundVertex(leftEdge+dx*i,dy*j);
+ for(let j=0,t=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=j*w+i,z=terrain[k],n=k*stride;
+  const rx=(terrain[k-(i>0?1:0)]-terrain[k+(i<w-1?1:0)])/(2*dx*AXIS_Z);
+  const ry=(terrain[k-(j>0?w:0)]-terrain[k+(j<h-1?w:0)])*AXIS_Y/(2*dy*AXIS_Z);
+  const inv=1/sqrt(1+rx*rx+ry*ry);
+  points[n]=leftEdge+i*dx;points[n+1]=j*dy;points[n+2]=z;
+  points[n+3]=rx*inv;points[n+4]=ry*inv;points[n+5]=inv;
+  points[n+6]=points[n+7]=points[n+8]=1;
+  points[n+9]=i/(w-1);points[n+10]=j/(h-1);points[n+11]=7;points[n+12]=1;
+  if(i<w-1&&j<h-1){
+   idx[t++]=k;idx[t++]=k+1;idx[t++]=k+w;
+   idx[t++]=k+w;idx[t++]=k+1;idx[t++]=k+w+1
+  }
+ }
+ const rim=orbitMesh(),ring=curve(campus),segments=ceil(ring.len/2.15);
+ for(let i=0;i<segments;i++){
+  const a=ring.at(ring.len*i/segments),b=ring.at(ring.len*(i+1)/segments);
+  const u=landZ(...a),v=landZ(...b);
+  // 顶沿顺坡，下沿共面。侧壁不依赖任何贴图，让校区边界的高差在低机位下可读。
+  const dx=b[0]-a[0],dy=(b[1]-a[1])/AXIS_Y,m=hypot(dx,dy)||1,normal=[dy/m,-dx/m,0];
+  for(const p of [0,1,2,0,2,3]){
+   const left=p===0||p===3,high=p>=2;
+   const top=left?u:v;
+   rim.send(left?a:b,high?top:-14,normal,[.767,.627,.425],top,0,24,0)
+  }
+ }
+ return relief.cache={points,idx,rim:new Float32Array(rim.data)}
+}
+// 用同一组基准点抬升楼体、屋面和立面细节。坡下的基脚延伸至地面，不让屋顶随坡面倾斜。
+function raisedCampus(m){
+ if(m.raised)return m.raised;
+ const data=m.data.slice(),span=m.groups,side=[];
+ const offsets=new Map();
+ for(let k=0;k<span.length;k++){
+  const {start,first,id}=span[k],next=span[k+1];
+  const end=next?.start??data.length,last=next?.first??m.flat.length;
+  const parts=m.flat.slice(first,last);
+  const main=parts.filter(q=>q.h-q.lo>=3.7&&q.lo<=5);
+  let base=null;
+  if(main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
+   let l=Infinity,r=-Infinity,u=Infinity,v=-Infinity,z=0,n=0;
+   for(const q of main){
+    l=min(l,q.x);r=max(r,q.x);u=min(u,q.y);v=max(v,q.y);
+    const w=max(1,abs(orbitArea(q.base)));
+    z+=landZ(q.x,q.y)*w;n+=w
+   }
+   if(r-l<235&&v-u<148)base=z/n
+  }
+  for(let t=start;t<end;t+=orbitStride){
+   const floor=landZ(data[t],data[t+1]),z=data[t+2];
+   // 只有落地边下探，窗顶、檐口、女儿墙和屋脊共用刚性高度。
+   data[t+2]+=base==null?floor:z<=.01&&z>=-.12?min(floor,base)-.29:base
+  }
+  for(const p of parts){
+   const f=base??landZ(p.x,p.y);
+   const q={...p,lo:p.lo+f,h:p.h+f};
+   if(p.lo<.1&&p.h>2)q.lo=min(q.lo,...p.base.map(a=>landZ(...a)))-.32;
+   offsets.set(p,q);side.push(q)
+  }
+ }
+ for(const p of m.flat)if(!offsets.has(p)){
+  const f=landZ(p.x,p.y);side.push({...p,h:p.h+f,lo:p.lo+f})
+ }
+ return m.raised={data,flat:side,walls:null}
+}
+function solidScene(){
+ return relief.on&&orbit.scene?raisedCampus(orbit.scene):orbit.scene
+}
+function layOnGround(arr){
+ if(!relief.on)return arr;
+ for(let i=0;i<arr.length;i+=orbitStride)arr[i+2]+=landZ(arr[i],arr[i+1]);
+ return arr
 }
 
 // 立体地图用原图的平面坐标。高度为第三维，屏幕上的竖线在任意方位仍然竖直。
@@ -11462,13 +12037,13 @@ function extrudeFoot(q,gain){
 // 顶点依次记录平面坐标、标高、法向、色彩、面内坐标、材料和变化种子。
 const orbitStride=13;
 function orbitMesh(){
- const data=[],flat=[],picks=[],pins=new Map();
+ const data=[],flat=[],picks=[],pins=new Map(),groups=[{start:0,first:0,id:-1}];
  const send=(a,z,n,ink,s,t,kind,j)=>{
   data.push(a[0],a[1],z,n[0],n[1],n[2],ink[0],ink[1],ink[2],s,t,kind,j)
  };
  const up=[0,0,1];
  let key=-1,seed0=1;
- function mark(id,seed=id+55){key=id??-1;seed0=seed}
+ function mark(id,seed=id+55){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key})}
  function capture(base,lo,h){
   const [x,y]=orbitCenter(base),r=max(...base.map(a=>orbitLen(a,[x,y])));
   const q={base,x,y,r,lo,h,id:key};
@@ -11561,7 +12136,7 @@ function orbitMesh(){
    for(let i=0;i<(glass?1:3);i++)tile(p,-w*.31+i*3.28,0,2.32,2.08,h+.22,h+1.72,'#9c9488','#d5d9ce',0,1,0,true)
   }
  }
- return {data,flat,picks,pins,mark,capture,prism,tile,circle,rail,gable,standard,face,lid,send}
+ return {data,flat,picks,pins,groups,mark,capture,prism,tile,circle,rail,gable,standard,face,lid,send}
 }
 
 // 体育馆与固定机位、建筑近看共用拱起两端的屋面和倾斜外墙。
@@ -12122,6 +12697,28 @@ function orbitStairs({prism,tile,circle,rail,gable,mark}){
    tile(hillP,d+.87,side*16.3,1.94,6.38,0,h+.23,'#899259','#9ba85a',0,1,0,true)
   }
  }
+ // 沿阶梯边缘布置细立柱、连续坡扶手与绿篱，阴面保留立面接缝。
+ for(const side of [-1,1]){
+  for(const v of [3.35,12.92]){
+   const width=v<4?.082:.11;
+   for(let j=0;j<=22;j++){
+    const u=2+j*3.65,z=stepZ(hillFlights,u);
+    tile(hillP,u,side*v,width*2,width*2,z+.03,z+1.96,'#687373','#d5dbd0',0,1,0,true);
+    if(j===22)continue;
+    const q=stepZ(hillFlights,u+3.65);
+    for(const h of [.98,1.91]){
+     const a=hillP(u,side*v-width),b=hillP(u,side*v+width),c=hillP(u+3.65,side*v+width),d=hillP(u+3.65,side*v-width);
+     gable([[...a,z+h],[...b,z+h],[...c,q+h],[...d,q+h]],h>1?'#ebebdb':'#b4bfb9');
+     for(const [p,r] of [[a,d],[b,c]])gable([[...p,z+h],[...p,z+h-.155],[...r,q+h-.155],[...r,q+h]],'#78857d')
+    }
+   }
+  }
+  for(let j=0;j<37;j++){
+   const u=1+j*2.24,h=stepZ(hillFlights,u);
+   const [x,y]=hillP(u,side*(16.68+hash(j*43)));
+   circle(x,y,1.04+hash(j*131)*.45,h+.035,h+.61+hash(j*91)*.62,'#5a7946',j%3?'#8ca75d':'#a7b969',0,1,7,true)
+  }
+ }
  tile(hillP,-3,0,12,26.51,0,hillTop,stone,sand);
  mark(stairStart+1);
  for(const s of [-1,1]){
@@ -12187,6 +12784,8 @@ layout(location=4) in vec2 style;
 uniform vec4 camera;
 uniform vec4 turn;
 uniform vec2 clip;
+uniform vec4 landConfig;
+uniform vec3 lens3;
 uniform vec4 sun;
 uniform highp int pass;
 out vec3 shade;
@@ -12217,7 +12816,13 @@ void main(){
  vec2 offset=position.xy+sun.xy*position.z;
  if(sprite)offset+=vec2(normal.x,0.)+sun.xy*normal.y;
  mapUV=(offset-vec2(270.,0.))/vec2(1920.,1490.);
- gl_Position=pass==1?vec4(mapUV*2.-1.,1.-(position.z+(sprite?normal.y:0.)+.1)/56.,1.):vec4(p*clip+vec2(.0,camera.w),-dep/4000.,1.);
+ gl_Position=pass==1?vec4(mapUV*2.-1.,1.-(position.z+(sprite?normal.y:0.)+.1+12.*landConfig.x)/(56.+40.*landConfig.x),1.):vec4(p*clip+vec2(.0,camera.w),-dep/4000.,1.);
+ if(pass!=1&&lens3.z>0.){
+  float d=-dep;
+  // 近裁面 .25、远裁面约 4167，齐次除法同时为立面和贴图校正透视。
+  gl_Position=vec4(p.x*lens3.x,-p.y*lens3.y+camera.w*d,1.00012*d-.5,d);
+  if(style.x==23.)gl_Position=vec4(position.xy,1.,1.);
+ }
  screen=gl_Position.xy*.5+.5;
  shade=ink;uv=coord;loc=position;material=style;
  foot=position.z+(sprite?normal.y:0.);
@@ -12231,6 +12836,13 @@ in vec3 loc;
 in vec2 uv;
 in vec2 mapUV;
 in vec2 screen;
+uniform vec4 camera;
+uniform vec4 turn;
+uniform vec4 sun;
+uniform vec3 lens3;
+uniform vec2 inverseView;
+uniform vec3 nearGrove;
+uniform vec4 landConfig;
 uniform sampler2D reflection;
 uniform sampler2D waterMap;
 flat in vec2 material;
@@ -12251,6 +12863,53 @@ float rnd(vec2 p){
  p3+=dot(p3,p3.yzx+33.33);
  return fract((p3.x+p3.y)*p3.z);
 }
+// 用世界方向采样天穹。转过正北时山脊、云和太阳都连续。
+float mistNoise(vec2 xy){
+ vec2 p=floor(xy),d=fract(xy);
+ d=d*d*(3.-2.*d);
+ return mix(mix(rnd(p),rnd(p+vec2(1.,0.)),d.x),mix(rnd(p+vec2(0.,1.)),rnd(p+1.),d.x),d.y);
+}
+vec3 horizonTint(){
+ vec3 light=mix(vec3(.932,.912,.823),vec3(1.,.728,.498),clock.z);
+ return mix(mix(light,vec3(.797,.846,.867),clock.w),vec3(.168,.244,.359),clock.x);
+}
+vec3 vault(vec2 pixel){
+ vec2 q=(pixel*2.-1.-vec2(.0,camera.w))/lens3.xy;
+ vec2 side=vec2(turn.x,-turn.y),back=vec2(turn.y,turn.x);
+ vec3 ray=normalize(vec3(side*q.x-back*(turn.w+q.y*turn.z),-turn.z+turn.w*q.y));
+ float up=ray.z,night=clock.x,gold=clock.z,haze=clock.w;
+ vec3 rim=horizonTint();
+ vec3 top=mix(mix(vec3(.322,.657,.891),vec3(.358,.538,.764),gold),vec3(.564,.666,.726),haze);
+ top=mix(top,vec3(.033,.073,.168),night);
+ vec3 tint=mix(rim,top,smoothstep(-.035,.83,max(0.,up))* .58+.42*sqrt(max(0.,up)));
+ vec2 sunDir=normalize(sun.zw+vec2(.0001));
+ vec3 disk=normalize(vec3(sunDir,.108+.71*clock.y*(1.-gold)));
+ float alignment=max(0.,dot(ray,disk));
+ if(up>.004){
+  float light=pow(alignment,14.)*.39+pow(alignment,124.)*.38+smoothstep(.99949,.99968,alignment);
+  tint+=vec3(1.,.77,.45)*light*(1.-night)*(1.-haze);
+  if(night>.05){
+   vec2 uv=ray.xy*228.;
+   float star=step(.996,rnd(floor(uv)))*(1.-smoothstep(.01,.29,length(fract(uv)-.5)));
+   float moon=dot(ray,normalize(vec3(-sunDir,.52)));
+   tint+=night*(vec3(.91,.928,.938)*star*smoothstep(.1,.52,up)+vec3(.76,.844,.938)*(smoothstep(.99938,.99968,moon)+.095*pow(max(.0,moon),57.)));
+  }
+  vec2 p=ray.xy*vec2(1.26,2.56)/(up+.075)+vec2(.006*air.x,3.);
+  float vapor=.65*mistNoise(p)+.23*mistNoise(2.41*p+7.3)+.12*mistNoise(5.31*p);
+  float cloud=smoothstep(.46-.19*haze,.71,vapor)*smoothstep(.014,.188,up);
+  tint=mix(tint,mix(vec3(1.,.98,.926),vec3(.212,.278,.377),night),cloud*(.63-.4*night));
+ }
+ if(up<.132){
+  vec2 d=ray.xy/max(.001,length(ray.xy));
+  float a=mistNoise(d*4.+6.)*.06+mistNoise(d*17.)*.023+mistNoise(d*44.)*.008;
+  float b=mistNoise(d*6.-8.)*.036+mistNoise(d*21.)*.012+mistNoise(d*69.)*.006;
+  vec3 ridge=mix(vec3(.558,.721,.712),vec3(.095,.155,.21),night);
+  tint=mix(tint,mix(rim,ridge,.48),1.-smoothstep(a-.0015,a+.0015,up));
+  tint=mix(tint,mix(rim,ridge,.77),1.-smoothstep(b-.001,b+.001,up));
+  tint=mix(tint,mix(vec3(.805,.827,.671),vec3(.092,.137,.184),night),1.-smoothstep(-.164,-.008,up));
+ }
+ return tint;
+}
 float rectMask(vec2 c,vec2 halfSpan,vec2 aa){
  vec2 a=1.-smoothstep(halfSpan-aa,halfSpan+aa,abs(c));
  return a.x*a.y;
@@ -12261,7 +12920,7 @@ float shadow(){
  vec2 p=mapUV*size-.5,f=fract(p),d=(floor(p)+.5)/size;
  vec2 stepUV=1./size;
  vec4 depth=vec4(texture(depthMap,d).r,texture(depthMap,d+vec2(stepUV.x,0)).r,texture(depthMap,d+vec2(0,stepUV.y)).r,texture(depthMap,d+stepUV).r);
- vec4 a=smoothstep(vec4(z-.45),vec4(z+.56),(1.-depth)*112.);
+ vec4 a=smoothstep(vec4(z-.45),vec4(z+.56),(1.-depth)*(112.+80.*landConfig.x)-12.*landConfig.x);
  return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
 }
 void main(){
@@ -12269,6 +12928,19 @@ void main(){
  vec3 color=shade,highlight=vec3(0.);
  float emit=0.,night=clock.x,sun=clock.y,gold=clock.z,haze=clock.w;
  float ao=1.;
+ bool look=lens3.z>.0&&pass!=1;
+ vec2 pixelPos=look?gl_FragCoord.xy*inverseView:screen;
+ if(look){
+  if(tag==23.){outputColor=vec4(vault(pixelPos),1.);return;}
+  if(tag==18.)discard;
+  if(tag==8.&&pass==0&&nearGrove.z>.0&&length((loc.xy-nearGrove.xy)*vec2(1.,1./.578))<nearGrove.z)discard;
+  if((tag==8.||tag==11.)&&gl_FragCoord.w>.19)discard;
+  if((tag==25.||tag==26.||tag==27.)&&gl_FragCoord.w>.58)discard;
+  if(tag==25.){
+   vec3 grain=floor(loc*vec3(3.75,6.,4.));
+   color*=.937+ .15*rnd(grain.xy+grain.zz*2.39);
+  }
+ }
  if(tag==8.||tag==11.||tag==17.){
   vec4 pixel=texture(atlas,uv);
   if(pixel.a<.34)discard;
@@ -12283,8 +12955,8 @@ void main(){
   return;
  }
  // 跟随时，让离相机更近的树冠和墙体在小人周围逐渐让出视线。
- if(pass==0&&walker.w>.5&&tag!=7.&&gl_FragCoord.z<walker.z-.00035){
-  vec2 rel=(screen-walker.xy)*radius;
+ if(pass==0&&walker.w>.5&&tag!=7.&&(!look||tag==8.||tag==11.||tag==25.||tag==26.||tag==27.)&&gl_FragCoord.z<walker.z-(look?.000012:.00035)){
+  vec2 rel=(pixelPos-walker.xy)*radius;
   if(abs(rel.x)<1.&&abs(rel.y)<1.){
    float v=dot(rel,rel);
    if(v<1.&&rnd(floor(gl_FragCoord.xy))>smoothstep(.52,1.,v))discard;
@@ -12313,10 +12985,10 @@ void main(){
    float glint=pow(max(0.,sin(rnd(cell)*300.+air.x*1.5)),8.);
    color+=aqua*(.047*glint+smoothstep(.969,1.,glint)*.12);
    if(air.z>.1){
-    float y=screen.y*522.,x=screen.x*102.;
+    float y=pixelPos.y*522.,x=pixelPos.x*102.;
     float choppy=sin(y*.63+x*.44+air.x*2.1)+.52*sin(y*1.86+x*.74-air.x*2.3);
     float wave=rnd(vec2(floor(x*.43),floor(y*1.23)))-.5;
-    vec2 t=screen+vec2(.0028*choppy,.0029*choppy+.0103*wave)*(1.+air.w*.51);
+    vec2 t=pixelPos+vec2(.0028*choppy,.0029*choppy+.0103*wave)*(1.+air.w*.51);
     vec4 refl=texture(reflection,t);
     float spark=smoothstep(.47,.89,refl.r)*night;
     float fade=aqua*air.z*min(1.,.85+.17*choppy)*refl.a;
@@ -12380,16 +13052,66 @@ void main(){
   color+=.084*max(seam.x,seam.y)*(1.-smoothstep(.16,.49,max(aa.x,aa.y)));
   color=mix(color,vec3(.883,.94,.975),seasonSnow*.78);
  }else if(tag==9.)emit=1.;
- float shadowAlpha=pass==0&&sun>.05&&tag!=8.&&tag!=11.?shadow():0.;
+ // 仅在实际看近处时补足铺地和草坪细节，远处按屏幕导数收掉格栅。
+ if(tag==7.&&look){
+  vec2 mat=loc.xy*vec2(1.,1./.578);
+  vec2 pixels=fwidth(mat);
+  float fade=1.-smoothstep(.022,.53,max(pixels.x,pixels.y));
+  if(fade>.002){
+   float green=smoothstep(.018,.103,color.g-color.r);
+   float paved=(1.-green)*smoothstep(.43,.68,color.r)*(1.-smoothstep(.10,.22,abs(color.g-color.r)));
+   vec2 blocks=mat2(.735,-.678,.678,.735)*mat/vec2(2.44,1.34);
+   blocks.x+=.5*mod(floor(blocks.y),2.);
+   vec2 edge=abs(fract(blocks+.5)-.5);
+   vec2 border=1.-smoothstep(vec2(.0),.018+.78*fwidth(blocks),edge);
+   float fine=(rnd(floor(mat*11.))-.5)*(1.-smoothstep(.015,.11,pixels.x));
+   float stone=.052*(rnd(floor(blocks))-.5)-.071*max(border.x,border.y)+fine*.051;
+   float grass=(.072*mistNoise(mat*1.8)+fine*.122-.035)*smoothstep(.035,.144,color.g-color.b);
+   color+=fade*(paved*stone+green*grass);
+  }
+ }
+ if(tag==24.){
+  float below=uv.x-loc.z;
+  float seam=abs(fract((loc.z+1.)/8.5)-.5);
+  color=mix(vec3(.583,.413,.302),vec3(.811,.692,.527),clamp((loc.z+14.)*.022,0.,1.));
+  color*=.94+.057*sin(.64*loc.z)+.034*sin(loc.z*2.5);
+  color-=.079*(1.-smoothstep(.012,.061+fwidth(seam),seam));
+  color=mix(color,vec3(.537,.631,.317),1.-smoothstep(.56,1.51,below));
+  if(loc.z < -10.)color=vec3(.495,.369,.285);
+ }
+ float shadowAlpha=pass==0&&sun>.05&&tag!=8.&&tag!=11.&&tag!=25.&&tag!=26.?shadow():0.;
  float lit=tag==7.?1.:tag==8.||tag==11.?.97:.806+.225*clamp(facing,-.68,1.);
+ if(tag==7.&&landConfig.x>.5){
+  // 水平面不画等高线。等高距固定为 10 米，50 米为计曲线。
+  float grade=clamp(facing-.69,-.53,.42);
+  color*=1.+grade*(.37+.53*sun);
+  if(landConfig.y>.5){
+   float alt=(loc.z/landConfig.z+landConfig.w)*.1;
+   float slope=fwidth(alt);
+   float d=abs(fract(alt+.5)-.5);
+   float major=1.-step(.3,mod(floor(alt+.5),5.));
+   float ink=(1.-smoothstep(.22,1.14+.42*major,d/max(.0001,slope)))*smoothstep(.0001,.0015,slope);
+   float tint=smoothstep(47.,55.,alt);
+   vec3 hue=mix(vec3(.218,.66,.671),vec3(.975,.817,.489),smoothstep(.0,.61,tint));
+   hue=mix(hue,vec3(.784,.439,.317),smoothstep(.51,1.,tint));
+   color=mix(color,hue,.32);
+   color=mix(color,vec3(.139,.266,.222),ink*(.49+.3*major));
+  }
+ }
  color*=ao*mix(1.,lit,.72+sun*.28);
  color*=mix(vec3(1.),vec3(1.094,1.021,.887),gold*.88);
  color*=mix(vec3(1.),vec3(.62,.685,.833),shadowAlpha*sun);
  color=mix(color,color*vec3(.787,.877,.97)+vec3(.059),haze*.79);
  color=mix(color,color*vec3(.235,.306,.49)+vec3(.023,.065,.105),night);
+ if(tag==28.)color=mix(color,shade,.84);
  if(tag==19.)color=mix(color,vec3(1.,.915,.779),(.40+.12*gold)*(1.-night*.73));
  if(tag==17.)color=mix(color,vec3(1.,.68,.35),night*.98);
  color=mix(color,vec3(1.,.767,.411)+vec3(0.,.087,.18)*rnd(floor(uv)+seed),emit*min(1.,night*1.38+air.y*.42));
+ if(look){
+  float r=max(0.,(1./gl_FragCoord.w-lens3.z)*.00223);
+  float mist=1.-exp(-r*r*(.73+1.85*haze));
+  color=mix(color,horizonTint(),mist*.88);
+ }
  outputColor=vec4(color+highlight,1.);
 }`;
 
@@ -12410,7 +13132,7 @@ function orbitGL(){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  const uniforms={};
- for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius'])uniforms[name]=gl.getUniformLocation(program,name);
+ for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius','lens3','inverseView','landConfig','nearGrove'])uniforms[name]=gl.getUniformLocation(program,name);
  const tex=(unit,name,smooth)=>{
   gl.activeTexture(gl.TEXTURE0+unit);
   const obj=gl.createTexture(),t=gl.TEXTURE_2D;
@@ -12454,30 +13176,43 @@ function orbitGL(){
    gl.enableVertexAttribArray(idx);
    gl.vertexAttribPointer(idx,size,gl.FLOAT,false,orbitStride*4,offset*4);idx++;offset+=size
   }
-  let n=0;
-  return {load(data,dynamic=false){
+  let n=0,indices=null;
+  return {load(data,dynamic=false,idx=null){
    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    gl.bufferData(gl.ARRAY_BUFFER,data,dynamic?gl.STREAM_DRAW:gl.STATIC_DRAW);
-   n=data.length/orbitStride
-  },draw(){if(n){gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,n)}}}
+   n=data.length/orbitStride;
+   if(idx){
+    indices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);n=idx.length
+   }
+  },draw(){if(n){gl.bindVertexArray(vao);if(indices)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.TRIANGLES,0,n)}}}
  };
- const fixed=chunk(),forest=chunk(),field=chunk(),people=chunk(),poles=chunk(),glows=chunk(),feet=chunk();
+ const fixed=chunk(),forest=chunk(),field=chunk(),people=chunk(),poles=chunk(),glows=chunk(),feet=chunk(),sky=chunk();
+ const dome=orbitMesh();
+ for(const v of [[-1,-1],[3,-1],[-1,3]])dome.send(v,0,[0,0,1],[1,1,1],0,0,23,0);
+ sky.load(new Float32Array(dome.data));
  const plane=orbitMesh();
  orbitRim(plane);
  for(let [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])plane.send([leftEdge+W*u,H*v],-6.8,[0,0,1],[1,1,1],u,v,18,0);
  for(let [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])plane.send([leftEdge+W*u,H*v],0,[0,0,1],[1,1,1],u,v,7,0);
  field.load(new Float32Array(plane.data));
- let sunKey='',built=false,unit=1;
+ let sunKey='',built=null,unit=1,hills=null;
+ const bank=chunk(),grove=chunk();
+ let groveKey='';
  function upload(surface,model){
-  if(!built){
-   fixed.load(model.data);built=true
+  if(built!==relief.on){
+   fixed.load(relief.on?raisedCampus(model).data:model.data);built=relief.on;
+   if(relief.on&&!hills){
+    const geo=buildHills();
+    hills=chunk();hills.load(geo.points,false,geo.idx);bank.load(geo.rim)
+   }
   }
   const lights=campusLights(surface);
-  poles.load(lights.poles);glows.load(lights.glows);
+  poles.load(layOnGround(lights.poles));glows.load(layOnGround(lights.glows));
   const forestMesh=orbitMesh();
   for(let i=0;i<surface.trees.length;i+=6){
    const s=surface.trees,x=s[i],y=s[i+1],h=s[i+3],w=s[i+2],a=48*s[i+5]+4,b=64*s[i+4]+3;
-   orbitSprite(forestMesh,x,y,max(0,surfaceHeight(x,y)),w,h,a,b,40,58)
+   orbitSprite(forestMesh,x,y,landZ(x,y)+max(0,surfaceHeight(x,y)),w,h,a,b,40,58)
   }
   forest.load(new Float32Array(forestMesh.data));
   const t=gl.TEXTURE_2D;
@@ -12486,7 +13221,7 @@ function orbitGL(){
    gl.texImage2D(t,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
    gl.generateMipmap(t)
   }
-  sunKey='';reflectionKey='';unit=1
+  sunKey='';reflectionKey='';unit=1;groveKey=''
  }
  function draw(p,L,live,quick){
   const u=uniforms;
@@ -12494,6 +13229,16 @@ function orbitGL(){
   const factor=quick?min(unit,Math.sqrt(980000/(view.width*view.height))):1;
   const w=max(1,round(view.width*factor)),h=max(1,round(view.height*factor));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const detail=p.look&&(p.eye||p.range<156);
+  if(detail){
+   const r=freeCam.mode===2?98:122;
+   const x=round(p.tx/42)*42,y=round(p.ty/24)*24,id=x+'/'+y+'/'+r;
+   if(groveKey!==id){grove.load(closeGrove(orbit.land,x,y,r),true);groveKey=id}
+   gl.uniform3f(u.nearGrove,x,y,r)
+  }else gl.uniform3f(u.nearGrove,0,0,0);
+  gl.uniform4f(u.landConfig,Number(relief.on),Number(relief.lines),relief.unit,relief.base);
+  gl.uniform3f(u.lens3,p.look?2*p.focal/view.width:0,p.look?2*p.focal/view.height:0,p.look?(p.eye?48:max(p.range,62)):0);
+  gl.uniform2f(u.inverseView,1/w,1/h);
   gl.uniform4f(u.camera,p.cx,p.cy,p.z,p.bias);
   gl.uniform4f(u.turn,p.a,p.b,p.s,p.c);
   gl.uniform2f(u.clip,scale*2/view.width,-scale*2/view.height);
@@ -12513,7 +13258,7 @@ function orbitGL(){
   const reflect=hasMirror&&scale>.8&&!cam.overall&&(!quick||unit>.72)&&
    (visible(1215,916,212,78)||visible(1495,1018,115,78)||visible(1113,783,161,40));
   if(reflect){
-   const key=[fresh,p.cx,p.cy,p.z,p.a,p.b,p.s,w,h,scale].join('/');
+   const key=[fresh,p.cx,p.cy,p.z,p.a,p.b,p.s,w,h,scale,p.look,p.focal,p.bias].join('/');
    if(reflectionKey!==key){
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);
     gl.bindFramebuffer(gl.FRAMEBUFFER,refl);gl.viewport(0,0,rw,rh);
@@ -12524,26 +13269,30 @@ function orbitGL(){
    }
   }
   gl.uniform4f(u.air,simTime,L.dusk,reflect?p.c:0,weather===1?1:0);
-  if(roam.active&&!cam.overall){
+  if(roam.active&&!cam.overall&&!p.eye){
    const dpr=view.width/view.clientWidth;
    const height=playerPixelSize(dpr)*30,foot=surfaceHeight(roam.x,roam.y);
    const [x,y]=p.project(roam.x,roam.y,foot);
-   gl.uniform4f(u.walker,x/view.width,1-(y-height*.46)/view.height,.5-p.depth(roam.x,roam.y,foot)/8000,1);
+   const d=p.depth(roam.x,roam.y,foot);
+   gl.uniform4f(u.walker,x/view.width,1-(y-height*.46)/view.height,p.look?1.00006-.25/max(.25,d):.5-d/8000,1);
    gl.uniform2f(u.radius,view.width/max(height*.94,dpr*13),view.height/max(height*1.28,dpr*19))
   }else gl.uniform4f(u.walker,0,0,0,0);
   const n=L.n;
   gl.viewport(0,0,w,h);
   gl.clearColor(.945-.805*n,.885-.706*n,.75-.53*n,1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(u.pass,0);
-  field.draw();fixed.draw();forest.draw();poles.draw();
+  if(relief.on){hills.draw();bank.draw()}else field.draw();
+  fixed.draw();forest.draw();poles.draw();
+  if(detail)grove.draw();
   if(live?.data?.length){
-   people.load(new Float32Array(live.data),true);people.draw()
+   people.load(layOnGround(new Float32Array(live.data)),true);people.draw()
   }
+  if(p.look)sky.draw();
   if(L.n>.005||L.dusk>.015||live?.shadow?.length){
    gl.depthMask(false);gl.enable(gl.BLEND);
    if(live?.shadow?.length){
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    feet.load(new Float32Array(live.shadow),true);feet.draw()
+    feet.load(layOnGround(new Float32Array(live.shadow)),true);feet.draw()
    }
    if(L.n>.005||L.dusk>.015){
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);glows.draw()
@@ -12680,9 +13429,11 @@ function orbitCompat(error){
 function orbitActors(p,L){
  const live=orbitMesh(),shade=orbitMesh();
  if(roam.active&&bridgeOn)orbitPlanks(live);
+ if(p.look&&roam.active)routeArrows(live);
  const within=(x,y,w=12)=>{
   const [a,b]=p.project(x,y);
-  return a>-w*scale&&a<view.width+w*scale&&b>-w*scale&&b<view.height+(w+16)*scale
+  const pad=p.look?min(290,p.focal/max(.25,p.depth(x,y))):scale;
+  return a>-w*pad&&a<view.width+w*pad&&b>-w*pad&&b<view.height+(w+16)*pad
  };
  function walk(x,y,a,angle,dir,t){
   if(!within(x,y))return;
@@ -12693,6 +13444,11 @@ function orbitActors(p,L){
   const flipped=(p.a*cos(angle)-p.b*sin(angle)/AXIS_Y)*dir<0;
   const foot=surfaceHeight(x,y);
   liveShadow(shade,x,y,foot,a.bike?2.31:1.51,3.32,L);
+  if(p.look){
+   const d=hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z);
+   if(d<3.8||roam.active&&r<2.12)return;
+   if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello);return}
+  }
   orbitSprite(live,x,y,foot+.15,7.6,8.5,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
  }
  function drive(x,y,r,a){
@@ -12715,7 +13471,9 @@ function orbitActors(p,L){
 // 主视图和导览始终共用一套相机投影。近景的高光、头像和天气最后合成。
 function paintOrbit(now){
  const ready=orbitReady();
- syncOrbit(ready);
+ if(orbit.software&&relief.on){relief.on=false;relief.lines=false;orbit.controlKey='';viewport()}
+ if(freeCam.mode&&orbit.software){closeFree();toast('此设备未启用 WebGL 2，已回到地图旋转');return}
+ syncOrbit(ready);updateRelief();
  if(!ready)return;
  viewport();activeLayer=overview;c=screenCtx;c.resetTransform();quality=scale;
  const p=orbit.pose,L=frameLight=lighting(),quick=orbitBusy(now);
@@ -12723,8 +13481,9 @@ function paintOrbit(now){
  const xs=bounds.map(a=>a[0]),ys=bounds.map(a=>a[1]);
  const left=min(...xs)-64,top=min(...ys)-52;
  box={x:left,y:top,w:max(...xs)-left+64,h:max(...ys)-top+52};
+ if(p.look)box={x:p.tx-620,y:p.ty-370,w:1240,h:740};
  const moving=ambient||roam.active&&roam.wave>0;
- const key=[cam.x,cam.y,scale,orbit.yaw,orbit.pitch,cam.overall,p.z,view.width,view.height,season,minutes,weather,useTilt,quick,bridgeOn,roam.active,roam.x,roam.y,myLook.lockPx,moving&&simTime,roam.wave].join(',');
+ const key=[cam.x,cam.y,scale,orbit.yaw,orbit.pitch,relief.on,relief.lines,cam.overall,p.cx,p.cy,p.s,p.focal,p.eye,p.z,view.width,view.height,season,minutes,weather,useTilt,quick,bridgeOn,roam.active,roam.x,roam.y,p.look&&roam.route.length,roam.next,myLook.lockPx,moving&&simTime,roam.wave].join(',');
  const flat=orbit.software;
  if(orbit.imageKey!==key){
   const start=performance.now();
@@ -12737,8 +13496,9 @@ function paintOrbit(now){
     if(quick)orbit.gpu.setDensity(orbit.scale=clamp(orbit.scale*(elapsed>29?.91:elapsed<13?1.038:1),.53,1))
    }catch(e){orbitCompat(e)}
   }
+  if(orbit.software&&p.look){closeFree();return}
   if(orbit.software)softOrbit(p,L,quick);
-  lens();
+  if(!p.look)lens();
   if(!orbit.ink)orbit.ink=makeCanvas(view.width,view.height);
   if(orbit.ink.width!==view.width||orbit.ink.height!==view.height){orbit.ink.width=view.width;orbit.ink.height=view.height}
   // 暂停环境动画时缓存底图，人物挥手、标签、截图无需重复绘制整个校园。
@@ -12746,7 +13506,9 @@ function paintOrbit(now){
    use(orbit.ink,false).drawImage(view,0,0);orbit.imageKey=key
   }else orbit.imageKey=''
  }else c.drawImage(orbit.ink,0,0);
- orbitTracks(p);walkInk(directionalLight(L));paintWeather(simTime,L);displayUi(now,L);
+ if(!p.look)orbitTracks(p);
+ if(p.eye)$('myPin').hidden=true;else walkInk(directionalLight(L));
+ paintWeather(simTime,L);displayUi(now,L);
  orbit.lastFrame=now;orbit.settled=!quick
 }
 
@@ -12789,6 +13551,36 @@ function orbitLamp(x,y,L){
  }
  return best?{power:L.n*best,u:dx,v:dy}:null
 }
+// 自由视角下的路线是真实落在道路上的箭头，转身时不会从屏幕背后连出长线。
+function routeArrows(m){
+ if(!roam.goal||!roam.route.length)return;
+ let x=roam.x,y=roam.y,offset=3,remaining=172;
+ const normal=[0,0,1];
+ for(let j=roam.next;j<roam.route.length&&remaining>0;j++){
+  const [u,v]=roam.route[j],dx=u-x,dy=(v-y)/AXIS_Y,d=hypot(dx,dy);
+  if(d<.001)continue;
+  const a=dx/d,b=dy/d;
+  for(;offset<d&&offset<remaining;offset+=5.7){
+   const px=x+offset*a,py=y+offset*b*AXIS_Y;
+   for(const [w,color,h] of [[1.08,[.086,.235,.215],.188],[.83,[1,.856,.319],.245]]){
+    const arrow=[[-.83,-1.04],[.94,0],[-.83,1.04],[-.83,.44],[-.06,0],[-.83,-.44]];
+    for(const i of [0,1,4,0,4,5,1,2,3,1,3,4]){
+     const r=arrow[i][0]*w,s=arrow[i][1]*w;
+     const X=px+a*r-b*s,Y=py+(b*r+a*s)*AXIS_Y;
+     m.send([X,Y],surfaceHeight(X,Y)+h,normal,color,0,0,28,0)
+    }
+   }
+  }
+  x=u;y=v;remaining-=d;offset-=d
+ }
+ const [a,b]=roam.goal;
+ if(hypot(roam.x-a,(roam.y-b)/AXIS_Y)<182){
+  const z=surfaceHeight(a,b);
+  m.circle(a,b,1.05,z+.11,z+.29,'#24483b','#ffda66',0,1,12);
+  m.circle(a,b,.108,z+.27,z+3.39,'#213f39','#f8f1dc',0,1,5);
+  m.rail([a,b],[a+1.88,b],.18,z+2.18,z+3.32,'#ffad39','#ffdf69')
+ }
+}
 function orbitPlanks(live){
  const [x,y,r,len,w]=optionalDeck;
  const deck=(u,v)=>[x+u*cos(r)-v*sin(r),y+u*sin(r)+v*cos(r)];
@@ -12803,8 +13595,8 @@ function orbitPlanks(live){
 const defaultPitch=35.31;
 const orbitTools=['orbitLeft','orbitRight','orbitUp','orbitDown','orbitReset'];
 function syncOrbit(ready){
- const on=orbit.active,plan=orbit.pitch>=89.999,deg=round(orbit.yaw)%360,tilt=round(orbit.pitch);
- const key=[on,deg,tilt,plan,ready,!!orbit.reel].join('/');
+ const on=orbit.active,plan=!freeCam.mode&&orbit.pitch>=89.999,deg=round(orbit.yaw)%360,tilt=round(freeCam.mode?freeCam.tilt:orbit.pitch);
+ const key=[on,deg,tilt,plan,ready,!!orbit.reel,freeCam.mode].join('/');
  if(orbit.controlKey===key)return;
  orbit.controlKey=key;
  for(const id of orbitTools)$(id).hidden=!on;
@@ -12818,17 +13610,18 @@ function syncOrbit(ready){
  $('orbitDegrees').textContent=orbit.reel?'停止':on?(ready?deg+'°':'载入'):'旋转';
  // 与左下角总图、日照方位使用同一个北向量，随俯仰重算其屏幕角。
  const a=deg*PI/180;
- const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*sin(tilt*PI/180));
+ const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*(freeCam.mode?1:sin(tilt*PI/180)));
  $('orbitNeedle').setAttribute('transform','rotate('+(north*180/PI)+' 14 14)');
  $('topView').textContent=plan?'回斜视':'正俯视';
  $('topView').title=plan?'回到之前的斜视角度 · V':'垂直向下看地图 · V';
  $('topView').setAttribute('aria-pressed',String(plan));
- $('orbitUp').disabled=orbit.pitch>=90;$('orbitDown').disabled=orbit.pitch<=22
+ $('orbitUp').disabled=freeCam.mode?freeCam.tilt>=90:orbit.pitch>=90;$('orbitDown').disabled=freeCam.mode?freeCam.tilt<=-90:orbit.pitch<=22
 }
 function configureOrbit(yaw,pitch=defaultPitch){
  const on=yaw!=null;
  orbit.active=on;orbit.yaw=on?mapHeading(yaw):0;orbit.pitch=on?clamp(pitch,22,90):defaultPitch;
  if(!on){
+  if(relief.on)setRelief(false);
   orbit.planBack=null;orbit.pivot=null;orbit.pose=null;
   cam.zoom=cam.overall?fitScale/baseScale:max(cam.zoom,fitScale/baseScale);
   if(cam.overall){cam.x=middleX;cam.y=723}
@@ -12869,6 +13662,7 @@ function prepareTurn(){
  previewTap=roofTap=previousPress=null;doubleInView=false;roam.pointer=null
 }
 function turnMap(delta,tilt=0,dragging=false){
+ if(freeCam.mode){if(panel)toggle();freeTurn(delta,tilt);return}
  prepareTurn();
  if(dragging||matchMedia('(prefers-reduced-motion: reduce)').matches){
   orbit.ease=null;configureOrbit(orbit.yaw+delta,orbit.pitch+tilt)
@@ -12880,6 +13674,7 @@ function turnMap(delta,tilt=0,dragging=false){
  }
 }
 function resetOrbit(){
+ if(freeCam.mode){closeFree();return}
  if(!orbit.active)return;
  endTurn();prepareTurn();orbit.ease=null;
  if(orbit.pivot){
@@ -12943,6 +13738,7 @@ function twistTouch(a,b,e){
 // 正俯视保留当前中心。转回斜视时沿用进入前的俯角，原始机位可直接恢复。
 function togglePlan(){
  if(room.open||closet.open||orbit.drag||pointers.size||firstPaint)return;
+ if(freeCam.mode)closeFree();
  const pitch=orbit.ease?.pitch??orbit.pitch;
  if(pitch>=89.999){
   const back=orbit.planBack;
@@ -12963,7 +13759,8 @@ function faceNorth(){
 }
 function mapKeys(e){
  const k=e.key;
- if(k.toLowerCase()==='v'){if(!e.repeat)togglePlan()}
+ if(k.toLowerCase()==='y'){if(!e.repeat)nextRelief()}
+ else if(k.toLowerCase()==='v'){if(!e.repeat)togglePlan()}
  else if(k.toLowerCase()==='n'){if(!e.repeat)faceNorth()}
  else if(k.toLowerCase()==='o'){
   if(!e.repeat){if(!$('buildingCard').hidden)$('circleBuilding').click();else beginOrbitReel()}
@@ -13114,6 +13911,7 @@ function stopOrbitReel(release=false){
  syncOrbit(orbit.ready&&orbit.land?.season===season)
 }
 function beginOrbitReel(i=-1){
+ if(freeCam.mode)closeFree();
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.reel){stopOrbitReel();return}
  prepareTurn();orbit.ease=null;
@@ -13147,6 +13945,533 @@ function stepOrbitReel(dt){
  if(t===24)stopOrbitReel()
 }
 
+// 透视镜头沿用校图的平面单位。水平转向只改变前、右向量，抬头时行走方向也保持水平。
+const freeCam={
+ mode:0,tilt:22,range:86,zoom:1,saved:null,anchor:null,
+ touch:null,held:new Set(),face:null,returnTilt:22
+};
+const eyeHeight=4.45;
+function freeFocal(){
+ // 竖屏保留足够的横向视野。横屏约为 62° 垂直视场。
+ return min(view.height*.833,view.width*1.08)*(freeCam.mode===2?freeCam.zoom:1)
+}
+// 求线段与建筑实体的第一次相交。先剔除不在射线附近的包围盒，再交顶面、底面和侧面。
+function campusRay(x,y,z,dx,dy,dz,limit,solids,boom=false){
+ let end=limit,hit=null;
+ const endX=x+dx*limit,endY=y+dy*limit;
+ const left=min(x,endX),right=max(x,endX),top=min(y,endY),bottom=max(y,endY);
+ const minZ=min(z,z+dz*limit),maxZ=max(z,z+dz*limit);
+ for(const part of solids){
+  const {base,h,lo}=part;
+  if(h<minZ||lo>maxZ||boom&&h-lo<.46)continue;
+  const r=part.r??90;
+  if(part.x<left-r||part.x>right+r||part.y<top-r*AXIS_Y||part.y>bottom+r*AXIS_Y)continue;
+  let near=0,far=end;
+  if(abs(dz)>1e-8){
+   const a=(lo-z)/dz,b=(h-z)/dz;
+   near=max(near,min(a,b));far=min(far,max(a,b));
+   if(near>=far)continue;
+   if(near>.02&&hitCtx.isPointInPath(path(base),x+dx*near,y+dy*near,'evenodd')){
+    end=near;hit=part;continue
+   }
+  }
+  for(let j=0,k=base.length-1;j<base.length;k=j++){
+   const [a,b]=base[k],[u,v]=base[j],ex=u-a,ey=v-b,det=dx*ey-dy*ex;
+   if(abs(det)<1e-8)continue;
+   const t=((a-x)*ey-(b-y)*ex)/det;
+   if(t<near||t<.02||t>far||t>=end)continue;
+   const s=((a-x)*dy-(b-y)*dx)/det;
+   if(s<0||s>1)continue;
+   end=t;hit=part
+  }
+ }
+ return {t:end,hit}
+}
+function walkBoom(x,y,z,dx,dy,dz,length){
+ if(!orbit.scene)return length;
+ // 一次计算所有可挡住视线的主体，雨棚、柱廊、悬挑都保留自身的底标高。
+ const model=solidScene();
+ if(!model.walls)model.walls=model.flat.filter(f=>f.h-f.lo>=.46).map(f=>{
+  if(f.r==null)f.r=max(...f.base.map(a=>orbitLen(a,[f.x,f.y])));
+  return f
+ });
+ const wall=campusRay(x,y,z,dx,dy,dz,length,model.walls,true);
+ if(wall.hit)length=max(1.2,wall.t-.75);
+ // 同时检查脚底到镜头的线段，处理伸出外墙的雨棚和廊道。
+ const feet=campusRay(x,y,z-1.39,dx,dy,dz+1.39/max(.25,length),length,model.walls,true);
+ if(feet.hit)length=max(1.2,feet.t-.75);
+ for(let t=1.4;t<length;t+=1.6){
+  if(z+dz*t>(relief.on?95:32))break;
+  if(floorZ(x+dx*t,y+dy*t)+.95>z+dz*t)return max(.85,t-1.2)
+ }
+ return length
+}
+function freeView(){
+ const yaw=orbit.yaw*PI/180,pitch=freeCam.tilt*PI/180;
+ const a=cos(yaw),b=sin(yaw),s=sin(pitch),c=cos(pitch),focal=freeFocal();
+ const eye=freeCam.mode===2,walking=roam.active||freeCam.anchor;
+ const [tx,ty]=roam.active?[roam.x,roam.y]:[cam.x,cam.y];
+ const floor=floorZ(tx,ty),tz=floor+(walking?1.55:0);
+ let cx=tx,cy=ty,z=floor+eyeHeight;
+ let range=freeCam.range;
+ if(!eye){
+  const lift=max(0,s),arm=freeCam.tilt<0?1:c;
+  const dx=b*arm,dy=a*arm*AXIS_Y,dz=max(AXIS_Z*lift,(eyeHeight-(tz-floor))/range);
+  if(walking)range=walkBoom(tx,ty,tz,dx,dy,dz,range);
+  cx+=dx*range;cy+=dy*range;z=max(floor+(tz-floor)*min(1,range/28)+dz*range,floorZ(cx,cy)+.68)
+ }
+ let bias=0;
+ if(walking&&!eye){
+  // 贴墙时收短镜臂，并保持人物脚底在画面下方。越过平视继续仰望时视线自然离开人物。
+  const side=hypot(cx-tx,(cy-ty)/AXIS_Y),rise=(z-floor)/AXIS_Z;
+  const q=s>=0?(rise*c-side*s)/max(.25,side*c+rise*s):rise/max(.25,side);
+  bias=-.27+2*focal/view.height*clamp(q,-.4,1.55)
+ }
+ const mx=view.width*.5,my=view.height*.5*(1-bias);
+ const zoom=focal/(eye?55:max(5,range));
+ function depth(x,y,h=0){
+  return -(b*(x-cx)+a*(y-cy)/AXIS_Y)*c-(h+landZ(x,y)-z)*s/AXIS_Z
+ }
+ function project(x,y,h=0){
+  const dx=x-cx,dy=(y-cy)/AXIS_Y,t=b*dx+a*dy,k=(h+landZ(x,y)-z)/AXIS_Z;
+  const d=-t*c-k*s;
+  if(d<.25)return [-1e6,-1e6];
+  return [mx+focal*(a*dx-b*dy)/d,my+focal*(t*s-k*c)/d]
+ }
+ function ray(x,y){
+  const u=(x-mx)/focal,v=(y-my)/focal,w=v*s-c;
+  return [a*u+b*w,(-b*u+a*w)*AXIS_Y,(-s-v*c)*AXIS_Z]
+ }
+ function ground(x,y,h=0){
+  const [u,v,w]=ray(x,y),t=abs(w)>.00001?(h-z)/w:-1;
+  const r=t>0?min(3200,t):3200;
+  return [cx+u*r,cy+v*r]
+ }
+ function flat(dx,dy){return [a*dx+b*dy,(-b*dx+a*dy)*AXIS_Y]}
+ return {look:true,eye,a,b,s,c,cx,cy,z,mx,my,bias,zoom,focal,tx,ty,range,depth,project,ray,ground,flat}
+}
+// 点击建筑按离镜头最近的表面取点。台阶、下沉舞池按实际标高求交，天空没有目的地。
+function freeHit(sx,sy){
+ const p=orbit.pose;
+ if(!p||!orbit.ready)return null;
+ const a=sx*view.width/view.clientWidth,b=sy*view.height/view.clientHeight;
+ let {cx:x,cy:y,z}=p,dx,dy,dz;
+ if(p.look)[dx,dy,dz]=p.ray(a,b);
+ else{
+  const [u,v]=p.flat((a-p.mx)/p.zoom,(b-p.my)/p.zoom+(145-z)*p.c/AXIS_Z);
+  x+=u;y+=v;z=145;dx=-p.b*p.c;dy=-p.a*p.c*AXIS_Y;dz=-p.s*AXIS_Z
+ }
+ const {t,hit}=campusRay(x,y,z,dx,dy,dz,3000,solidScene().flat);
+ let at=Infinity;
+ if(dz<-.00001||z<(relief.on?91:22)){
+  // 粗采样确定最前方交点区间，然后二分到路网格内。
+  const gap=d=>z+dz*d-floorZ(x+dx*d,y+dy*d);
+  for(let d=.26;d<t+.95;d+=.95){
+   if(dz>=0&&z+d*dz>91)break;
+   if(gap(d)>0)continue;
+   let l=max(.25,d-.95),r=d;
+   for(let j=0;j<11;j++){const m=(l+r)*.5;if(gap(m)>0)l=m;else r=m}
+   at=r;break
+  }
+ }
+ if(hit&&t<at-.26)return {id:hit.id,x:x+dx*t,y:y+dy*t,h:z+dz*t,wall:true};
+ if(!Number.isFinite(at)||at<.25)return null;
+ const u=x+dx*at,v=y+dy*at;
+ if(!hitCtx.isPointInPath(path(campus),u,v,'evenodd'))return null;
+ return {id:buildingAt(u,v,false),x:u,y:v,h:surfaceHeight(u,v),wall:false}
+}
+
+// C 切换环绕、第一人称和原地图。镜头与路线、摇杆各自保存输入状态。
+function freeStatus(){
+ const mode=freeCam.mode;
+ const el=$('freeLook'),label=$('freeLabel');
+ const name=mode===2?'第一人称':mode?roam.active?'第三人称':'环绕视角':'自由视角';
+ if(label.textContent!==name)label.textContent=name;
+ el.setAttribute('aria-pressed',String(!!mode));
+ el.title=mode===2?'第一人称 · 点按返回地图 · C':mode?'自由环绕 · 点按切到第一人称 · C':'自由视角 · 拖动画面看四周 · C';
+ el.setAttribute('aria-label',el.title);
+ document.body.classList.toggle('freeView',!!mode);
+ document.body.classList.toggle('eyeView',mode===2);
+ const back=$('orbitReset');
+ back.textContent=mode?'地图':'回正';
+ back.title=mode?'回到原地图 · 0 / Esc':'恢复原始方向与俯仰 · 0';
+ $('freeCapture').hidden=!mode||!view.requestPointerLock||matchMedia('(pointer: coarse)').matches;
+ if(mode===2)$('myPin').hidden=true
+}
+function freeMotion(){
+ orbit.hot=performance.now()+133;redrawAt=orbit.hot;dirty=true;
+ orbit.imageKey='';viewport();syncOrbit(orbit.ready&&orbit.land?.season===season)
+}
+function freeTurn(yaw,tilt=0){
+ orbit.yaw=mapHeading(orbit.yaw+yaw);
+ freeCam.tilt=clamp(freeCam.tilt+tilt,-90,90);
+ freeMotion()
+}
+function zoomFree(factor){
+ if(freeCam.mode===2)freeCam.zoom=clamp(freeCam.zoom*factor,.68,2.8);
+ else freeCam.range=clamp(freeCam.range/factor,roam.active?12:8,roam.active?245:2600);
+ freeMotion()
+}
+function cancelFreeTouch(){
+ freeCam.touch=null;
+ for(const [id] of pointers)if(view.hasPointerCapture(id))view.releasePointerCapture(id);
+ pointers.clear();roam.pointer=null;orbit.twist=null;
+ document.body.classList.remove('turning')
+}
+function exitCapture(){
+ if(document.pointerLockElement===view)document.exitPointerLock()
+}
+function closeFree(){
+ if(!freeCam.mode)return;
+ exitCapture();endTurn();cancelFreeTouch();
+ const saved=freeCam.saved;
+ freeCam.mode=0;freeCam.saved=null;freeCam.anchor=false;freeCam.held.clear();orbit.ease=null;
+ if(roam.active){
+  cam.x=roam.x;cam.y=floorY(roam.x,roam.y)-3.4;
+  cam.zoom=clamp(roam.walkZoom,1.15,5);cam.overall=false
+ }else Object.assign(cam,saved.cam);
+ setRelief(saved.relief,saved.lines);
+ orbit.planBack=saved.planBack;
+ orbit.pivot=!roam.active?saved.pivot:null;
+ orbit.hot=0;orbit.controlKey='';
+ configureOrbit(saved.active?saved.yaw:null,saved.pitch);
+ freeStatus();if(roam.active)syncWalkerUI();
+ view.focus({preventScroll:true})
+}
+// 独立使用第一人称时沿用小人的路网，避免把观察点放在建筑内部。
+// 从收藏恢复时保留原有机位，在第一次移动之前检查脚下是否通行。
+function landEye(){
+ if(!walkTrees||roam.active)return;
+ createWalkMap();
+ if(canStep(cam.x,cam.y))return;
+ const spot=closestFloor(cam.x,cam.y,85);
+ if(spot){[cam.x,cam.y]=spot;return}
+ let dist=Infinity,p=siteSpot(15);
+ for(let i=0;i<sites.length;i++){
+  const q=siteSpot(i),r=hypot(q[0]-cam.x,(q[1]-cam.y)/AXIS_Y);
+  if(r<dist){dist=r;p=q}
+ }
+ ;[cam.x,cam.y]=p
+}
+function moveEye(dx,dy){
+ if(!walkTrees)return;
+ landEye();
+ const from=[cam.x,cam.y];
+ for(const [u,v] of [[dx,dy],[dx,0],[0,dy]]){
+  if(!u&&!v)continue;
+  if(clearSegment(from,[cam.x+u,cam.y+v])){cam.x+=u;cam.y+=v;return}
+ }
+}
+function faceLevel(){
+ if(!freeCam.mode)return false;
+ freeCam.tilt=freeCam.mode===2?0:roam.active?19:34;
+ if(freeCam.mode===2)freeCam.zoom=1;
+ if(roam.active&&freeCam.mode===1)freeCam.range=clamp(freeFocal()*view.clientWidth/view.width/7.2,51,103);
+ freeMotion();return true
+}
+function enterFree(mode=1,silent=false,restoring=false){
+ if(room.open||closet.open||orbit.drag)return;
+ if(orbit.software){toast('此设备无法开启透视镜头，可拖动罗盘旋转地图');return}
+ if(!mode){closeFree();return}
+ if(!freeCam.mode){
+  const f=freeCam;
+  stopOrbitReel();
+  f.saved={relief:relief.on,lines:relief.lines,cam:{...cam},active:orbit.active,yaw:orbit.yaw,pitch:orbit.pitch,planBack:orbit.planBack,pivot:orbit.pivot};
+  const target=orbit.pivot?.target;
+  if(!relief.on)setRelief(true);
+  prepareTurn();orbit.ease=null;orbit.pivot=null;
+  f.mode=mode;f.tilt=roam.active?19:min(48,orbit.pitch);
+  f.zoom=1;f.range=roam.active?clamp(freeFocal()*view.clientWidth/view.width/7.2,51,103):clamp(freeFocal()/max(.01,scale),48,1590);
+  f.face=roam.active?{dir:roam.face,yaw:orbit.yaw}:null;f.anchor=false;
+  if(roam.active)centerWalker(true);
+  else if(target){cam.x=target[0];cam.y=target[1]}
+  cam.overall=false;
+  configureOrbit(orbit.yaw,orbit.pitch)
+ }
+ if(mode===2){
+  if(!restoring&&!roam.active)landEye();
+  freeCam.returnTilt=freeCam.tilt;
+  freeCam.tilt=5
+ }else if(freeCam.mode===2)freeCam.tilt=freeCam.returnTilt;
+ freeCam.mode=mode;orbit.controlKey='';
+ freeStatus();freeMotion();view.focus({preventScroll:true});
+ if(!silent){
+  const phone=matchMedia('(pointer: coarse)').matches;
+  const tip=phone?(roam.active?'左手摇杆走路 · 右手滑动看四周':'单指转视角 · 双指缩放'):(roam.active?'WASD 走路 · 拖动转头':'WASD 移动 · 拖动环绕');
+  toast((mode===2?'第一人称':'自由视角')+' · '+tip+(phone?'':mode===2?' · 0 返回':' · C 第一人称'),3050)
+ }
+}
+function nextFree(){
+ if(firstPaint||pointers.size||orbit.drag)return;
+ enterFree((freeCam.mode+1)%3)
+}
+function freeDown(e){
+ // 跟随中按右键可直接接管视角。摇杆在独立元素捕获，不参与双指缩放。
+ if(!freeCam.mode&&roam.active&&roam.follow&&!orbit.software&&!firstPaint&&(e.button===2||e.pointerType==='touch'&&roam.stickId!==null))enterFree(1,true);
+ if(!freeCam.mode)return false;
+ if(document.pointerLockElement===view||orbit.drag||e.button>2)return true;
+ const closed=!!panel;
+ hideTip();closeBuilding();if(panel)toggle();
+ if(!pointers.size)freeCam.touch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:e.button===0&&!closed};
+ else freeCam.touch=null;
+ doubleInView=false;previousPress=null;
+ view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);
+ view.focus({preventScroll:true});return true
+}
+function freeMove(e){
+ if(!freeCam.mode)return false;
+ if(document.pointerLockElement===view){
+  if(e.movementX||e.movementY)freeTurn(-e.movementX*.174,e.movementY*.174);
+  return true
+ }
+ const a=pointers.get(e.pointerId);if(!a)return false;
+ const b=[...pointers.values()].find(v=>v!==a);
+ if(b){
+  const span=t=>max(16,hypot(t.clientX-b.clientX,t.clientY-b.clientY));
+  zoomFree(span(e)/span(a))
+ }else{
+  const tap=freeCam.touch;
+  if(tap&&hypot(tap.x-e.clientX,tap.y-e.clientY)<5)return true;
+  freeCam.touch=null;document.body.classList.add('turning');
+  const speed=e.pointerType==='touch'?clamp(164/view.clientWidth,.27,.55):.31;
+  freeTurn((a.clientX-e.clientX)*speed,(e.clientY-a.clientY)*speed*.79)
+ }
+ pointers.set(e.pointerId,e);return true
+}
+function freeUp(e){
+ if(!freeCam.mode||!pointers.has(e.pointerId))return false;
+ const tap=freeCam.touch;freeCam.touch=null;
+ pointers.delete(e.pointerId);
+ if(!pointers.size){document.body.classList.remove('turning');orbit.hot=0;redrawAt=0;dirty=true}
+ if(e.type==='pointerup'&&tap?.tap&&hypot(tap.x-e.clientX,tap.y-e.clientY)<6){
+  if(!roam.active)inspectSite(tap.x,tap.y);
+  else{
+   const item=freeHit(tap.x,tap.y);
+   if(item?.wall&&item.id>=0)chooseWalkTarget(siteSpot(item.id),walkLabel(item.id));
+   else if(item)chooseWalkTarget([item.x,item.y])
+  }
+ }
+ return true
+}
+function freeStep(dt){
+ const held=freeCam.held;
+ if(!freeCam.mode||!held.size||closet.open||room.open||panel)return;
+ const key=k=>Number(held.has(k));
+ const yaw=key('arrowleft')-key('arrowright'),tilt=key('arrowdown')-key('arrowup');
+ if(!roam.active&&orbit.pose){
+  if(held.has('w')||held.has('s')||held.has('a')||held.has('d'))freeCam.anchor=false;
+  const speed=clamp(freeCam.mode===2?18:freeCam.range*.71,15,400);
+  const [u,v]=orbit.pose.flat(key('d')-key('a'),key('s')-key('w'));
+  const d=speed*min(.065,dt)/max(1,hypot(u,v/AXIS_Y));
+  if(freeCam.mode===2){if(u||v)moveEye(u*d,v*d)}
+  else{cam.x+=u*d;cam.y+=v*d}
+ }
+ freeTurn(yaw*dt*111,tilt*dt*78)
+}
+function setupFreeLook(){
+ $('freeLook').onclick=nextFree;
+ $('freeCapture').onclick=async()=>{
+  if(!freeCam.mode||pointers.size)return;
+  try{await view.requestPointerLock()}catch{toast('当前窗口不支持锁定鼠标，按住画面拖动即可转头')}
+ };
+ document.addEventListener('pointerlockchange',()=>{
+  const on=document.pointerLockElement===view;
+  if(on&&!freeCam.mode){exitCapture();return}
+  document.body.classList.toggle('captured',on);
+  if(on){view.focus({preventScroll:true});toast('移动鼠标转头 · Esc 释放鼠标')}
+ });
+ document.addEventListener('pointerlockerror',()=>{if(freeCam.mode)toast('可按住画面拖动转头')});
+ // 在普通方向键步行之前处理自由视角，WASD 与方向键能同时保持。
+ document.addEventListener('keydown',e=>{
+  if(room.open||closet.open||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.target.matches?.('input,textarea,select,[contenteditable]'))return;
+  const key=e.key.toLowerCase();
+  if(key==='c'){if(!e.repeat)nextFree()}
+  else if(!freeCam.mode)return;
+  else if(key==='escape'&&!panel&&$('buildingCard').hidden&&$('show').hidden){
+   if(!e.repeat){if(document.pointerLockElement===view)exitCapture();else closeFree()}
+  }else if(key==='home'||key==='f'){if(!e.repeat)faceLevel()}
+  else if(key==='g'){if(!e.repeat&&!$('freeCapture').hidden)$('freeCapture').click()}
+  else if(key.startsWith('arrow')||(!roam.active&&/^[wasd]$/.test(key))){
+   if(panel)return;
+   freeCam.held.add(key);dirty=true
+  }else return;
+  e.preventDefault();e.stopImmediatePropagation()
+ },true);
+ document.addEventListener('keyup',e=>{if(freeCam.held.delete(e.key.toLowerCase()))dirty=true},true);
+ const stop=()=>{if(freeCam.mode){freeCam.held.clear();cancelFreeTouch();exitCapture()}};
+ window.addEventListener('blur',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ freeStatus()
+}
+
+// 地势开关在顶视、环绕和小人漫游中使用同一份高程。仅切等高线时只改着色参数。
+function setRelief(on,lines=false){
+ const changed=relief.on!==!!on;
+ relief.on=!!on;relief.lines=relief.on&&!!lines;
+ if(changed){
+  orbit.ready=false;orbit.fit=null;orbit.fitArea=null;
+  labelsView=chartView=lastMapXY=null
+ }
+ orbit.imageKey='';orbit.controlKey='';dirty=true;redrawAt=0;
+ updateRelief()
+}
+function updateRelief(){
+ const on=relief.on,button=$('terrainToggle'),label=$('terrainLabel'),stat=$('terrainStat');
+ const x=roam.active?roam.x:cam.x,y=roam.active?roam.y:cam.y;
+ const height=on?round(relief.base+floorZ(x,y)/relief.unit):0;
+ const meter=cam.overall&&!roam.active?'西高东低':(!roam.active&&!hitCtx.isPointInPath(path(campus),x,y,'evenodd'))?'校外':'约 '+height+' m';
+ const state=[on,relief.lines,roam.active,on?meter:''].join('/');
+ if(state===relief.stat)return;
+ relief.stat=state;
+ const flag=on?(relief.lines?'等高线':'立体地形'):'地形';
+ label.textContent=flag;
+ stat.textContent=on?meter:'';
+ stat.hidden=!on;
+ button.setAttribute('aria-pressed',String(on));
+ button.title=on?(roam.active?'小人脚下':'地图中心')+' · '+meter+' · '+(relief.lines?'等高距 10 米 · 点按关闭':'点按显示 10 米等高线')+' · Y':'查看西高东低的地形 · Y';
+ button.setAttribute('aria-label',button.title);
+ document.body.classList.toggle('relief',on);
+ document.body.classList.toggle('contours',relief.lines)
+}
+function nextRelief(){
+ if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
+ if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
+ const mode=relief.lines?0:relief.on?2:1;
+ prepareTurn();orbit.ease=null;
+ setRelief(mode>0,mode===2);
+ // 第一次从原地图进入时展示全校。人物所在区域和已经调整好的取景保留。
+ if(!orbit.active&&!roam.active){
+  cam.overall=true;cam.x=middleX;cam.y=723;
+  configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+ }else if(!orbit.active)configureOrbit(0,defaultPitch);
+ else viewport();
+ if(freeCam.saved){freeCam.saved.relief=relief.on;freeCam.saved.lines=relief.lines}
+ toast(mode===1?'西高东低 · 高程据参考图估算':mode===2?'等高距 10 米 · 暖色较高，蓝绿较低':'已关闭地形起伏',2520);
+ view.focus({preventScroll:true})
+}
+function setupRelief(){
+ $('terrainToggle').onclick=nextRelief;
+ updateRelief()
+}
+
+// 近景以实体树干和多面树冠代替正对镜头的远景图块，保留原来的树种、位置与四季配色。
+// 仅在镜头跨过一个小区块时更换近景顶点，绕小人旋转时不重建。
+function closeGrove(land,x0,y0,radius){
+ const all=land.trees,m=orbitMesh();
+ const leaves=treePalettes[season].map(colors=>colors.split(' ').map(a=>orbitRGB('#'+a)));
+ const bark=orbitRGB('#76533e');
+ for(let i=0;i<all.length;i+=6){
+  const x=all[i],y=all[i+1];
+  if((x-x0)**2+((y-y0)/AXIS_Y)**2>radius*radius)continue;
+  const z=floorZ(x,y),r=all[i+2]*.407,h=all[i+3]*.932*AXIS_Z;
+  const kind=all[i+4],pine=kind===5,pal=leaves[kind];
+  const rot=hash(i+33)*TAU,crown=hash(i+15);
+  // 极坐标分层，轻微扰动每层的边缘，保留小比例模型的块面。
+  function lathe(dx,dy,R,H,rings,count,wood=false){
+   let last;
+   for(let k=0;k<rings.length;k++){
+    const [height,width,shade]=rings[k],curr=[];
+    for(let j=0;j<count;j++){
+     const a=rot+TAU*(j+(wood?0:k*.31))/count;
+     const t=hash(i*43+17*k+166*j);
+     const w=width*R*(wood?1:.83+.32*t);
+     curr.push([x+dx+w*cos(a),y+(dy+w*sin(a))*AXIS_Y,z+H*(height+(width&&!wood?.065*(t-.5):0))])
+    }
+    if(last)for(let j=0;j<count;j++){
+     const u=(j+1)%count;
+     const a=last[j],b=last[u],c=curr[u],d=curr[j];
+     const theta=rot+TAU*(j+.54+(wood?0:k*.31))/count,exp=wood?0:clamp((rings[k-1][1]-width)*.91,-.83,.91);
+     const horizontal=sqrt(1-exp*exp);
+     const normal=[horizontal*cos(theta),horizontal*sin(theta),exp];
+     const value=wood?bark:pal[clamp(shade+(hash(i+73*k+81*j)<.25?1:0),0,6)];
+     const intensity=wood?.72+.45*hash(i+j):.97+.06*hash(i+7*k+j);
+     const ink=[value[0]*intensity,value[1]*intensity,value[2]*intensity];
+     const tri=p=>m.send(p,p[2],normal,ink,p[0],p[1],wood?26:25,crown);
+     if(rings[k-1][1]){tri(a);tri(b);tri(c)}
+     if(width){tri(a);tri(c);tri(d)}
+    }
+    last=curr
+   }
+  }
+  lathe(0,0,max(.17,r*.105),h,[[-.048,1.2],[.61,.68]],5,true);
+  if(pine)lathe(0,0,r,h,[[.16,0],[.22,.9,1],[.44,1,2],[.65,.78,3],[.89,.44,4],[1.02,0,4]],7);
+  else{
+   lathe(0,0,r,h,[[.255,0],[.327,.73,1],[.498,1,2],[.74,.91,3],[.91,.63,4],[1,0,5]],8);
+   if(r>2.5)for(let j=0;j<3;j++){
+    const t=rot+j*TAU/3,g=.29+hash(i+j)*.14;
+    lathe(.65*r*cos(t),.65*r*sin(t),r*(kind===4?.4:.49),h,[[kind===4?.14:g,0],[g+.05,.94,2],[g+.255,.96,3],[g+.366,0,4]],6)
+   }
+  }
+ }
+ return new Float32Array(m.data)
+}
+
+// 使用模型坐标生成近处行人的立体轮廓，步幅与人物在道路上的实际运动同向。
+function nearPedestrian(m,x,y,z,person,angle,dir,t,hello){
+ const rot=atan2(sin(angle)/AXIS_Y,cos(angle));
+ const fx=cos(rot)*dir,fy=sin(rot)*dir;
+ const skin='#ffc69b',hair=person.hair,shirt=person.color,pants=person.phase>.66?'#374b62':'#403b49';
+ const step=sin(t*person.speed*2.7+person.start),rise=.072*abs(step),bike=person.bike;
+ const point=(a,b,h)=>[x+fx*a-fy*b,y+(fy*a+fx*b)*AXIS_Y,z+h*AXIS_Z];
+ function block(a,b,h,w,d,height,paint,stride=0){
+  const ink=orbitRGB(paint);
+  const pts=[];
+  for(let k=0;k<8;k++)pts.push(point(a+(k&4?0:stride)+(k&1?w:-w)*.5,b+(k&2?d:-d)*.5,h+(k&4?height:0)));
+  for(const [i,j,s,u,l,r,q] of bodyFaces){
+   const normal=[l*fx-r*fy,l*fy+r*fx,q];
+   for(const n of [i,j,s,i,s,u]){
+    const p=pts[n];m.send(p,p[2],normal,ink,0,0,27,0)
+   }
+  }
+ }
+ let base=1.56+rise+(bike?.48:0);
+ for(const sign of [-1,1]){
+  const advance=sign*.58*step,lift=bike?.55+sign*.34*cos(t*person.speed*2.7+person.start):max(0,sign*.26*cos(t*person.speed*2.7+person.start));
+  block(0,sign*.39,lift+.22,.58,.57,base-lift-.15,pants,advance);
+  block(advance+.11,sign*.39,lift,.88,.62,.31,'#fff2d9');
+  if(hello&&sign===1){
+   block(.13,1.08,base+1.36,.54,.48,1.1,shirt);
+   block(.22,1.09+.23*step,base+2.39,.51,.43,.67,skin)
+  }else{
+   const forward=bike?.89:-advance;
+   block(.02,sign*.938,base+1.03,.56,.47,.79,shirt,forward*.52);
+   block(.08+forward*.52,sign*.938,base+.23,.44,.424,.86,skin,forward*.48)
+  }
+ }
+ block(0,0,base-.12,1.04,1.62,1.959,shirt);
+ if(person.pack)block(-.61,0,base+.18,.71,1.33,1.44,person.phase>.38?'#425364':'#884a31');
+ block(.048,0,base+1.883,1.59,1.62,1.465,skin);
+ block(-.067,0,base+3.06,1.94,1.96,.781,hair);
+ block(-.67,0,base+2.26,.58,1.78,.92,hair);
+ for(const sign of [-1,1]){
+  block(.06,.823*sign,base+2.73,.94,.22,.483,hair);
+  block(.855,.423*sign,base+2.581,.078,.171,.247,'#422d33')
+ }
+ if(person.phase<.14){
+  block(-.039,0,base+3.394,2.014,2.04,.64,'#d95842');
+  block(.66,0,base+3.335,1.67,1.998,.18,'#ffedbf')
+ }
+ if(bike){
+  for(const u of [-1.64,1.64]){
+   block(u,0,0,1.71,.23,1.8,'#37434a');
+   block(u,0,.28,1.14,.266,1.22,'#c1d0c6')
+  }
+  block(0,0,1.14,3.26,.21,.326,'#b35837');block(1.44,0,1.25,.21,.26,1.46,'#405361');
+  block(1.38,0,2.6,.21,1.85,.18,'#343743')
+ }
+ if(weather===1){
+  block(.5,.91,base+.51,.115,.115,4.21,'#514746');
+  block(.06,0,base+4.34,3.81,4.06,.31,person.color);block(.06,0,base+4.63,3.17,3.19,.32,person.color)
+ }
+}
+const bodyFaces=[
+ [0,1,5,4,0,-1,0],[1,3,7,5,1,0,0],[3,2,6,7,0,1,0],
+ [2,0,4,6,-1,0,0],[4,5,7,6,0,0,1],[0,2,3,1,0,0,-1]
+];
+
+setupRelief();
+setupFreeLook();
 setupWalkControls();
 setupOrbitControls();
 start();

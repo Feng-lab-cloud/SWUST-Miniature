@@ -60,13 +60,13 @@ function extrudeFoot(q,gain){
 // 顶点依次记录平面坐标、标高、法向、色彩、面内坐标、材料和变化种子。
 const orbitStride=13;
 function orbitMesh(){
- const data=[],flat=[],picks=[],pins=new Map();
+ const data=[],flat=[],picks=[],pins=new Map(),groups=[{start:0,first:0,id:-1}];
  const send=(a,z,n,ink,s,t,kind,j)=>{
   data.push(a[0],a[1],z,n[0],n[1],n[2],ink[0],ink[1],ink[2],s,t,kind,j)
  };
  const up=[0,0,1];
  let key=-1,seed0=1;
- function mark(id,seed=id+55){key=id??-1;seed0=seed}
+ function mark(id,seed=id+55){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key})}
  function capture(base,lo,h){
   const [x,y]=orbitCenter(base),r=max(...base.map(a=>orbitLen(a,[x,y])));
   const q={base,x,y,r,lo,h,id:key};
@@ -159,5 +159,5 @@ function orbitMesh(){
    for(let i=0;i<(glass?1:3);i++)tile(p,-w*.31+i*3.28,0,2.32,2.08,h+.22,h+1.72,'#9c9488','#d5d9ce',0,1,0,true)
   }
  }
- return {data,flat,picks,pins,mark,capture,prism,tile,circle,rail,gable,standard,face,lid,send}
+ return {data,flat,picks,pins,groups,mark,capture,prism,tile,circle,rail,gable,standard,face,lid,send}
 }

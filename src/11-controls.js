@@ -125,7 +125,7 @@ function announceArrival(label){
 function toast(s,ms=1800){clearTimeout(toastTimer);$('toast').classList.remove('placeToast');$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
 function toggle(name=''){stopOrbitReel();closeBuilding();
  panel=panel===name?'':name;
- if(panel&&roam.active)stopInputs();dirty=true;
+ if(panel&&roam.active)stopInputs();if(panel&&freeCam.mode){exitCapture();freeCam.held.clear()}dirty=true;
  for(let [id,btn] of [['tour','brand'],['weatherChoices','weather'],['info','about'],['lightPicker','clockBtn']]){
   $(id).hidden=panel!==id;$(btn).classList.toggle('active',panel===id);$(btn).setAttribute('aria-expanded',String(panel===id))
  }
@@ -152,7 +152,7 @@ function displayUi(t,l){
   const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,orbit.active,orbit.yaw,orbit.pitch,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
   if(chartView!==key){chart();chartView=key}
  }else chartView=null;
- const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
+ const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
  if(showNames&&labelKey!==labelsView){
   let used=[],cw=view.clientWidth,ch=view.clientHeight;
   const [selfX,selfY]=roam.active?mapPoint(roam.x,roam.y,surfaceHeight(roam.x,roam.y)):[0,0];
@@ -245,7 +245,7 @@ function interact(){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding(
   cam.overall=false;viewport()
  }dirty=true
 }
-function travel(x,y,z,overall=false){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
+function travel(x,y,z,overall=false){if(freeCam.mode)closeFree();stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
  if(panel)toggle();cam.overall=overall;
  let toZ=clamp(z,minMapZoom(),5);
  let distance=hypot(x-cam.x,y-cam.y),sweep=clamp((distance-65)/950);
@@ -261,13 +261,15 @@ function moveCamera(t){
 }
 function jump(i,show=true){
  if(roam.active){chooseWalkTarget(siteSpot(i),walkLabel(i));return}
+ if(freeCam.mode)closeFree();
  let [name,x,y,z]=sites[i];
  if(innerHeight>innerWidth){x=lerp(x,sites[i][4],.48);z*=.9}
  [x,y]=orbitFocus(i,x,y);focusPlace(x,y,z);insetFocus=i;if(show)showPlace(i)
 }
 function fullView(){if(roam.active){stopInputs();detachWalker()}stopTour();travel(middleX,723,fitScale/baseScale,true);toast(roam.active?(roam.mode==='walk'?'点选地点步行前往':'点选地点直接到达'):'全校鸟瞰 · 点选位置看近景')}
-function home(){if(roam.active){centerWalker();return}stopTour();travel(1194,866,1.235)}
+function home(){if(faceLevel())return;if(roam.active){centerWalker();return}stopTour();travel(1194,866,1.235)}
 function pinch(f,x=innerWidth/2,y=innerHeight/2){
+ if(freeCam.mode){zoomFree(f);return}
  interact();let old=cam.zoom,lock=roam.active&&roam.follow;cam.zoom=clamp(old*f,lock?.68:minMapZoom(),5);
  if(lock){roam.walkZoom=cam.zoom;x=innerWidth/2;y=innerHeight/2}
  let ratio=view.width/innerWidth/baseScale*(1/old-1/cam.zoom);
@@ -284,7 +286,7 @@ function focusPlace(x,y,z){
 function pointToWorld(x,y){return orbit.active?orbitPoint(x,y):[worldLeft+x*worldWidth/view.clientWidth,worldTop+y*worldHeight/view.clientHeight]}
 let previousPress=null,doubleInView=false;
 view.onpointerdown=e=>{
- if(orbit.drag||startTurn(e))return;
+ if(orbit.drag||freeDown(e)||startTurn(e))return;
  stopOrbitReel();
  // 触屏在不同地点先后点按相同的屏幕位置也可能产生原生双击。
  if(!pointers.size&&e.button===0){
@@ -304,7 +306,7 @@ view.onpointerdown=e=>{
  view.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)
 };
 view.onpointermove=e=>{
- if(dragTurn(e))return;
+ if(dragTurn(e)||freeMove(e))return;
  let a=pointers.get(e.pointerId);if(!a)return;
  if(roam.active&&updateWalkTap(e))return;
  if(roofTap){
@@ -325,7 +327,7 @@ view.onpointermove=e=>{
  pointers.set(e.pointerId,e);viewport();redrawAt=performance.now()+125;dirty=true
 };
 view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
- if(endTurn(e))return;
+ if(endTurn(e)||freeUp(e))return;
  if(pointers.size<=2)orbit.twist=null;
  endWalkTap(e);
  if(previewTap?.id===e.pointerId){

@@ -881,10 +881,75 @@ body.turning #view{cursor:grabbing}
 @media(max-width:365px) and (orientation:portrait),(max-height:590px) and (orientation:landscape){
  body.aerial #orbitPad #orbitLeft,body.aerial #orbitPad #orbitRight,body.aerial #orbitPad #orbitUp,body.aerial #orbitPad #orbitDown{display:none}
 }
+/* 拖动取景，单击切换镜头。人物栏和摇杆保持原位。 */
+#orbitPad #freeLook{color:#124e3e;background:#dceedd;gap:4px;line-height:1.2;padding-inline:8px;touch-action:manipulation}
+#orbitPad #freeLook[aria-pressed=true]{background:#144b3e;color:#fffbea}
+#orbitPad #freeLook:hover{background:#b3dec5;color:#103f32}
+#orbitPad #freeCapture[hidden]{display:none}
+#orbitPad #freeCapture{color:#24594a}
+body.freeView #view{cursor:grab}
+body.freeView.turning #view{cursor:grabbing}
+body.freeView #orbitPad #orbitToggle[aria-pressed=true]{background:transparent;color:var(--ink)}
+body.eyeView #myPin,body.captured #freeCapture{display:none}
+body.captured:after{content:"";width:5px;height:5px;background:#fff;border:1px solid #254a3ccd;border-radius:100%;pointer-events:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+@media(max-width:1030px),(max-height:540px){
+ #orbitPad #freeCapture{display:none}
+ #orbitPad #freeLook{font-size:12px;padding-inline:6px}
+ #orbitPad #freeLook svg{display:none}
+}
+@media(max-width:590px) and (orientation:portrait){
+ #orbitPad #freeLook{font-size:11px;padding:4px 6px;white-space:normal;line-height:1.22;width:41px}
+ #orbitPad{flex-direction:column}
+ body.aerial #orbitPad #freeLook{width:auto}
+}
+@media(max-width:590px) and (max-height:612px) and (orientation:portrait){
+ body:not(.walking) #orbitPad :is(#orbitLeft,#orbitRight,#orbitDown,#orbitUp){display:none}
+}
+#orbitPad #terrainToggle{gap:5px;line-height:1.15;font-size:13px;padding:4px 8px}
+#terrainToggle b{display:block;font-weight:650}
+#terrainStat{display:block;font-size:10px;font-variant-numeric:tabular-nums;margin-top:2px;color:#dbecdf}
+#orbitPad #terrainToggle[aria-pressed=true]{background:#276554;color:white}
+body.contours #orbitPad #terrainToggle{background:#77502e}
+body.contours #terrainStat{color:#feecbe}
+@media(max-width:1080px),(max-height:550px){
+ #orbitPad #terrainToggle{font-size:12px}
+ #orbitPad #terrainToggle svg{display:none}
+}
+@media(max-width:590px) and (orientation:portrait){
+ #orbitPad #terrainToggle{font-size:11px;padding-inline:3px;min-width:40px}
+ #terrainStat{font-size:10px}
+ #orbitPad :is(#orbitLeft,#orbitRight){display:none}
+ #orbitPad :is(#freeLook,#terrainToggle){width:54px;min-width:54px;padding-inline:2px}
+ body.walking #orbitPad #freeLook,body.walking #orbitPad #terrainToggle{width:55px;min-width:55px}
+}
+@media(max-width:590px) and (max-height:700px),(orientation:landscape) and (max-height:480px){
+ #orbitPad :is(#orbitLeft,#orbitRight,#orbitUp,#orbitDown){display:none}
+}
+@media(max-height:355px) and (orientation:landscape) and (max-width:620px){
+ body.walking #orbitPad{right:var(--space);top:calc(var(--top) + 105px)}
+ body.walking #orbitPad #orbitToggle{min-width:50px}
+ body.walking #orbitPad #orbitDial{display:none}
+}
+@media(max-width:590px) and (max-height:550px) and (orientation:portrait){
+ body:not(.walking) #orbitPad{flex-direction:row}
+ body:not(.walking) #orbitPad #orbitDial{display:none}
+ body:not(.walking) #orbitPad #orbitToggle{min-width:38px}
+ body:not(.walking) #orbitPad :is(#freeLook,#terrainToggle){width:47px;min-width:47px;font-size:10px}
+ body:not(.walking) #orbitPad #orbitReset{padding-inline:3px}
+ body.walking #orbitPad{top:calc(var(--top) + 166px);right:calc(var(--space) + 44px)}
+ body.walking #orbitPad #orbitDial{display:none}
+ body.walking #orbitPad :is(#freeLook,#terrainToggle,#orbitReset,#orbitToggle){min-height:29px}
+}
+@media(max-height:355px) and (orientation:landscape) and (max-width:620px){
+ body.walking #orbitPad{right:calc(var(--space) + 44px)}
+}
+@media(max-width:590px) and (min-height:670px) and (max-height:729px) and (orientation:portrait){
+ body.walking #orbitPad{top:auto;bottom:calc(var(--bottom) + 172px);flex-direction:row}
+}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
+<canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按 Y 切换地形，C 切换自由视角与第一人称，按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
 <div id="labels" hidden></div>
 <header class="ui box">
  <button id="brand" title="校园导览 · M" aria-label="校园导览" aria-expanded="false" aria-controls="tour">
@@ -980,6 +1045,9 @@ body.turning #view{cursor:grabbing}
 <div id="weatherChoices" class="box" hidden></div></div>
 </div>
 <div class="ui box" id="orbitPad" role="group" aria-label="地图旋转与俯仰">
+ <button id="terrainToggle" title="查看西高东低的地形 · Y" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 8-15 5 9 3-5 5 11H2ZM7 10l3 1.5 2.6-2M15 13l1.2 2"/></svg><span><b id="terrainLabel">地形</b><small id="terrainStat" hidden></small></span></button>
+ <button id="freeLook" aria-pressed="false" title="自由视角 · 拖动画面看四周 · C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4 8 8 5 12 5s8 3 10 7c-2 4-6 7-10 7s-8-3-10-7Z"/><circle cx="12" cy="12" r="3.1"/></svg><span id="freeLabel">自由视角</span></button>
+ <button id="freeCapture" title="锁定鼠标 · 移动鼠标转头 · G" aria-label="锁定鼠标，移动鼠标转头" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.7" y="2" width="12.6" height="20" rx="6.3"/><path d="M12 6v4"/></svg></button>
  <button id="orbitLeft" title="向左旋转 15° · [" aria-label="向左旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.2 10A9 9 0 1 1 6 19"/></svg></button>
  <button id="orbitToggle" aria-pressed="false" title="旋转地图 · 右键拖动或双指旋转"><svg id="orbitDial" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><g id="orbitNeedle"><path d="M14 3.5 18 14h-8Z" fill="#e56c43"/><path d="M14 24.5 10 14h8Z" fill="currentColor"/></g></svg><span id="orbitDegrees">旋转</span></button>
  <button id="orbitRight" title="向右旋转 15° · ]" aria-label="向右旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m5.8 0A9 9 0 1 0 18 19"/></svg></button>
@@ -1028,6 +1096,8 @@ body.turning #view{cursor:grabbing}
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 98 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
+<p>点「地形」或按 Y 查看西高东低的校园，继续点按依次显示 10 米等高线、关闭地形。海拔由参考图估算，地形对水面、操场和楼基做了局部调整，不能作测量依据。</p>
+<p>点「自由视角」或按 C 切换环绕、第一人称和地图。拖动画面看四周、抬头或低头，滚轮或双指调整远近。WASD 移动，方向键转头。按 G 可锁定鼠标，Esc 释放。小人漫游时也能按右键拖动，手机左手摇杆、右手滑动。按 0 返回地图。</p>
 <p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
 <p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
 
