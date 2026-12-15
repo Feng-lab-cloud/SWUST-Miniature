@@ -34,7 +34,7 @@ async function desktop(browser){
  const result=await ev(()=>{
   let err=0,checks=0
   const save=[orbit.yaw,orbit.pitch],dims=[view.width,view.height]
-  for(let y=0;y<360;y+=15)for(const t of [22,35.31,55,72]){
+  for(let y=0;y<360;y+=15)for(const t of [22,35.31,55,72,90]){
    orbit.yaw=y;orbit.pitch=t
    const p=orbitView()
    for(const [x,v,z] of [[1186,866.5,-6.6],[1614,994,31],[1200,870,0],[1750,1192,9],[638,483,16]]){
@@ -67,7 +67,7 @@ async function desktop(browser){
  assert.equal((await state())[0],false)
  await click('about');await p.click('.sceneGo');await settled()
  assert.equal(await ev(()=>encodeView()),code)
- assert.equal(await ev(()=>['&r=1','&p=23','&r=NaN&p=33','&r=360&p=36','&r=3&p=74','&r=3&p=14','&r=1&r=2&p=42','&r=5&p=55&p=66'].filter(t=>decodeView('#1194,866,1.2'+t)).length),0)
+ assert.equal(await ev(()=>['&r=1','&p=23','&r=NaN&p=33','&r=360&p=36','&r=3&p=90.01','&r=3&p=14','&r=1&r=2&p=42','&r=5&p=55&p=66'].filter(t=>decodeView('#1194,866,1.2'+t)).length),0)
  await ev(()=>jump(2,false));await settled()
  const pt=await ev(()=>mapPoint(1613,991.9,31.1).map((a,i)=>a*(i?view.clientHeight/view.height:view.clientWidth/view.width)))
  await p.mouse.click(...pt)

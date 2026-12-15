@@ -552,7 +552,16 @@ header.box{gap:2px;padding:5px 6px 5px 4px;background:var(--sea);border-color:#f
 #tour #seasonTour:hover{background:#ffda8e}
 #placeQuery{border-radius:10px;border-color:#a7b9a9;background:#fffefb;min-height:35px;padding-left:11px}
 #placeFind{gap:7px;box-shadow:0 -5px var(--paper),0 4px var(--paper)}
-#tourBar{flex-shrink:0}
+#tourBar{flex-shrink:0;gap:5px}
+#tourBar button{min-width:0;gap:4px;padding-inline:4px;white-space:nowrap}
+#tourBar #topView{flex:.78;background:#e0ecdf;color:#234e40}
+#tourBar #topView[aria-pressed=true]{background:#f9ce78;color:#38361f}
+#tourBar #bridgeMode{flex:1.18;font-size:12px}
+#cameraPrefs{display:flex;gap:8px;flex-shrink:0}
+#cameraPrefs #northUp{gap:5px;background:#e0ecdf;color:#234e40;font-size:13px;padding:5px 8px}
+#cameraPrefs #northUp svg{width:16px;height:16px}
+#cameraPrefs #tilt{flex:1;font-size:13px;padding-inline:7px}
+@media(max-width:360px){#tourBar button{font-size:12px}#tourBar svg{display:none}#tourBar #bridgeMode{font-size:11px}}
 #kinds button:not([aria-pressed=true]){background:#f1f0e6;color:#3a6057}
 #kinds button:hover:not([aria-pressed=true]){background:#e0e9da}
 #kinds button{border-radius:9px}
@@ -997,7 +1006,7 @@ body.turning #view{cursor:grabbing}
 <div id="chooseMode" hidden><button id="modeWalk">步行前往</button><button id="modeJump">直接到达</button></div>
 <div id="placeResults"><div id="places"></div><button id="startFound" hidden>从这里出发</button></div>
 <p id="placeNone" role="status" hidden>没找到这个地点，试试楼号、湖名或「图书馆」。</p>
-<div id="tourBar" class="line"><button id="flyall" data-icon="atlas">全校鸟瞰</button><button id="bridgeMode" hidden aria-pressed="false" title="仅供游玩的上岛栈桥，校方实景未见此桥">虚构栈桥 · 关</button><button id="walkTour" data-icon="play">自动巡游</button></div>
+<div id="tourBar" class="line"><button id="flyall" data-icon="atlas">全校鸟瞰</button><button id="topView" aria-pressed="false" title="垂直向下看地图 · V">正俯视</button><button id="bridgeMode" hidden aria-pressed="false" title="仅供游玩的上岛栈桥，校方实景未见此桥">虚构栈桥 · 关</button><button id="walkTour" data-icon="play">自动巡游</button></div>
 <div id="placeFind"><div id="placeTools"><input type="search" aria-controls="places" id="placeQuery" aria-label="搜索校园地点" placeholder="搜地点、楼号或旧称" autocomplete="off" enterkeyhint="search"><span id="placeCount" role="status"></span></div>
 <div id="kinds" role="group" aria-label="按类别筛选地点"></div></div>
 <p id="placeHint" role="status" hidden></p>
@@ -1011,14 +1020,15 @@ body.turning #view{cursor:grabbing}
 </div>
 <div class="shelfLine"><b>本机收藏</b><span id="pinCount"></span><button id="undoPin" hidden>撤销移除</button></div>
 <div id="pinGrid"></div><p role="status" id="pinMessage"></p>
-<button id="tilt" aria-pressed="true">移轴景深</button>
+<div id="cameraPrefs"><button id="northUp" title="将地图北方转向屏幕上方 · N"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 5 4 14-4-3-4 3Z" fill="#d46b4b"/></svg>北向上</button>
+<button id="tilt" aria-pressed="true">移轴景深</button></div>
 <details id="howto"><summary>操作说明与地图来源</summary>
 <p>按 B 打开「我的视角」。收藏保存在当前浏览器中。打开视角会退出漫游，造型和上次停留处仍会保留。</p>
 <p>T 切换景深，R 开始或结束四季漫游，方向键移动，＋ / － 缩放，Home 复位，空格播放时间，M 打开导览，L 切换标注，H 隐藏界面，Esc 返回。</p>
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 98 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
-<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
+<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
 <p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
 
 </details>

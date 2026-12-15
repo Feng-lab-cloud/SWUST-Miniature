@@ -2,8 +2,8 @@
 const defaultPitch=35.31;
 const orbitTools=['orbitLeft','orbitRight','orbitUp','orbitDown','orbitReset'];
 function syncOrbit(ready){
- const on=orbit.active,deg=round(orbit.yaw)%360,tilt=round(orbit.pitch);
- const key=[on,deg,tilt,ready,!!orbit.reel].join('/');
+ const on=orbit.active,plan=orbit.pitch>=89.999,deg=round(orbit.yaw)%360,tilt=round(orbit.pitch);
+ const key=[on,deg,tilt,plan,ready,!!orbit.reel].join('/');
  if(orbit.controlKey===key)return;
  orbit.controlKey=key;
  for(const id of orbitTools)$(id).hidden=!on;
@@ -19,13 +19,16 @@ function syncOrbit(ready){
  const a=deg*PI/180;
  const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*sin(tilt*PI/180));
  $('orbitNeedle').setAttribute('transform','rotate('+(north*180/PI)+' 14 14)');
- $('orbitUp').disabled=orbit.pitch>=72;$('orbitDown').disabled=orbit.pitch<=22
+ $('topView').textContent=plan?'回斜视':'正俯视';
+ $('topView').title=plan?'回到之前的斜视角度 · V':'垂直向下看地图 · V';
+ $('topView').setAttribute('aria-pressed',String(plan));
+ $('orbitUp').disabled=orbit.pitch>=90;$('orbitDown').disabled=orbit.pitch<=22
 }
 function configureOrbit(yaw,pitch=defaultPitch){
  const on=yaw!=null;
- orbit.active=on;orbit.yaw=on?mapHeading(yaw):0;orbit.pitch=on?clamp(pitch,22,72):defaultPitch;
+ orbit.active=on;orbit.yaw=on?mapHeading(yaw):0;orbit.pitch=on?clamp(pitch,22,90):defaultPitch;
  if(!on){
-  orbit.pivot=null;orbit.pose=null;
+  orbit.planBack=null;orbit.pivot=null;orbit.pose=null;
   cam.zoom=cam.overall?fitScale/baseScale:max(cam.zoom,fitScale/baseScale);
   if(cam.overall){cam.x=middleX;cam.y=723}
  }
@@ -35,9 +38,9 @@ function configureOrbit(yaw,pitch=defaultPitch){
 // 只有点按方向键和罗盘时补间。拖动与双指始终跟手，开始平移时接管当前角度。
 function startOrbitTween(dx,dy){
  const prev=orbit.ease;
- const from=[orbit.yaw,orbit.pitch],to=[(prev?.yaw??from[0])+dx,clamp((prev?.pitch??from[1])+dy,22,72)];
+ const from=[orbit.yaw,orbit.pitch],to=[(prev?.yaw??from[0])+dx,clamp((prev?.pitch??from[1])+dy,22,90)];
  const diff=mod(to[0]-from[0]+180,360)-180;
- orbit.ease={from,dx:diff,yaw:to[0],pitch:to[1],time:0,duration:180+min(182,abs(diff)*3.5)};
+ orbit.ease={from,dx:diff,yaw:to[0],pitch:to[1],time:0,duration:180+min(208,max(abs(diff),abs(to[1]-from[1]))*3.5)};
  if(!orbit.active)configureOrbit(...from);
  dirty=true
 }
@@ -77,7 +80,11 @@ function turnMap(delta,tilt=0,dragging=false){
 }
 function resetOrbit(){
  if(!orbit.active)return;
- endTurn();prepareTurn();orbit.ease=null;configureOrbit(null);orbit.hot=0
+ endTurn();prepareTurn();orbit.ease=null;
+ if(orbit.pivot){
+  const [x,y,h]=orbit.pivot.target;cam.x=x;cam.y=y-h
+ }
+ configureOrbit(null);orbit.hot=0
 }
 function startTurn(e,knob=false){
  if(!knob&&(e.pointerType==='touch'||!(e.button===2||e.button===0&&e.shiftKey)))return false;
@@ -132,9 +139,32 @@ function twistTouch(a,b,e){
  cam.x+=anchor[0]-now[0];cam.y+=anchor[1]-now[1];viewport();
  redrawAt=performance.now()+130;dirty=true
 }
+// 正俯视保留当前中心。转回斜视时沿用进入前的俯角，原始机位可直接恢复。
+function togglePlan(){
+ if(room.open||closet.open||orbit.drag||pointers.size||firstPaint)return;
+ const pitch=orbit.ease?.pitch??orbit.pitch;
+ if(pitch>=89.999){
+  const back=orbit.planBack;
+  orbit.planBack=null;
+  if(back&&!back.active&&orbit.yaw===0&&!orbit.pivot&&!orbit.ease){resetOrbit();return}
+  turnMap(0,(back?.pitch??defaultPitch)-pitch)
+ }else{
+  orbit.planBack={active:orbit.active,pitch};
+  turnMap(0,90-pitch)
+ }
+}
+function faceNorth(){
+ if(room.open||closet.open||orbit.drag||pointers.size||firstPaint)return;
+ // 取自校园主图的指北及太阳方位坐标，选择最近的旋转方向。
+ const north=atan2(-.678,.735)*180/PI;
+ const delta=mod(north-(orbit.ease?.yaw??orbit.yaw)+180,360)-180;
+ turnMap(delta)
+}
 function mapKeys(e){
  const k=e.key;
- if(k.toLowerCase()==='o'){
+ if(k.toLowerCase()==='v'){if(!e.repeat)togglePlan()}
+ else if(k.toLowerCase()==='n'){if(!e.repeat)faceNorth()}
+ else if(k.toLowerCase()==='o'){
   if(!e.repeat){if(!$('buildingCard').hidden)$('circleBuilding').click();else beginOrbitReel()}
  }else if(k==='0'){if(!orbit.active)return false;resetOrbit()}
  else if(k==='['||k===']')turnMap(k==='['?-15:15);
@@ -153,6 +183,7 @@ function setupOrbitControls(){
  $('orbitUp').onclick=()=>turnMap(0,7);
  $('orbitDown').onclick=()=>turnMap(0,-7);
  $('orbitReset').onclick=resetOrbit;
+ $('topView').onclick=togglePlan;$('northUp').onclick=faceNorth;
  view.oncontextmenu=e=>e.preventDefault();
  window.addEventListener('blur',()=>{endTurn();orbit.twist=null});
  syncOrbit(false)

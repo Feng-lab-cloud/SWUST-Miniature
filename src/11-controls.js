@@ -257,7 +257,7 @@ function moveCamera(t){
  let m=transit,f=m.duration?clamp((t-m.start)/m.duration):1,r=f*f*(3-2*f);
  cam.x=lerp(m.x,m.toX,r);cam.y=lerp(m.y,m.toY,r);
  cam.zoom=max(minMapZoom(),Math.exp(lerp(Math.log(m.z),Math.log(m.toZ),r))/(1+1.37*m.sweep*sin(r*PI)));
- if(f>=1)transit=null
+ if(f>=1){transit=null;if(m.pivot&&orbit.active)orbit.pivot=m.pivot}
 }
 function jump(i,show=true){
  if(roam.active){chooseWalkTarget(siteSpot(i),walkLabel(i));return}
@@ -520,7 +520,7 @@ $('snap').onclick=async()=>{
   toast('已生成校园截图')
  }catch(e){toast('未保存截图')}
 };
-window.onresize=()=>{if(transit){cam.x=transit.toX;cam.y=transit.toY;cam.zoom=transit.toZ;transit=null}resize();dirty=true};
+window.onresize=()=>{if(transit)moveCamera(transit.start+transit.duration+1);resize();dirty=true};
 document.onvisibilitychange=()=>{lastPaint=performance.now();dirty=true};
 function start(){
  if(!hasViewport()){requestAnimationFrame(start);return}

@@ -1,7 +1,7 @@
 // 只对画面上下两端做渐变的缩采样，保持中间一带清晰。
 let useTilt=true,optics=null,opticFade=null;
 function lens(){
- if(!useTilt||cam.overall||!orbit.active&&activeLayer?.mini||worldWidth>1050||scale<1.04)return;
+ if(!useTilt||orbit.active&&orbit.pitch>=89.999||cam.overall||!orbit.active&&activeLayer?.mini||worldWidth>1050||scale<1.04)return;
  const w=view.width,h=view.height,band=round(h*.283),power=clamp((scale-1.04)/.9);
  const down=clamp(w/345,2.45,5.3);
  const bw=round(w/down),bh=round(band/down);

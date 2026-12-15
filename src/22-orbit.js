@@ -120,7 +120,10 @@ function orbitScale(){
 function orbitBounds(){
  if(cam.overall)cam.zoom=orbitScale();
  else{
-  if(orbit.pivot&&!roam.active&&!transit)[cam.x,cam.y,cam.zoom]=reelFrame(orbit.pivot.target,orbit.pitch,orbit.yaw);
+  if(orbit.pivot&&!roam.active&&!transit){
+   const [x,y,fit]=reelFrame(orbit.pivot.target,orbit.pitch,orbit.yaw);
+   cam.x=x;cam.y=y;cam.zoom=orbit.pivot.zoom??fit
+  }
   cam.x=clamp(cam.x,leftEdge,rightEdge);cam.y=clamp(cam.y,45,H-33)
  }
  scale=baseScale*cam.zoom;

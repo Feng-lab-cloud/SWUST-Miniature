@@ -27,7 +27,7 @@ const sizes=[[1372,828],[1440,900],[1024,699],[768,1024],[390,844],[375,667],[32
       const hits=list.map(el=>[el.id||'header',el.getBoundingClientRect()])
       const failed=[],factors=[]
       let count=0
-      for(const pitch of [22,29,41,65,72])for(let yaw=0;yaw<360;yaw+=15){
+      for(const pitch of [22,29,41,65,72,90])for(let yaw=0;yaw<360;yaw+=15){
        configureOrbit(yaw,pitch);count++
        factors.push(cam.zoom)
        for(const [x,y] of borderSamples){
@@ -54,7 +54,7 @@ const sizes=[[1372,828],[1440,900],[1024,699],[768,1024],[390,844],[375,667],[32
    await p.close()
    console.log('aerial',dpr,total)
   }
-  assert.equal(total,4320)
+  assert.equal(total,5184)
   assert.deepEqual(errors,[])
   console.log('All full-map framing checks passed.')
  }finally{await browser.close()}

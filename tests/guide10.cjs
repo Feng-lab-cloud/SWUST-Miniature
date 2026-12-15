@@ -55,13 +55,15 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      const r=$('buildingCard').getBoundingClientRect();
      const visibleActions=[...$('buildingCard').querySelectorAll('button:not([hidden])')];
      const hasView=studies.some(([k])=>sites[k][0]===$('buildingName').textContent);
-     if(hasView===$('showFront').hidden||visibleActions.length!==(hasView?4:3))return false;
+     const expected=['circleBuilding','closeBuilding','seeBuilding',...(hasView?['showFront']:[]),'walkFrom'];
+     if(visibleActions.length!==expected.length||!expected.every(id=>visibleActions.includes($(id))))return false;
      return r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&
       visibleActions.every(el=>{
        const a=el.getBoundingClientRect();
-       return el.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))&&a.right<=r.right+1
+       return !el.disabled&&a.width>0&&a.height>0&&a.left>=r.left-1&&a.top>=r.top-1&&a.bottom<=r.bottom+1&&
+        el.contains(document.elementFromPoint(a.x+a.width/2,a.y+a.height/2))&&a.right<=r.right+1
       })
-    }),'card out of bounds '+width)
+    }),'unavailable action or misplaced card '+name+' '+width)
     return i
    }
    await page.waitForFunction(()=>!!overview);await tap('#brand')

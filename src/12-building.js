@@ -70,6 +70,16 @@ function closeBuilding(){
 function startFromBuilding(i){
  closeBuilding();openCloset();$('spawn').value=String(i)
 }
+function approachSite(i){
+ closeBuilding();const [,x,y,z]=sites[i];
+ const near=min(5,max(z,cam.zoom*1.45,innerWidth<600?1.58:2.35));
+ if(!orbit.active||!orbit.scene){focusPlace(x,y,near);return}
+ // 旋转时按楼体的三维中心构图，避免沿用原画的视角偏移。大体量楼群只做适度放大。
+ const target=reelTarget(i),[cx,cy,fit]=reelFrame(target,orbit.pitch,orbit.yaw);
+ const zoom=min(near,max(fit,cam.zoom)*1.12);
+ travel(cx,cy,zoom);
+ transit.pivot={i,target,zoom:transit.toZ};insetFocus=i
+}
 function inspectSite(a,b){
  const i=pickSite(a,b);
  if(i<0){closeBuilding();return}
@@ -82,10 +92,7 @@ function inspectSite(a,b){
  $('showFront').onclick=()=>openStudy(i);
  $('circleBuilding').onclick=()=>beginOrbitReel(i);
  $('walkFrom').onclick=()=>startFromBuilding(i);
- $('seeBuilding').onclick=()=>{
-  closeBuilding();const [,x,y,z]=sites[i];
-  focusPlace(x,y,min(5,max(z,cam.zoom*1.45,innerWidth<600?1.58:2.35)))
- };
+ $('seeBuilding').onclick=()=>approachSite(i);
  mark.style.left=a+'px';mark.style.top=b+'px';mark.hidden=false;
  card.classList.toggle('high',b>innerHeight*.55);card.hidden=false
 }

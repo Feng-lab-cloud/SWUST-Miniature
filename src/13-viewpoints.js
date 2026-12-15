@@ -20,7 +20,7 @@ function decodeView(raw){
   if(seen.has(k))return;
   seen.add(k);opts[k]=Number(val)
  }
- if(opts.t<0||opts.t>=24||opts.r>=360||opts.p<22||opts.p>72||seen.has('r')!==seen.has('p'))return;
+ if(opts.t<0||opts.t>=24||opts.r>=360||opts.p<22||opts.p>90||seen.has('r')!==seen.has('p'))return;
  return {x,y,z,...opts}
 }
 function receiveView(raw,initial=false){
@@ -29,7 +29,7 @@ function receiveView(raw,initial=false){
  if(roam.active)leaveWalk(true);
  stopTour();transit=null;playTime(false);
  const {x,y,z,t,s,w,d,l,o}=pos;
- stopOrbitReel(true);orbit.ease=null;configureOrbit(pos.r,pos.p);
+ stopOrbitReel(true);orbit.planBack=null;orbit.ease=null;configureOrbit(pos.r,pos.p);
  minutes=min(1439,round(60*t));
  let switched=season!==s;season=s;seasonUI();changeWeather(w);
  useTilt=!!d;$('tilt').setAttribute('aria-pressed',String(useTilt));

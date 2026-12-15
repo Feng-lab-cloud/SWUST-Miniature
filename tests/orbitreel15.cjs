@@ -104,7 +104,7 @@ async function check(browser,mobile){
     const parts=orbit.scene.picks.filter(q=>q.id===i)
     const verts=[]
     if(!openSpaces.has(i))for(const q of parts)for(const [x,y] of q.base)verts.push([x,y,q.lo],[x,y,q.h])
-    for(const tilt of [22,41,72])for(let yaw=0;yaw<360;yaw+=15){
+    for(const tilt of [22,41,72,90])for(let yaw=0;yaw<360;yaw+=15){
      ;[cam.x,cam.y,cam.zoom]=reelFrame(target,tilt,yaw)
      orbit.yaw=yaw;orbit.pitch=tilt;orbitBounds()
      const [x,y]=orbit.pose.project(...target)
