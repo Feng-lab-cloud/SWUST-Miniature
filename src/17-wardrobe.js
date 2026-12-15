@@ -149,6 +149,7 @@ function studioTick(t){
  previewActive=requestAnimationFrame(studioTick)
 }
 function openCloset(){
+ stopOrbitReel();
  closeBuilding();
  if(closet.open)return;
  if(panel)toggle();

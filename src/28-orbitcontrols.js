@@ -3,7 +3,7 @@ const defaultPitch=35.31;
 const orbitTools=['orbitLeft','orbitRight','orbitUp','orbitDown','orbitReset'];
 function syncOrbit(ready){
  const on=orbit.active,deg=round(orbit.yaw)%360,tilt=round(orbit.pitch);
- const key=[on,deg,tilt,ready].join('/');
+ const key=[on,deg,tilt,ready,!!orbit.reel].join('/');
  if(orbit.controlKey===key)return;
  orbit.controlKey=key;
  for(const id of orbitTools)$(id).hidden=!on;
@@ -11,9 +11,10 @@ function syncOrbit(ready){
  toggle.setAttribute('aria-pressed',String(on));
  toggle.setAttribute('aria-busy',String(on&&!ready));
  $('orbitPad').setAttribute('aria-label',on?'地图旋转 '+deg+' 度，俯角 '+tilt+' 度':'地图旋转与俯仰');
- toggle.title=on?'方位 '+deg+'° · 俯角 '+tilt+'° · 拖动调整，轻点转 45°':'旋转地图 · 右键拖动或双指旋转';
+ toggle.dataset.reel=String(!!orbit.reel);
+ toggle.title=orbit.reel?'停止环看 · O':on?'方位 '+deg+'° · 俯角 '+tilt+'° · 拖动调整，轻点转 45°':'旋转地图 · 右键拖动或双指旋转';
  toggle.setAttribute('aria-label',toggle.title);
- $('orbitDegrees').textContent=on?(ready?deg+'°':'载入'):'旋转';
+ $('orbitDegrees').textContent=orbit.reel?'停止':on?(ready?deg+'°':'载入'):'旋转';
  // 与左下角总图、日照方位使用同一个北向量，随俯仰重算其屏幕角。
  const a=deg*PI/180;
  const north=atan2(.678*cos(a)+.735*sin(a),(.735*cos(a)-.678*sin(a))*sin(tilt*PI/180));
@@ -24,11 +25,11 @@ function configureOrbit(yaw,pitch=defaultPitch){
  const on=yaw!=null;
  orbit.active=on;orbit.yaw=on?mapHeading(yaw):0;orbit.pitch=on?clamp(pitch,22,72):defaultPitch;
  if(!on){
-  orbit.pose=null;
+  orbit.pivot=null;orbit.pose=null;
   cam.zoom=cam.overall?fitScale/baseScale:max(cam.zoom,fitScale/baseScale);
   if(cam.overall){cam.x=middleX;cam.y=723}
  }
- viewport();syncOrbit(orbit.ready&&orbit.land?.season===season);
+ syncOrbit(orbit.ready&&orbit.land?.season===season);viewport();
  chartView=labelsView=lastMapXY=null;dirty=true;redrawAt=0
 }
 // 只有点按方向键和罗盘时补间。拖动与双指始终跟手，开始平移时接管当前角度。
@@ -58,6 +59,7 @@ function orbitFocus(i,x,y){
  return [pin.x-p.b*up,pin.y-p.a*up*AXIS_Y]
 }
 function prepareTurn(){
+ stopOrbitReel();
  hideTip();closeBuilding();if(panel)toggle();transit=null;
  if(tourHandle)stopTour();
  previewTap=roofTap=previousPress=null;doubleInView=false;roam.pointer=null
@@ -79,7 +81,7 @@ function resetOrbit(){
 }
 function startTurn(e,knob=false){
  if(!knob&&(e.pointerType==='touch'||!(e.button===2||e.button===0&&e.shiftKey)))return false;
- if(!knob)e.preventDefault();
+ if(!knob){stopOrbitReel();e.preventDefault()}
  orbit.ease=null;
  if(orbit.drag||pointers.size)return true;
  const el=e.currentTarget;
@@ -132,7 +134,9 @@ function twistTouch(a,b,e){
 }
 function mapKeys(e){
  const k=e.key;
- if(k==='0'){if(!orbit.active)return false;resetOrbit()}
+ if(k.toLowerCase()==='o'){
+  if(!e.repeat){if(!$('buildingCard').hidden)$('circleBuilding').click();else beginOrbitReel()}
+ }else if(k==='0'){if(!orbit.active)return false;resetOrbit()}
  else if(k==='['||k===']')turnMap(k==='['?-15:15);
  else if(k===','||k==='.')turnMap(0,k===','?-5:5);
  else return false;
@@ -143,7 +147,7 @@ function setupOrbitControls(){
  knob.onpointerdown=e=>{if(e.button===0)startTurn(e,true)};
  knob.onpointermove=dragTurn;
  knob.onpointerup=knob.onpointercancel=knob.onlostpointercapture=endTurn;
- knob.onclick=e=>{if(e.detail&&performance.now()<orbit.noKnobUntil)return;turnMap(orbit.active?45:30)};
+ knob.onclick=e=>{if(e.detail&&performance.now()<orbit.noKnobUntil)return;if(orbit.reel)stopOrbitReel();else turnMap(orbit.active?45:30)};
  $('orbitLeft').onclick=()=>turnMap(-15);
  $('orbitRight').onclick=()=>turnMap(15);
  $('orbitUp').onclick=()=>turnMap(0,7);

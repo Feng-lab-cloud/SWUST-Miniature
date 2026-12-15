@@ -43,6 +43,7 @@ function setupWalkControls(){
   if(!roam.active&&key!=='p')return;
   let use=()=>{e.preventDefault();e.stopImmediatePropagation()};
   if(key==='p'){use();if(!e.repeat)openCloset();return}
+  if(key==='escape'&&orbit.reel){use();stopOrbitReel();return}
   if(key==='escape'&&!panel&&$('show').hidden){
    use();if(e.repeat)return;
    if(roam.goal){stopTrail();stopInputs();toast('已停止步行')}

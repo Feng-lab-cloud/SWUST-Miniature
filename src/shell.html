@@ -465,10 +465,14 @@ body:has(#tour:not([hidden]),#info:not([hidden])) #walkPad{visibility:hidden}
 #buildingMark{position:fixed;z-index:4;width:14px;height:14px;border-radius:50%;background:#ffcf65;border:3px solid #fff9e6;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #214f3e,0 0 0 8px #ffdc8b66,0 4px 9px #173c3199;pointer-events:none}
 #buildingCard{z-index:7;bottom:calc(var(--bottom) + 76px);left:50%;transform:translateX(-50%);flex-direction:column;align-items:stretch;gap:4px;width:min(314px,calc(100vw - 124px));padding:12px 15px 14px;background:#153e34f7;color:#fff8de;border:1px solid #ffefc754;box-shadow:0 2px 4px #112a2359,0 6px 18px #1a322845;border-radius:13px}
 #buildingCard.high{bottom:auto;top:calc(var(--top) + 75px)}
-#buildingTitle{display:flex;align-items:center;gap:9px;min-height:26px}
+#buildingTitle{display:flex;align-items:center;gap:7px;min-height:26px}
 #buildingTitle strong{font-size:16px;letter-spacing:.035em;line-height:1.4}
 #buildingTitle small{color:#ffda8e;line-height:1.55;font-size:11px;border:1px solid #f4c07278;border-radius:5px;white-space:nowrap;padding:0 5px}
-#buildingCard #closeBuilding{color:#fff9df;margin:-6px -7px -6px auto;min-width:32px;min-height:32px;padding:6px}
+#buildingTitle #circleBuilding{margin:-4px 0 -4px auto;flex-shrink:0;padding:4px 7px;gap:4px;min-height:33px;font-size:12px;color:#ffdf97;background:#ffdf971a}
+#circleBuilding svg{width:16px;height:16px}
+#buildingTitle #circleBuilding:hover{background:#ffdf9738}
+@media(max-width:435px){#circleBuilding svg{display:none}#buildingTitle #circleBuilding{padding-inline:4px}}
+#buildingCard #closeBuilding{color:#fff9df;margin:-6px -7px -6px 0;min-width:32px;min-height:32px;padding:6px}
 #closeBuilding svg{width:17px;height:17px}
 #buildingCard #closeBuilding:hover{background:#ffffff22}
 #buildingNote{margin:1px 0 7px;line-height:1.66;font-size:13px;color:#f0f0dc}
@@ -482,7 +486,8 @@ body:has(#tour:not([hidden]),#info:not([hidden])) #walkPad{visibility:hidden}
  #buildingNote{font-size:12px}#buildingTitle{gap:5px}#buildingTitle strong{font-size:14px}
  #buildingActions{gap:5px}#buildingActions button{font-size:12px;padding:4px;min-height:33px}
 }
-@media(max-width:357px){#buildingCard{padding-inline:9px}#buildingActions svg{display:none}#buildingTitle small{font-size:10px;padding:0 3px}}
+@media(max-width:357px){#buildingCard{padding-inline:9px}#buildingActions svg{display:none}#buildingTitle strong{font-size:13px;letter-spacing:.01em}}
+@media(max-width:383px){#buildingTitle small{display:none}}
 @media(max-height:460px) and (orientation:landscape){#buildingCard{bottom:calc(var(--bottom) + 56px);padding:7px 12px 9px}#buildingCard.high{top:calc(var(--top) + 55px)}#buildingNote{margin:0 0 2px;font-size:12px}#buildingTitle strong{font-size:14px}}
 #placeResults{order:2;flex-shrink:0}#placeResults #places{order:0}
 #placeResults.oneStart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
@@ -808,6 +813,7 @@ body.walking #tour #viewSteps{display:none}
 #orbitPad button:disabled{opacity:.38;cursor:default}
 #orbitPad #orbitToggle{padding:4px 10px 4px 7px;gap:6px;touch-action:none;cursor:grab;font-variant-numeric:tabular-nums}
 #orbitPad #orbitToggle:active{cursor:grabbing}
+#orbitPad #orbitToggle[aria-pressed=true][data-reel=true]{background:#81401e;color:#fff9e8}
 #orbitPad #orbitToggle[aria-pressed=true]{color:#fffbec;background:#1e5849;min-width:76px}
 #orbitPad #orbitToggle[aria-pressed=true] span{display:inline-block;min-width:31px}
 #orbitPad svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -857,6 +863,15 @@ body.turning #view{cursor:grabbing}
  body.walking #orbitPad{top:calc(var(--top) + 182px);right:calc(var(--space) + 43px);bottom:auto;flex-direction:column}
 }
 @media(max-width:590px) and (orientation:portrait) and (max-height:669px){body.walking #toast{left:calc(50% - 24px);max-width:calc(100vw - 166px);pointer-events:none}}
+@media(max-width:590px) and (orientation:portrait){
+ body.aerial:not(.walking) #orbitPad{flex-direction:row;top:calc(var(--top) + 56px)}
+ body.aerial:not(.walking) #orbitPad #orbitToggle{flex-direction:row;font-size:12px;min-width:56px}
+ body.aerial:not(.walking) #orbitPad #orbitUp,body.aerial:not(.walking) #orbitPad #orbitDown{display:none}
+ body.aerial:not(.walking) #orbitPad #orbitReset{border:0;border-left:1px solid #204b3d25;border-radius:3px 10px 10px 3px}
+}
+@media(max-width:365px) and (orientation:portrait),(max-height:590px) and (orientation:landscape){
+ body.aerial #orbitPad #orbitLeft,body.aerial #orbitPad #orbitRight,body.aerial #orbitPad #orbitUp,body.aerial #orbitPad #orbitDown{display:none}
+}
 </style>
 </head>
 <body>
@@ -1003,7 +1018,7 @@ body.turning #view{cursor:grabbing}
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 98 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
-<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。收藏视角时一起保存方位和俯角。</p>
+<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
 <p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
 
 </details>
@@ -1019,6 +1034,7 @@ body.turning #view{cursor:grabbing}
 <span id="buildingMark" aria-hidden="true" hidden></span>
 <aside id="buildingCard" class="ui" aria-labelledby="buildingName" hidden>
  <div id="buildingTitle"><strong id="buildingName"></strong><small id="buildingKind"></small>
+  <button id="circleBuilding" data-icon="circleView" title="绕这个地点环看一周 · O">环看</button>
   <button id="closeBuilding" data-icon="close" title="收起地点介绍"></button></div>
  <p id="buildingNote" aria-live="polite"></p>
  <div id="buildingActions"><button id="seeBuilding" data-icon="aim">看近景</button><button id="showFront" hidden aria-controls="modelRoom" aria-haspopup="dialog">看正面</button><button id="walkFrom">从这里出发</button></div>

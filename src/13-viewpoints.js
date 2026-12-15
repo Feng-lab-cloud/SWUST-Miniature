@@ -29,7 +29,7 @@ function receiveView(raw,initial=false){
  if(roam.active)leaveWalk(true);
  stopTour();transit=null;playTime(false);
  const {x,y,z,t,s,w,d,l,o}=pos;
- orbit.ease=null;configureOrbit(pos.r,pos.p);
+ stopOrbitReel(true);orbit.ease=null;configureOrbit(pos.r,pos.p);
  minutes=min(1439,round(60*t));
  let switched=season!==s;season=s;seasonUI();changeWeather(w);
  useTilt=!!d;$('tilt').setAttribute('aria-pressed',String(useTilt));

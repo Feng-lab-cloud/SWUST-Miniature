@@ -435,9 +435,10 @@ function frame(t){
  let dt=clamp((t-previous)/1000,0,.12);
  previous=t;
  if(!transit&&!dirty&&!orbit.ease&&t-lastPaint<13)return;
- if(orbit.active&&!dirty&&!transit&&!auto&&!roam.active&&!orbit.ease&&t-lastPaint<(orbit.software?53:23))return;
+ if(orbit.active&&!dirty&&!transit&&!auto&&!roam.active&&!orbit.ease&&!orbit.reel&&t-lastPaint<(orbit.software?53:23))return;
  if(orbit.ease)stepOrbitTween(t);
  dt=clamp((t-lastPaint)/1000,0,.15);lastPaint=t;
+ if(orbit.reel)stepOrbitReel(dt);
  if(tourHandle)updateTour(dt);
  if(ambient)simTime+=dt;
  if(auto)minutes=mod(minutes+dt*17,1440);

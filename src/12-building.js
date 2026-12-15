@@ -80,6 +80,7 @@ function inspectSite(a,b){
  $('showFront').hidden=!studyPlaces.has(i);
  $('showFront').textContent=i===15||stairSite(i)?'看台阶':'看正面';
  $('showFront').onclick=()=>openStudy(i);
+ $('circleBuilding').onclick=()=>beginOrbitReel(i);
  $('walkFrom').onclick=()=>startFromBuilding(i);
  $('seeBuilding').onclick=()=>{
   closeBuilding();const [,x,y,z]=sites[i];
@@ -95,7 +96,7 @@ document.addEventListener('pointerdown',e=>{
 window.addEventListener('resize',closeBuilding);
 view.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.buttons)return;
- const ok=!roam.active&&!panel&&!transit&&!cam.overall&&!tourHandle&&!firstPaint&&!document.body.classList.contains('clean');
+ const ok=!orbit.reel&&!roam.active&&!panel&&!transit&&!cam.overall&&!tourHandle&&!firstPaint&&!document.body.classList.contains('clean');
  if(!ok){view.classList.remove('pointing');hideTip();return}
  const hit=pickSite(e.clientX,e.clientY);
  view.classList.toggle('pointing',hit>=0);pointTip(hit,e.clientX,e.clientY)

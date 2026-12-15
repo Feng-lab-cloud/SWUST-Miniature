@@ -67,6 +67,7 @@ function enterWalk(spot,keep=false){
  if(starting)toast(innerWidth<600?'拖摇杆移动 · 点地面走过去':'WASD / 方向键移动 · 按住 Shift 跑步 · 点地面前往',3500)
 }
 function leaveWalk(quiet=false){
+ stopOrbitReel(true);
  if(!roam.active)return;
  savePlayer(true);stopInputs();stopTrail();roam.active=false;switchBridge(false);
  roam.follow=false;roam.moving=false;roam.wave=0;transit=null;
@@ -76,6 +77,7 @@ function leaveWalk(quiet=false){
  view.focus({preventScroll:true})
 }
 function centerWalker(instant=false){
+ stopOrbitReel(true);
  if(!roam.active)return;
  const z=clamp(roam.walkZoom,1.15,5);
  roam.follow=true;
@@ -123,6 +125,7 @@ function waveToFriends(){
  if(!roam.follow)centerWalker();dirty=true
 }
 function requestManual(){
+ stopOrbitReel(true);
  if(roam.goal)stopTrail();
  if(panel)toggle();
  if(!roam.follow||transit)centerWalker(true);

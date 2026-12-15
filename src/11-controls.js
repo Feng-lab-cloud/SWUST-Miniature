@@ -1,4 +1,5 @@
 const icons={
+ circleView:'M20 9a8.5 5.5 0 1 1-5-2.2m-2-3.4 3.6 3.7-4 2.6M12 12v4',
  bookmark:'M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z',
  architecture:'M2 20h20M4 20V8l6-4v16M10 8h9v12M13 11h3m-3 3h3m-3 3h3M7 10v2m0 3v2',
  edit:'M4 16L17 3l4 4L8 20l-5 1zM15 5l4 4',
@@ -122,7 +123,7 @@ function announceArrival(label){
 }
 
 function toast(s,ms=1800){clearTimeout(toastTimer);$('toast').classList.remove('placeToast');$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}
-function toggle(name=''){closeBuilding();
+function toggle(name=''){stopOrbitReel();closeBuilding();
  panel=panel===name?'':name;
  if(panel&&roam.active)stopInputs();dirty=true;
  for(let [id,btn] of [['tour','brand'],['weatherChoices','weather'],['info','about'],['lightPicker','clockBtn']]){
@@ -237,14 +238,14 @@ $('routeExit').onclick=stopTour;
 $('walkTour').onclick=()=>beginTour(1);
 $('seasonTour').onclick=()=>beginTour(2);
 function endReel(){if(tourHandle===2)stopTour()}
-function interact(){orbit.ease=null;hideTip();closeBuilding();insetFocus=-1;
+function interact(){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();insetFocus=-1;
  if(panel)toggle();transit=null;if(tourHandle)stopTour();if(cam.overall){
   if(orbit.active){[cam.x,cam.y]=orbit.pose.ground(view.width*.5,view.height*.5)}
   else cam.y=worldTop+worldHeight*.5;
   cam.overall=false;viewport()
  }dirty=true
 }
-function travel(x,y,z,overall=false){orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
+function travel(x,y,z,overall=false){stopOrbitReel(true);orbit.ease=null;hideTip();closeBuilding();rememberInset(x,y);
  if(panel)toggle();cam.overall=overall;
  let toZ=clamp(z,minMapZoom(),5);
  let distance=hypot(x-cam.x,y-cam.y),sweep=clamp((distance-65)/950);
@@ -284,6 +285,7 @@ function pointToWorld(x,y){return orbit.active?orbitPoint(x,y):[worldLeft+x*worl
 let previousPress=null,doubleInView=false;
 view.onpointerdown=e=>{
  if(orbit.drag||startTurn(e))return;
+ stopOrbitReel();
  // 触屏在不同地点先后点按相同的屏幕位置也可能产生原生双击。
  if(!pointers.size&&e.button===0){
   doubleInView=!!previousPress&&abs(cam.x-previousPress.x)<1&&abs(cam.y-previousPress.y)<1&&abs(cam.zoom-previousPress.zoom)<.002;
@@ -444,7 +446,7 @@ $('placeQuery').addEventListener('keydown',e=>{
 filterPlaces();
 
 $('tags').onclick=()=>{showNames=!showNames;$('labels').hidden=!showNames;$('tags').setAttribute('aria-pressed',String(showNames));dirty=true};
-function clearUi(flag){closeBuilding();if(panel)toggle();document.body.classList.toggle('clean',flag);$('show').hidden=!flag}
+function clearUi(flag){closeBuilding();if(panel)toggle();document.body.classList.toggle('clean',flag);$('show').hidden=!flag;dirty=true}
 $('clean').onclick=()=>clearUi(true);$('show').onclick=()=>clearUi(false);
 document.querySelectorAll('[data-close]').forEach(a=>a.onclick=()=>toggle());
 
@@ -474,7 +476,7 @@ $('hour').oninput=e=>seekTime(+e.target.value);
 $('hour').onchange=finishSeek;
 $('hour').addEventListener('pointerdown',()=>setupSunWorker());
 $('timeIcon').onclick=()=>{if(panel==='lightPicker')toggle();endReel();minutes=lighting().n>.5?925:1215;playTime(false)};
-$('motion').onclick=()=>{ambient=!ambient;if(!ambient){playTime(false);if(tourHandle){tourPaused=true;refreshTour()}}setIcon('motion',ambient?'pause':'play',ambient?'暂停场景动画':'继续场景动画');dirty=true;toast(ambient?'场景动画已恢复':'场景已暂停')};
+$('motion').onclick=()=>{stopOrbitReel();ambient=!ambient;if(!ambient){playTime(false);if(tourHandle){tourPaused=true;refreshTour()}}setIcon('motion',ambient?'pause':'play',ambient?'暂停场景动画':'继续场景动画');dirty=true;toast(ambient?'场景动画已恢复':'场景已暂停')};
 const weathers=['晴天','小雨','飘雪','多云'],skyIcons=['sun','rain','snow','cloud'];
 function changeWeather(i){
  weather=i;$('weatherName').textContent=weathers[i];$('weatherGlyph').innerHTML=svg(i===0&&lighting().n>.51?'moon':skyIcons[i]);
@@ -490,7 +492,7 @@ function seasonUI(){updateMoments();[...$('seasons').children].forEach((b,j)=>b.
 });
 document.addEventListener('keydown',e=>{
  if(closet.open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='Escape'){if(!$('buildingCard').hidden){closeBuilding();return}if(panel)toggle();else{stopTour();clearUi(false)}return}
+ if(e.key==='Escape'){if(orbit.reel){stopOrbitReel();return}if(!$('buildingCard').hidden){closeBuilding();return}if(panel)toggle();else{stopTour();clearUi(false)}return}
  if(e.target.id==='placeQuery'||e.target.id==='sceneCode'||(e.target.type==='range'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key))||(e.target.tagName==='BUTTON'&&e.key===' '))return;
  if(!room.open&&mapKeys(e))return;
  let k=e.key.toLowerCase(),dx=(k==='arrowright')-(k==='arrowleft'),dy=(k==='arrowdown')-(k==='arrowup');

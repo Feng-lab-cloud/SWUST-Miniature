@@ -1,5 +1,5 @@
 // 屏幕、校图平面和建筑高度之间的可逆投影。平面坐标与原始寻路网格不变。
-const orbit={ease:null,settled:false,active:false,yaw:0,pitch:35.31,scene:null,land:null,gpu:null,software:false,
+const orbit={pivot:null,reel:null,ease:null,settled:false,active:false,yaw:0,pitch:35.31,scene:null,land:null,gpu:null,software:false,
  pose:null,drag:null,twist:null,hot:0,opened:false,ready:false,imageKey:'',lastFrame:0,ink:null,scale:1};
 function mapHeading(degrees){
  const a=mod(degrees,360);return a<.00001||a>359.99999?0:a
@@ -31,21 +31,83 @@ function orbitView(){
  return {a,b,s,c,cx,cy,z,mx,my,bias,zoom,project,ground,flat,depth}
 }
 let borderSamples=null;
+// 全校鸟瞰按控件之间的实际空隙构图。仅在视口或工具栏改变时测量一次。
+function orbitWindow(){
+ const w=view.clientWidth,h=view.clientHeight,edge=w<660||h<505?7:13;
+ const clean=document.body.classList.contains('clean');
+ const key=[w,h,roam.active,!!roam.goal,clean,tourHandle,$('snap').hidden].join(',');
+ if(orbit.fitArea?.key===key)return orbit.fitArea;
+ document.body.classList.add('aerial');
+ const rows=[];
+ let left=edge,right=w-edge;
+ const selector='header,#avatarLaunch,#controls,#orbitPad,#walkerBar,#walkRoute,#route,#tools,#utility,#dock,#stick,#actionPair,#show';
+ for(const el of document.querySelectorAll(selector)){
+  const r=el.getBoundingClientRect();
+  if(!r.width||!r.height)continue;
+  const side=r.height>max(78,h*.19)&&r.width<w*.25;
+  if(side&&r.left<=edge*3){left=max(left,r.right+edge);continue}
+  if(side&&r.right>=w-edge*3){right=min(right,r.left-edge);continue}
+  rows.push({l:r.left-edge,r:r.right+edge,y:r.top<h*.47?r.bottom+edge:r.top-edge,top:r.top<h*.47})
+ }
+ return orbit.fitArea={key,w,h,edge,left,right,rows}
+}
 function orbitFit(a,b,s,c){
  if(!borderSamples){
-  const d=curve(campus);borderSamples=range(0,d.len,312,t=>d.at(t))
+  const d=curve(campus);borderSamples=range(0,d.len,520,t=>d.at(t))
  }
- let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
- for(const [u,v] of borderSamples){
+ const area=cam.overall?orbitWindow():null;
+ const params=[a,b,s,c,area?.key,view.width,view.height].join('/');
+ if(orbit.fit?.params===params)return orbit.fit;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const pts=borderSamples.map(([u,v])=>{
   const x=u*a-v/AXIS_Y*b,y=(u*b+v/AXIS_Y*a)*s;
-  left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y)
+  minX=min(minX,x);maxX=max(maxX,x);minY=min(minY,y);maxY=max(maxY,y);
+  return [x,y]
+ });
+ const roof=23*c,foot=8*c;
+ minY-=roof;maxY+=foot;
+ let x=(minX+maxX)*.5,y=(minY+maxY)*.5;
+ const span=maxX-minX,tall=maxY-minY;
+ let factor;
+ if(!area)factor=min(view.width*.86/span,view.height*.83/tall);
+ else{
+  const {left,right,w,h,edge,rows}=area,cx=(left+right)*.5;
+  // 沿投影轮廓取每列上下界，尽量利用校门和运动场两侧的留白。
+  const segments=96,high=new Float32Array(segments+1).fill(Infinity),low=new Float32Array(segments+1).fill(-Infinity);
+  for(const [u,v] of pts){
+   const k=floor(segments*(u-minX)/span);
+   high[k]=min(high[k],v-y-roof);low[k]=max(low[k],v-y+foot)
+  }
+  const cap=min((right-left)/span,(h-2*edge)/tall);
+  let start=0,end=cap,cy=h*.5;
+  for(let step=0;step<=11;step++){
+   const q=step?(start+end)*.5:end;
+   let top=edge+tall*q*.5,bottom=h-edge-tall*q*.5;
+   const f=segments/(q*span);
+   for(const r of rows){
+    const from=max(0,floor(segments*.5+(r.l-cx)*f)-1),to=min(segments,ceil(segments*.5+(r.r-cx)*f)+1);
+    if(from>to)continue;
+    if(r.top){
+     let a=Infinity;
+     for(let i=from;i<=to;i++)a=min(a,high[i]);
+     top=max(top,r.y-a*q)
+    }else{
+     let b=-Infinity;
+     for(let i=from;i<=to;i++)b=max(b,low[i]);
+     bottom=min(bottom,r.y-b*q)
+    }
+   }
+   if(top<=bottom){
+    start=q;cy=(top+bottom)*.5;
+    if(!step)break
+   }else end=q
+  }
+  const q=start||cap*.55;
+  x+=(w*.5-cx)/q;y+=(h*.5-cy)/q;
+  factor=q*view.width/w
  }
- top-=28*c;
- const x=(left+right)*.5,y=(top+bottom)*.5/s;
- const tall=innerHeight>innerWidth;
- const pad=innerHeight<475?78:tall?215:138;
- const factor=min(view.width*max(.60,1-112/max(400,innerWidth))/(right-left),view.height*max(.43,1-pad/innerHeight)/(bottom-top));
- return {x:x*a+y*b,y:(y*a-x*b)*AXIS_Y,bias:tall?.125:0,factor}
+ y/=s;
+ return orbit.fit={x:x*a+y*b,y:(y*a-x*b)*AXIS_Y,bias:0,factor,params}
 }
 function minMapZoom(){
  if(!orbit.active)return fitScale/baseScale;
@@ -58,6 +120,7 @@ function orbitScale(){
 function orbitBounds(){
  if(cam.overall)cam.zoom=orbitScale();
  else{
+  if(orbit.pivot&&!roam.active&&!transit)[cam.x,cam.y,cam.zoom]=reelFrame(orbit.pivot.target,orbit.pitch,orbit.yaw);
   cam.x=clamp(cam.x,leftEdge,rightEdge);cam.y=clamp(cam.y,45,H-33)
  }
  scale=baseScale*cam.zoom;
