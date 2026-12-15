@@ -1,10 +1,10 @@
 // 使用模型坐标生成近处行人的立体轮廓，步幅与人物在道路上的实际运动同向。
-function nearPedestrian(m,x,y,z,person,angle,dir,t,hello){
+function nearPedestrian(m,x,y,z,person,angle,dir,t,hello,size=1){
  const rot=atan2(sin(angle)/AXIS_Y,cos(angle));
  const fx=cos(rot)*dir,fy=sin(rot)*dir;
  const skin='#ffc69b',hair=person.hair,shirt=person.color,pants=person.phase>.66?'#374b62':'#403b49';
  const step=sin(t*person.speed*2.7+person.start),rise=.072*abs(step),bike=person.bike;
- const point=(a,b,h)=>[x+fx*a-fy*b,y+(fy*a+fx*b)*AXIS_Y,z+h*AXIS_Z];
+ const point=(a,b,h)=>[x+(fx*a-fy*b)*size,y+(fy*a+fx*b)*AXIS_Y*size,z+h*AXIS_Z*size];
  function block(a,b,h,w,d,height,paint,stride=0){
   const ink=orbitRGB(paint);
   const pts=[];

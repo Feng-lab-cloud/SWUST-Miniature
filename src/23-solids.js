@@ -66,7 +66,7 @@ function orbitMesh(){
  };
  const up=[0,0,1];
  let key=-1,seed0=1;
- function mark(id,seed=id+55){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key})}
+ function mark(id,seed=id+55,footing){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key,footing})}
  function capture(base,lo,h){
   const [x,y]=orbitCenter(base),r=max(...base.map(a=>orbitLen(a,[x,y])));
   const q={base,x,y,r,lo,h,id:key};

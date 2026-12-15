@@ -9,6 +9,7 @@ layout(location=4) in vec2 style;
 uniform vec4 camera;
 uniform vec4 turn;
 uniform vec2 clip;
+uniform vec3 followRay;
 uniform vec4 landConfig;
 uniform vec3 lens3;
 uniform vec4 sun;
@@ -50,6 +51,18 @@ void main(){
  }
  screen=gl_Position.xy*.5+.5;
  shade=ink;uv=coord;loc=position;material=style;
+ // 只让位于镜头与人物之间的近景树木让出视线，地面上的投影保持不变。
+ if(style.x==25.||style.x==26.){
+  material.y=1.;
+  float len2=dot(followRay,followRay);
+  if(pass==0&&len2>.01){
+   vec3 center=(vec3(coord,style.y)-camera.xyz)/vec3(1.,Y,Z);
+   float t=dot(center,followRay)/len2;
+   float gap=length(center-followRay*clamp(t,0.,1.));
+   material.y=max(smoothstep(4.65,5.85,gap),smoothstep(.95,1.1,t));
+   if(material.y==0.)gl_Position=vec4(2.,2.,2.,1.);
+  }
+ }
  foot=position.z+(sprite?normal.y:0.);
  facing=dot(n,vec3(sun.zw,.69));
 }`;
@@ -337,5 +350,5 @@ void main(){
   float mist=1.-exp(-r*r*(.73+1.85*haze));
   color=mix(color,horizonTint(),mist*.88);
  }
- outputColor=vec4(color+highlight,1.);
+ outputColor=vec4(color+highlight,(tag==25.||tag==26.)?seed:1.);
 }`;

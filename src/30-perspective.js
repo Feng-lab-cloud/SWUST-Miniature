@@ -127,9 +127,26 @@ function freeHit(sx,sy){
    at=r;break
   }
  }
- if(hit&&t<at-.26)return {id:hit.id,x:x+dx*t,y:y+dy*t,h:z+dz*t,wall:true};
+ if(hit&&t<at-.26)return {id:hit.id,x:x+dx*t,y:y+dy*t,h:z+dz*t,wall:!stairSite(hit.id)};
  if(!Number.isFinite(at)||at<.25)return null;
  const u=x+dx*at,v=y+dy*at;
  if(!hitCtx.isPointInPath(path(campus),u,v,'evenodd'))return null;
- return {id:buildingAt(u,v,false),x:u,y:v,h:surfaceHeight(u,v),wall:false}
+ // 射线已命中真实地面。台阶用水平投影判定，不能再次按插画里的竖向偏移量拾取。
+ return {id:groundSite(u,v),x:u,y:v,h:surfaceHeight(u,v),wall:false}
+}
+function groundSite(x,y){
+ if(x>784&&x<916&&y>598&&y<708){
+  const [d,v]=localXY(x,y,827.5,641.5,hillAxis);
+  if(d>=-9&&d<=82.33&&abs(v)<=13.26)return stairStart
+ }
+ if(x>1558&&x<1729&&y>1080&&y<1176){
+  const [d,v]=localXY(x,y,1643,1128,.749);
+  if(abs(d)<=13&&abs(v)<=28.25||d>=-59&&d<=64&&abs(v)<=17.88)return stairStart+1
+ }
+ // 楼面和墙体已由前面的三维求交判定，只查广场、水域及楼间区域。
+ for(const b of buildingCells.get(cellID(x,y))||[])if(!b.height&&!stairSite(b.i)&&onBuilding(b,x,y))return b.i;
+ if(hitCtx.isPointInPath(path(libraryLake),x,y,'evenodd'))return 19;
+ if(hitCtx.isPointInPath(path(islet),x,y,'evenodd'))return 1;
+ if(hitCtx.isPointInPath(path(practiceStrip),x,y,'evenodd'))return 17;
+ return -1
 }

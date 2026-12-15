@@ -9,7 +9,8 @@ function closeGrove(land,x0,y0,radius){
   if((x-x0)**2+((y-y0)/AXIS_Y)**2>radius*radius)continue;
   const z=floorZ(x,y),r=all[i+2]*.407,h=all[i+3]*.932*AXIS_Z;
   const kind=all[i+4],pine=kind===5,pal=leaves[kind];
-  const rot=hash(i+33)*TAU,crown=hash(i+15);
+  // 整棵树共用树冠中心，跟随镜头能按视线距离同时淡出枝叶和树干。
+  const rot=hash(i+33)*TAU,crown=z+h*.57;
   // 极坐标分层，轻微扰动每层的边缘，保留小比例模型的块面。
   function lathe(dx,dy,R,H,rings,count,wood=false){
    let last;
@@ -30,7 +31,7 @@ function closeGrove(land,x0,y0,radius){
      const value=wood?bark:pal[clamp(shade+(hash(i+73*k+81*j)<.25?1:0),0,6)];
      const intensity=wood?.72+.45*hash(i+j):.97+.06*hash(i+7*k+j);
      const ink=[value[0]*intensity,value[1]*intensity,value[2]*intensity];
-     const tri=p=>m.send(p,p[2],normal,ink,p[0],p[1],wood?26:25,crown);
+     const tri=p=>m.send(p,p[2],normal,ink,x,y,wood?26:25,crown);
      if(rings[k-1][1]){tri(a);tri(b);tri(c)}
      if(width){tri(a);tri(c);tri(d)}
     }

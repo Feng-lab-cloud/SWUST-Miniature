@@ -17,6 +17,7 @@ function indexBuildings(){
  attachOutline('西1教学楼',labPorch(project(641,478,.739),5.25),1.48,502);
  // 总称只覆盖楼间空地。具体楼号有更高的点选顺序。
  ellipse('西苑宿舍区',470,714,18,8.25,0,-3);
+ ellipse('东苑宿舍区',1408,772,12,12*AXIS_Y,0,-3);
  ellipse('东八舞池',1186,866.5,36,20.6,0,-2);
  attachOutline('台阶路口',[-1,1].flatMap(s=>range(s<0?-6:87,s<0?87:-6,30,d=>hillP(d,13.26*s,hillsideLevel(d,12)))),0,-2);
  attachOutline('东门叠水台阶',[-1,1].flatMap(s=>range(s<0?-59:64,s<0?64:-59,36,d=>axisPool(d,17.6*s,axisLevel(d,17.6)))),0,-2);

@@ -1307,7 +1307,7 @@ const sportsRoad='M1865 899 L1990 985 L2030 1090';
 const mainGate='M1227 1230 L1389 1151 L1572 1057 L1742 972 L1857 904 L1953 857';
 const frontDrive='M1381 1326 Q1433 1345 1492 1310 L1575 1266 L1743 1171 Q1753 1166 1778 1172 L1802 1166 L1936 1104 Q1970 1087 2005 1090 L2124 1034';
 const courtRoad='M963 545Q977 559 981 563Q985 566 990 568Q995 571 999 572Q1004 573 1004 572Q1004 572 1009 572Q1014 571 1019 571Q1024 571 1028 572Q1031 573 1032 574Q1032 574 1035 575Q1039 577 1041 577Q1043 577 1048 579Q1053 580 1060 584Q1067 587 1072 588Q1077 589 1083 589Q1089 589 1094 589Q1099 588 1123 584Q1147 580 1152 579Q1157 579 1179 579Q1201 579 1206 579Q1211 579 1221 580Q1231 582 1236 582Q1241 583 1252 586Q1264 588 1269 588Q1274 589 1283 589Q1292 589 1297 588Q1302 588 1312 585Q1323 582 1327 580Q1331 577 1336 572Q1342 566 1343 562Q1345 557 1345 557Q1345 557 1343 553Q1341 549 1337 546Q1333 542 1328 540Q1324 538 1317 536Q1310 535 1305 534Q1300 532 1258 516Q1215 501 1210 500Q1205 499 1198 499Q1192 499 1187 500Q1182 501 1177 504Q1172 506 1167 507Q1162 508 1154 508Q1146 509 1141 508Q1136 508 1124 504Q1111 499 1106 499Q1101 498 1088 498Q1075 498 1070 499Q1065 499 1059 500Q1053 502 1048 503Q1043 505 1032 510Q1020 514 1015 516Q1011 518 986 532L961 546';
-const innerArc='M1014 924 C1056 893 1147 933 1135 865 C1123 823 1181 826 1209 839 Q1242 847 1304 786';
+const innerArc='M1014 924 C1056 895 1147 933 1135 865 C1123 823 1181 826 1209 839 Q1242 847 1304 786';
 const pondBank='M1078 960 Q1139 911 1217 885 Q1290 848 1390 834 L1438 877 L1335 923 Q1284 950 1253 989 Q1133 994 1078 960Z';
 const bigLake='M1117 952 C1128 944 1150 950 1163 937 L1215 905 Q1232 893 1247 897 Q1268 895 1286 880 C1304 866 1330 857 1352 856 Q1375 855 1363 866 Q1357 871 1370 874 Q1403 885 1380 894 C1358 898 1361 912 1343 920 Q1308 941 1290 952 Q1262 969 1221 963 C1186 959 1158 968 1142 963 Q1110 966 1117 952Z';
 const islet='M1190 939 Q1182 935 1197 932 L1237 916 Q1248 903 1263 911 Q1265 916 1257 923 L1245 937 Q1240 942 1225 939 L1205 938 Q1191 947 1190 939Z';
@@ -1373,7 +1373,7 @@ function geography(){
  'M1340 1108Q1379 1126 1384 1127Q1389 1128 1392 1128Q1394 1129 1399 1127Q1403 1126 1404 1126Q1404 1126 1408 1124Q1412 1123 1412 1123Q1412 1123 1417 1124Q1421 1125 1426 1126Q1430 1128 1435 1130Q1439 1133 1448 1138Q1458 1144 1462 1146Q1467 1147 1471 1147Q1475 1147 1480 1146Q1484 1145 1489 1142Q1494 1139 1498 1139Q1503 1138 1505 1138Q1507 1138 1511 1141Q1515 1143 1525 1155Q1535 1167 1537 1171Q1539 1176 1540 1176Q1540 1177 1539 1181Q1537 1186 1536 1188Q1534 1189 1530 1192Q1526 1195 1525 1196Q1524 1196 1520 1195Q1516 1195 1516 1194Q1516 1194 1512 1192Q1507 1189 1504 1188Q1501 1186 1498 1183Q1495 1179 1494 1176Q1494 1172 1494 1172Q1494 1172 1494 1176Q1495 1179 1498 1183Q1501 1186 1504 1188Q1507 1189 1512 1192Q1516 1194 1516 1194Q1516 1195 1518 1197Q1520 1200 1520 1200Q1520 1200 1518 1203Q1516 1205 1514 1208Q1511 1211 1509 1214Q1507 1218 1507 1218Q1507 1219 1509 1223Q1511 1226 1511 1226Q1511 1227 1515 1229Q1519 1230 1520 1230Q1520 1231 1524 1232Q1529 1233 1545 1240Q1561 1246 1565 1249Q1570 1252 1573 1255L1577 1259',
  'M1394 1151 L1271 1217 L1476 1324');
  alleys.push(courtRoad,innerArc,
- 'M1047 909 Q1022 870 1037 829 Q1045 801 1068 795 L1082 793',
+ 'M1047 909 Q1022 870 1037 829 Q1045 800 1068 793.6 L1082 791.6',
  'M1083 591 L995 630 Q981 646 1043 660',
  'M1074 598 Q1068 575 1083 556 Q1099 535 1082 532 Q1054 531 1045 525 Q1037 519 1024 524 L971 549',
  'M1174 575 Q1152 563 1155 550 L1163 526 Q1169 510 1180 505 L1208 497 L1223 498',
@@ -1381,8 +1381,8 @@ function geography(){
  'M1180 673 Q1218 688 1236 693 L1255 703 Q1275 715 1300 718 Q1320 722 1330 709 Q1346 693 1356 682 Q1364 661 1355 646 L1322 629',
  'M1210 656 Q1224 667 1241 661 Q1257 656 1271 665 Q1277 668 1276 680 L1274 687 Q1277 701 1288 697 Q1295 696 1298 684 Q1302 673 1336 666 L1356 653',
  'M1028 690Q1025 689 1022 687Q1019 684 1014 680Q1010 675 1008 670Q1006 666 1006 661Q1006 656 1007 651Q1007 646 1013 624L1019 602',
- 'M1215 1000 L1251 1010 Q1331 959 1390 946 Q1460 925 1516 936 L1550 947',
- 'M1265 1016 Q1273 1047 1304 1052 L1396 1061 Q1433 1071 1431 1095 L1430 1123',
+ 'M1215 1000 L1251 1010 Q1331 959 1390 946 Q1460 923 1516 934.5 L1550 947',
+ 'M1265 1016 Q1272 1049 1304 1053 L1396 1061 Q1433 1071 1431 1095 L1430 1123',
  'M1320 1134 Q1274 1106 1300 1078 Q1312 1065 1325 1060 Q1345 1053 1375 1059 Q1416 1060 1425 1086 Q1431 1107 1413 1120',
  annexLane,
  'M1434 1173Q1438 1169 1442 1167Q1446 1164 1457 1160Q1468 1155 1473 1153Q1477 1151 1486 1146Q1494 1141 1498 1140Q1503 1139 1504 1139Q1504 1139 1509 1139Q1514 1139 1528 1140Q1543 1140 1547 1142Q1552 1144 1560 1152Q1567 1159 1572 1162Q1576 1165 1578 1166Q1579 1167 1584 1168Q1589 1169 1596 1168Q1603 1167 1608 1168Q1612 1169 1614 1170Q1615 1171 1619 1172Q1623 1173 1624 1173Q1624 1173 1628 1174Q1631 1175 1633 1177L1635 1178',
@@ -1436,7 +1436,7 @@ function geography(){
  'M1436 1186Q1490 1199 1494 1201Q1498 1202 1498 1202Q1499 1203 1502 1204Q1506 1205 1506 1205Q1507 1205 1511 1203Q1515 1201 1524 1192Q1533 1183 1535 1179Q1537 1175 1537 1175Q1537 1175 1539 1171Q1541 1167 1542 1166Q1543 1165 1548 1163Q1552 1161 1559 1162Q1566 1162 1571 1163Q1575 1165 1583 1170L1591 1176',
  'M1478 1053 L1498 1066 L1562 1058',
  'M1671 1086 L1776 1063 L1806 1114 L1750 1116 L1671 1086',
- 'M1755 1021Q1770 1013 1774 1011Q1778 1008 1782 1005Q1785 1002 1789 1000Q1793 999 1794 998Q1794 998 1798 997Q1802 996 1810 992Q1817 987 1817 988Q1817 989 1816 990Q1816 990 1814 995Q1812 999 1812 1000Q1812 1000 1813 1004Q1814 1007 1814 1008Q1815 1008 1818 1009Q1821 1010 1821 1010Q1821 1009 1825 1008Q1829 1007 1872 984Q1915 960 1919 958Q1923 955 1925 953Q1927 951 1932 949Q1936 948 1945 947L1954 947',
+ 'M1755 1021 L1774 1011 Q1788 999 1807 992 C1805 1006 1801 1016 1821 1015 L1872 988 L1921 960 Q1932 946 1954 947',
  'M1818 915 Q1832 905 1864 923',
  'M1594 913 L1574 879 L1616 875 L1690 908',
  'M693 541Q711 552 715 554Q719 555 719 555Q719 555 723 556Q728 557 728 558Q729 558 734 560Q738 563 740 564Q742 566 746 569Q750 573 750 573Q750 573 752 578Q754 582 754 586Q754 589 753 593Q751 597 751 597Q751 597 747 599Q743 600 742 600Q740 600 736 598Q731 597 724 589Q716 581 711 580Q707 579 704 579Q700 579 696 578Q691 576 690 574Q688 573 686 568Q684 564 684 561Q684 558 686 554Q687 549 690 545L693 541',
@@ -1452,8 +1452,15 @@ function geography(){
 
 // 校界沿西侧主路闭合。北边的训练场独立于校界。
 const practiceStrip='M1172 307L1261 295L1290 354L1200 367Z';
+// 穿过北苑三号楼两座之间、两排西侧住宅之间，以及花园通往山脚的支路。
+// 绘图、植被避让、行人和漫游寻路共用这些线段，路面不中断。
+const courtyardWalks=[
+ 'M836 411 L851 400 L864 391',
+ 'M441 942 L447 951 L458 961 L492 979 L502 999',
+ 'M720 942 L733 949 L746 959'
+];
 function extraGeography(){
- walks.push(teachingPromenade,...annexWalks);
+ walks.push(teachingPromenade,...annexWalks,...courtyardWalks);
  lawns.push('M1036 305L1141 303L1165 350L1062 353Z');
  for(let [list,entries] of [[walks,[
   'M880 227 Q956 241 1084 228 L1106 224',
@@ -2704,8 +2711,9 @@ function eastGate(){
   [1449,1170,1505,1142,1491,1185,1528,1173],
   [1662,1062,1721,1037,1709,1076,1743,1068],
   [1577,1244,1632,1218,1557,1213,1583,1200],
-  [1783,1160,1838,1134,1756,1128,1787,1112]
+  [1781,1157.5,1836,1131.5,1754,1125.5,1785,1109.5]
  ]){
+  const first=buildings.length;
   wing(x1,y1,x2,y2,14,3,3,'gallery');wing(x1,y1,x3,y3,16,4,0,'gallery');wing(x2,y2,x4,y4,16,4,1,'gallery');
   for(let [x,y] of [[x1,y1],[x2,y2]]){
    drum(x,y,8.93,5.04,19,4,'glass');
@@ -2715,9 +2723,10 @@ function eastGate(){
     oval(x,y-19.7,4.84,2.65,'#a6aaaf');oval(x-1.25,y-20.7,2.82,1.49,'#dbdfd8')
    },y+6)
   }
+  commonFooting(first)
  }
  twinPair();
- for(let [x,y] of [[1490,1203],[1516,1210],[1772,1070],[1805,1082]])block(x,y,21,17,3,.04,6,'tile');
+ for(let [x,y] of [[1489,1203],[1519,1211],[1772,1070],[1805,1082]])block(x,y,17.8,14,3,.04,6,'tile',{h:10.3});
  for(let [x,y] of [[1544,1178],[1747,1092]]){
   for(let i=0;i<7;i++){let a=TAU*i/7;tree(x+27*cos(a),y+13*sin(a),2.6+hash(i)*1.6,i%2?3:2)}
  }
@@ -2733,11 +2742,11 @@ function configureGateRoads(){
  alleys[14]='M1402 1145 L1425 1173 L1471 1223 L1559 1258';
  alleys[15]='M1638 1020 L1686 1028 L1710 1021 L1754 1040 L1808 1054 L1859 1101';
  alleys[16]='M1499 1194 Q1525 1184 1544 1179 L1584 1167';
- walks[23]='M1404 1091 L1437 1105 L1498 1077 L1540 1072';
+ walks[23]='M1419 1088 L1437 1101 L1498 1077 L1540 1072';
  walks[24]='M1547 1183 L1574 1176 L1589 1164 L1599 1159';
  walks[25]='M1499 1189 L1546 1180 L1536 1163';
  walks[26]='M1478 1053 L1498 1066 L1542 1061';
- walks[27]='M1712 1086 L1747 1068 L1786 1104 L1747 1115 L1712 1086';
+ walks[27]='M1712 1086 L1749 1071 L1786 1104 L1747 1115 L1712 1086';
  const front='M1381 1326 Q1433 1345 1492 1310 L1575 1266 L1743 1171 Q1753 1166 1778 1172 L1802 1166 L1936 1104 Q1970 1087 2005 1090 L2124 1034';
  roads[7]=front;
  roads[32]='M1324 1110 L1388 1150 L1426 1177 L1452 1208 L1560 1261';
@@ -3205,23 +3214,23 @@ function labWingBody(p,base,d,idx){
 // 校图中主楼背面的圆筒与成对折角翼楼，以及楼间独立标注的东2、东3、东4附楼。
 // +u 指向湖边，+v 横跨主楼。主图和近看共用局部坐标，立面只作微缩示意。
 const shoreAnnexes=[
- [1450,964,1.04,10.6,11.45],
- [1392.5,983,.69,11.4,11.13],
- [1347,1013.7,.357,11.78,10.85]
+ [1450,964,1.04,10.6,10.45],
+ [1391.5,984.3,.69,11.4,10.13],
+ [1346,1015.6,.357,11.78,10.25]
 ];
 const annexHeight=10.48;
 // 楼间铺地与寻路共用一份路径。绕过主楼后翼，接至临湖长廊。
 const annexLane='M1439 935 Q1438 948 1450 953 Q1467 956 1467 969 Q1468 983 1461 994';
 const annexWalks=[
- 'M1362 953 Q1361 967 1376 973 Q1387 971 1398 974 Q1412 977 1411 989 L1417 1005 L1420 1014',
- 'M1312 977 Q1309 1005 1326 1015 Q1339 1025 1354 1025 Q1366 1024 1368 1017 L1382 1037'
+ 'M1362 953 Q1361 967 1376 974 Q1387 972 1398 974.5 Q1412 977 1411 989 L1417 1005 L1420 1014',
+ 'M1312 977 Q1309 1005 1326 1016 Q1339 1026 1354 1025 Q1366 1024 1368 1017 L1382 1037'
 ];
 function shoreParts(i){
  const [,,,w,d]=shoreAnnexes[i];
  const outline=[[-w,3.2],[-w,-3.2],[-5,-d],[5.26,-d],[9.17,-7.04],[10.09,-3.7],[10.09,3.7],[9.17,7.04],[5.26,d],[-5,d]];
  const back=[[-w-3.4,-2.76],[-w+.42,-2.76],[-w+.42,2.76],[-w-3.4,2.76]];
  const entry=[[9.1,-6.14],[14.29,-6.14],[16.55,-3.94],[16.55,3.94],[14.29,6.14],[9.1,6.14]];
- const porch=[[8.88,-6.14],[10.6,-9.86],[14.26,-8.31],[14.09,-6.14]];
+ const porch=[[8.88,-6.14],[10.4,-8.93],[13.68,-7.65],[14.09,-6.14]];
  return {outline,back,entry,porch}
 }
 function localPoly(p,coords,h=0){return coords.map(([u,v])=>p(u,v,h))}
@@ -3386,7 +3395,7 @@ function studyLakeRear(p,a,i){
 // 九洲湖东一至东四，玻璃转角向室内退进，米色端墙前的两根斜撑承托大挑檐。
 // 末端双层弧廊与湖边低层连廊相交。楼下保留行人通道。
 const lakeClassrooms=[[1485,965,1.27,56],[1425,977,.80,57],[1376,1004,.545,64],[1344,1039,.21,68]];
-const lakeRoofHeight=25.3,lakeDepth=10.7;
+const lakeRoofHeight=25.3,lakeDepth=10.15;
 // 校图的鸟瞰把主楼高度压到约 18 个单位，让楼间的附楼和地面仍可见。
 // 局部坐标先抵消底面方向的压缩，保留原楼基、楼层数和近看时的立面比例。
 const lakeMapScale=.704;
@@ -3559,9 +3568,9 @@ function eastEight(){
   for(let [x,y] of [[1207,890],[1213,895],[1230,886],[1236,888]]){rect(x,y-4,.9,4,'#8b8271');rect(x,y-4,.42,4,'#fff2cd')}
  });
  // 从西向东展开的分翼，桁架上方留空。
- const rays=[[1040,856,1077,858,18],[1042,821,1092,835,15],[1115,787,1139,807,12],[1179,785,1181,815,21]];
+ const rays=[[1040,856,1070,857,17],[1046,822,1085,833,14],[1118,791,1138,806,11.5],[1179,785,1181,815,21]];
  rays.forEach((a,i)=>eightWing(...a,i));
- block(1055,863,22,4,3,.08,5,'rib');
+ block(1055,862.1,22,4,3,.08,5,'rib',{h:10.1});
  eastEightHall();
  block(1102,819,14,11,1,.6,3,'glass');
  item(1158,848,100,70,()=>{
@@ -3658,9 +3667,9 @@ function eastFieldStructures(){
   for(let t of [-end,-41,-17,17,41,end])line([p(t,6,3.4),p(t,-6,8.2)],1.35,'#eeeadd');
   for(let u of [-15,15])line([p(u,5,3.25),p(u,5,10)],1.1,'#eee2d9');
   roofBox(p,0,-.5,9.47,34,15.5,1.24,['#b6b3b2','#939499','#f2ede6']);occlude(polygonAt(p,34,15.5,10.72,0,-.5))
- },1009,foot,()=>shadeGround(foot,6.2));
- const q=project(1986,963,.747),base=polygonAt(q,76,27);
- item(1986,957,56,42,()=>{
+ },1009,foot,()=>shadeGround(foot,6.2)).actualHeight=7.3;
+ const q=project(1983,965.8,.747),base=polygonAt(q,76,27);
+ item(1983,960,56,42,()=>{
   for(let s of [-1,1])for(let k=-36;k<38;k+=8)line([q(k,s*13),q(k,s*13,8)],1.54,'#a49f9c');
   occlude(wall(q(-38,13),q(38,13),7,'#a6a6a5'));
   const at=(u,v)=>q(u,v,7.3+4.25*cos(PI*v/29.22));
@@ -3669,7 +3678,7 @@ function eastFieldStructures(){
   for(let u=-38;u<40;u+=2.75)line(range(-14,14,24,v=>at(u,v)),.33,'#a3afb4');
   let end=[q(39,-14),q(39,14),...range(14,-14,28,v=>at(39,v))];
   polygon(end,'#b4bab9','#d8dcda',.56);occlude(end)
- },987,base,()=>shadeGround(base,9.27))
+ },990,base,()=>shadeGround(base,9.27)).actualHeight=9.27
 }
 function eightHallBody(x,y,rim,h,ratio){
   const band=(z,top,k=1)=>[...range(0,PI,42,a=>rim(a,z,k)),...range(PI,0,42,a=>rim(a,top,k))];
@@ -4947,19 +4956,28 @@ function markBuildings(first,name,height){
 function placeModel(name,height,draw){
  const first=buildings.length;draw();markBuildings(first,name,height)
 }
+// 一个楼号可有多栋独立楼体。一组共用地基的主楼、楼梯间和连廊保留各自的碰撞轮廓。
+function commonFooting(first){
+ for(let i=first;i<buildings.length;i++)buildings[i].footing=buildings[first].id
+}
 // 公寓翼按顺序落在校园图所示位置，建筑层数只服务于微缩画面的尺度。
 const eastHomes=[
- [1,1702,951,7],[2,1778,919,7],[3,1646,925,1],[4,1727,893,4],
- [5,1540,867,7],[6,1676,799,4],[7,1488,840,4],[8,1578,812,4],
- [9,1375,793,7],[10,1410,739,4],[11,1324,765,1],[12,1488,710,4]
+ [1,1702,951,7],[2,1776.5,918,7],[3,1645.5,924.5,1],[4,1727,893,4],
+ [5,1540,867,7],[6,1676,799,4],[7,1487,838.5,4],[8,1577,811,4],
+ [9,1375,793,7],[10,1410,739,4],[11,1324,765,1],[12,1486.5,710,4]
 ];
 const eastCourts=[
- [22,[[1042,569],[1049,548],[1080,541]],1],[23,[[1087,573],[1114,569],[1117,551]],1],
+ [22,[[1049,569],[1055,548],[1082,542]],1],[23,[[1087,573],[1114,569],[1117,551]],1],
  [24,[[1183,536],[1183,517],[1205,509],[1231,518]],1],[25,[[1164,551],[1195,559],[1219,545]],1],
  [26,[[1245,574],[1246,552],[1275,543]],1],[27,[[1280,581],[1314,567],[1317,548]],1],
- [17,[[1267,651],[1293,665],[1285,689]],4],[16,[[1259,668],[1246,683],[1269,700]],7],
- [18,[[1309,713],[1307,689],[1336,676]],7],[19,[[1344,710],[1375,691],[1370,677]],4],
- [21,[[1186,713],[1208,701],[1249,709]],1],[20,[[1214,724],[1247,733],[1271,720]],4]
+ [17,[[1268,650],[1291.3,665],[1285.1,686]],4],[16,[[1258,669],[1245,683],[1267,699]],7],
+ [18,[[1309,709],[1310,689],[1336,676]],7],[19,[[1343,709],[1374,690],[1370,677]],4],
+ [21,[[1186,713],[1208,701],[1247,709]],1],[20,[[1214,724],[1247,733],[1271,720]],4]
+];
+const westRows=[[1,552,594,45],[2,532,611,44],[3,515,631,44],[4,464,729,39.5],[5,450,744,40.5],[6,432,763,42]];
+const northRows=[
+ [1,'',829,495,81,13,807,497],[2,'A',837,480,66,13,793,465],[2,'B',852,465,41,13,877,469],
+ [3,'A',869.5,410,35,14,889,424],[3,'B',832.5,391,32,14,818,397]
 ];
 const westHomes=[[7,'A',644,677],[7,'B',630,697],[8,'A',616,717],[8,'B',602,737],[9,'A',589,756],[9,'B',576,776]];
 function eastRoomName(n){return '东苑'+n+'号楼'}
@@ -4967,7 +4985,8 @@ function westRoomName(n,s=''){return '西苑'+n+'号楼'+s}
 function northRoomName(n,s=''){return '北苑'+n+'号楼'+s}
 // 两列长楼之间设置楼梯塔与较低的横廊。拱顶、端头阳台和屋顶水箱保持像素轮廓。
 function pairedDorm(n,x,y,palette){
- const p=project(x,y,.757),h=14.85;
+ const first=buildings.length,r=.757,p=project(x,y,r),h=14.85;
+ const span=49.6,offset=17.4,d=6.65;
  const vintage=n>=9,body=['#e7ceb9','#a49b9a','#bd8c7d','#f5e5d4',
   palette===1?'#d3c6a6':palette===7?'#c29087':'#a4acb9','#967467'];
  const arch=(u,v)=>{
@@ -4985,14 +5004,14 @@ function pairedDorm(n,x,y,palette){
  // 各翼独立参与碰撞，楼间空隙与院落不铺成整块。
  for(let s of [-1,1]){
   const u=s*10,v=0,[a,b]=p(u,v);
-  block(a,b,9,24,4,.757,4,'gallery',{h:h-1.5,depth:y+8+s*3})
+  block(a,b,8.4,2*(offset-d)+1,4,r,4,'gallery',{h:h-1.5,depth:y+8+s*3})
  }
  for(let side of [-1,1]){
-  const v=side*18.4,a=-26.2,b=26.2,d=7.3;
+  const v=side*offset,a=-span/2,b=span/2;
   const base=polygonAt(p,b-a,d*2,0,0,v);
   const [X,Y]=p(0,v);
   const front=(u,z=0)=>p(u,v+d,z),back=(u,z=0)=>p(u,v-d,z);
-  item(X,Y-h/2,39,42,()=>{
+  const part=item(X,Y-h/2,39,42,()=>{
    facade(front(b),back(b),h,5,body,false,false,'rib',false);
    facade(front(a),front(b),h,5,body,true,true,'dorm',false);
    // 端部的半圆外挑阳台及浅色扶手。
@@ -5011,17 +5030,19 @@ function pairedDorm(n,x,y,palette){
     for(let j of [-17,17])roofBox(p,j,v,h+.05,3.8,2.6,.81)
    }
    for(let s of [-1,1]){
-    const u=s*9.1,r=v-side*6.2;
-    roofBox(p,u,r,h-.1,5.6,5.32,2.79,['#d8ad9a','#846e6e','#e7d2be']);
-    arch(u,r)
+    const u=s*9.1,t=v-side*(d-1.1);
+    roofBox(p,u,t,h-.1,5.6,5.32,2.79,['#d8ad9a','#846e6e','#e7d2be']);
+    arch(u,t)
    }
   },Y+13.64,base,()=>shadeGround(base,h))
+  part.actualHeight=h;part.volume={x:X,y:Y,w:span,d:2*d,fl:5,r,theme:palette,style:'dorm'}
  }
+ commonFooting(first)
 }
 function westResidence(n,part,x,y){
  const p=project(x,y,.416),w=43,d=14,h=13.4,base=polygonAt(p,w,d);
  const col=['#e3d8c7','#a6a6a1','#b6a494','#f2e8d2',part==='A'?'#93a3b5':'#b1b1a9','#8b7360'];
- item(x,y-7,34,32,()=>{
+ const partBody=item(x,y-7,34,32,()=>{
   facade(base[2],base[1],h,4,col,false,false,'rib',false);
   facade(base[3],base[2],h,4,col,true,true,'rib',false);
   for(let u=-19;u<21;u+=5.5){
@@ -5035,9 +5056,10 @@ function westResidence(n,part,x,y){
     polygon(polygonAt(p,1.57,1.74,h,u+.7,side*7.17),season===3?'#eff6f4':col[4],'#f4e9d9',.35)
   }
  },y+9.3,base,()=>shadeGround(base,h));
+ partBody.actualHeight=h;partBody.volume={x,y,w,d,fl:4,r:.416,theme:part==='A'?4:1,style:'rib'};
  if(part==='A'){
-  const [a,b]=p(5,19);
-  block(a,b,7.7,23,2,.416,7,'gallery',{h:6.45,depth:y+10})
+  const [a,b]=p(5,18.5);
+  block(a,b,7.7,24.3,2,.416,7,'gallery',{h:6.45,depth:y+10})
  }
 }
 
@@ -5148,9 +5170,11 @@ function tsinghuaYard(){
 // 三所食堂采用各自的门厅和屋面。清芬苑为坡屋面，梧桐苑有圆弧转角，龙溪苑有临路条窗。
 function qingfenDining(){
  const p=project(486.7,664,-1.04);
- block(484.7,664,30,23,2,-1.04,2,'tile',{h:9.7});
- block(...p(-1,17),30,8.6,1,-1.04,3,'gallery',{h:5.6});
- block(...p(8,24),13.9,5,1,-1.04,6,'shed',{h:4.3});
+ const first=buildings.length;
+ block(...p(-1,-.5),30,23,2,-1.04,2,'tile',{h:9.7});
+ block(...p(-1,15.1),30,9.4,1,-1.04,3,'gallery',{h:5.6});
+ block(...p(8,22.05),13.9,5.3,1,-1.04,6,'shed',{h:4.3});
+ commonFooting(first);
  ground(482,672,34,31,()=>{
   polygon(polygonAt(p,41,47),season===3?'#edeae4':'#d2c0a9','#ebd3b3',.57)
  })
@@ -5173,7 +5197,9 @@ function wutongDining(){
  },362,base,()=>shadeGround(base,h))
 }
 function longxiDining(){
- const x=1468,y=773,p=project(x,y,.738),h=10.75,w=50,d=49,base=polygonAt(p,w,d);
+ const x=1464,y=773.4,plan=project(x,y,.738);
+ // 四角后退到路缘与溪岸之间，门厅、屋檐和铺地共用同一个局部投影。
+ const p=(u,v,z=0)=>plan(u*.86,v*.86,z),h=10.75,w=50,d=49,base=polygonAt(p,w,d);
  const apron=polygonAt(p,64,57);
  occupied.push(apron);
  ground(x,y,54,47,()=>{
@@ -5206,7 +5232,7 @@ function longxiDining(){
    for(let j of [-1.22,1.31])line([p(u+j,-2.84,h+1.6),p(u+j,2.84,h+1.6)],.4,'#6b8799')
   }
   roofBox(p,-22,-5,h,6,11,2.26,['#a66047','#944637','#c9785b'])
- },795,base,()=>shadeGround(base,h))
+ },y+22,base,()=>shadeGround(base,h)).actualHeight=h
 }
 function westAcademics(){
  placeModel('西3教学楼',13,()=>{
@@ -5225,13 +5251,15 @@ function westAcademics(){
    const roof=base.map(a=>rise(a,h));occlude(roof);polygon(roof,season===3?'#e4ebef':'#8898ac','#ead8c7',.75);
    clip(roof,()=>{for(let x=461;x<540;x+=2.4)line([[x,492],[x+32,511]],.26,'#f0efe559')});
   },545,base,()=>shadeGround(base,h));
-  block(495,543,16,11,2,-.72,4,'rib',{h:8.9})
+  block(494,541,16,11,2,-.72,4,'rib',{h:8.9})
  });
  placeModel('西5教学楼',15,()=>{
   const p=project(680,443,.728);
-  block(673,447,72,17,4,.728,4,'rib',{h:14.54});
-  block(686,438,62,13,3,.728,1,'gallery',{h:10.4});
-  block(...p(0,18.45),22,3.4,1,.728,3,'glass',{h:4.7})
+  const first=buildings.length;
+  block(672,448.5,67,14,4,.728,4,'rib',{h:14.54});
+  block(...p(0,18.45),22,3.4,1,.728,3,'glass',{h:4.7});
+  commonFooting(first);
+  block(687,437,57,11.7,3,.728,1,'gallery',{h:10.4})
  });
  placeModel('西7教学楼',15,()=>{
   const p=project(763,406,.733);
@@ -5242,11 +5270,13 @@ function westAcademics(){
    for(let i=-28;i<76;i+=3.31)line([p(i,-28),p(i,36)],.21,'#a28e74');
    for(let i=-29;i<36;i+=3.31)line([p(-28,i),p(74,i)],.21,'#fff5df')
   });
-  for(let s of [-1,1])block(...p(-14,s*21),63,16,4,.733,1,'rib',{h:14.8});
+  for(let s of [-1,1])block(...p(-14,s*19.8),60,14.2,4,.733,1,'rib',{h:14.8});
   block(...p(-37,0),14,38,4,.733,1,'gallery',{h:14.66});
-  block(...p(27,-20),31,17,5,.733,1,'rib',{h:16.6});
+  block(...p(24.7,-20),26.2,17,5,.733,1,'rib',{h:16.6});
   block(...p(5,0),5.3,30,2,.733,3,'glass',{h:6.2});
-  for(let k=-1;k<=1;k++)block(...p(58+.86*k*k,k*17.2),18,15.7,2,-.84,7,'gallery',{h:7.3})
+  const sideStart=buildings.length;
+  for(let k=-1;k<=1;k++)block(...p(57+.86*k*k,k*16.1),16.5,15,2,-.84,7,'gallery',{h:7.3});
+  commonFooting(sideStart)
  });
  placeModel('清华楼',13.15,tsinghuaYard);
  placeModel('西科大附小',14,()=>block(583,929,54,20,4,1.48,1,'rib',{h:14.35}));
@@ -5264,16 +5294,18 @@ function westAcademics(){
 function eastNine(){
  const at=(u,v,h=15)=>[1440+(u-443)*.5,1228+(v-248)*.5+h];
  for(const [id,outline] of [
-  ['B',[[[474,200],[395,160],[306,207],[385,248]],[[320,208],[264,235]],[[236,240],[316,277],[346,262]]]],
-  ['A',[[[523,234],[586,266],[525,296],[467,269]],[[407,302],[449,327],[489,308]],[[514,316],[571,344],[656,306]]]]
+  ['B',[[[462,207],[395,160],[306,207],[385,248]],[[320,208],[264,235]],[[236,240],[316,277],[346,262]]]],
+  ['A',[[[523,237],[586,266],[525,296],[467,269]],[[407,302],[449,327],[489,308]],[[514,316],[571,344],[648,301]]]]
  ]){
   placeModel('东9'+id,16,()=>{
+   const first=buildings.length;
    for(let [j,points] of outline.entries()){
     const h=j===0?15.3:j===1?10:12.4;
     for(let k=1;k<points.length;k++)wing(...at(...points[k-1],15.6),...at(...points[k],15.6),j===0?20:14.7,j===0?5:4,j===0?1:j===1?4:7,'gallery',{h})
    }
-   for(let [l,a,b,r] of id==='B'?[[350,253,328,252],[427,214,389,235]]:[[437,285,476,264],[563,302,593,286],[526,299,523,322]])
-    wing(...at(l,a),...at(b,r),11,2,4,'gallery',{h:7})
+   for(let [l,a,b,r] of id==='B'?[[350,253,328,252],[442,206,385,238]]:[[435,316,476,275],[563,302,593,286],[526,299,523,322]])
+    wing(...at(l,a),...at(b,r),11,2,4,'gallery',{h:7});
+   commonFooting(first)
   })
  }
 }
@@ -5282,63 +5314,76 @@ function campusBlocks(){
  keyBuildings();
  // 东苑 1 至 27 号楼。12 栋沿水系排列，其他楼按校图的折翼和庭院分组。
  for(const [n,x,y,pal] of eastHomes)placeModel(eastRoomName(n),14.85,()=>pairedDorm(n,x,y,pal));
- for(const [n,a,theme] of eastCourts)placeModel(eastRoomName(n),17.5,()=>wings(a,15.5,4,theme,'dorm'));
- for(const [n,parts] of [[13,[[1038,643,.7,7],[1060,630,.76,4]]],[14,[[1098,615,1.2,7],[1142,608,1.36,4]]],[15,[[1196,608,-1.19,4]]]]){
-  placeModel(eastRoomName(n),16.7,()=>{for(const [x,y,r,t] of parts)block(x,y,40,20,5,r,t,'rib',{h:16.7})})
+ for(const [n,a,theme] of eastCourts)placeModel(eastRoomName(n),14.2,()=>{
+  const first=buildings.length;
+  for(let j=1;j<a.length;j++)wing(...a[j-1],...a[j],14,4,theme,'dorm',{h:14.2});
+  commonFooting(first)
+ });
+ for(const [n,parts] of [[13,[[1038,643,.7,7],[1060,630,.76,4]]],[14,[[1097,614,1.2,7],[1142,608,1.36,4]]],[15,[[1196,608,-1.19,4]]]]){
+  placeModel(eastRoomName(n),15.7,()=>{for(const [x,y,r,t] of parts)block(x,y,37.8,18,5,r,t,'rib',{h:15.7})})
  }
  placeModel('龙溪苑',10.75,longxiDining);
  placeModel('科大苑',13,kedayuan);
  placeModel('校医院',12.3,campusClinic);
  block(936,511,43,12,2,1.53,1,'shed');
- for(let [x,y,r] of [[1334,652,.65],[1181,684,-.73],[1375,710,-.6],[1166,703,-1.19],[1412,687,.88]])block(x,y,19,5,1,r,6,'shed');
+ for(let [x,y,r] of [[1334,652,.65],[1181,684,-.73],[1374,709,-.6],[1168,702,-1.19],[1412,686,.88]])block(x,y,15,4.1,1,r,6,'shed',{h:4.2});
  easternTeaching();placeModel('东5行政楼',30,eastFive);
  eastGate();
  eastNine();
- placeModel('综合楼',16,()=>{const x=1238,y=1174;
-  for(let j of [-1,1]){block(x+j*25,y-j*16,85,16,4,.76,y===1174?5:1,'rib');block(x+j*25,y+j*16,85,16,4,-.76,y===1174?0:1,'rib')}
-  block(1238,1174,55,13,3,-.76,5,'gallery');
+ placeModel('综合楼',16,()=>{
+  const x=1238,y=1174,first=buildings.length;
+  for(let j of [-1,1]){
+   block(x+j*25,y-j*16,85,16,4,.76,5,'rib',{h:15.4});
+   block(x+j*25,y+j*16,85,16,4,-.76,0,'rib',{h:15.4})
+  }
+  block(x,y,61,13,3,-.76,5,'gallery',{h:10.9});
+  commonFooting(first)
  });
- for(let [x,y,r] of [[1570,694,-.36],[1614,729,.5],[1557,525,.45],[1601,545,.42],[1620,698,-.48],[1737,789,.7]])block(x,y,49,14,2,r,1,'shed');
- block(1581,540,48,24,1,.6,6,'tile');
- for(let k=0;k<5;k++)block(1635+k*10,724-k*5,23,7,1,.69,6,'glass',{h:2.5});
+ // 林地的三间坡顶屋顺着步道分布，溪边小屋沿路退让。
+ for(let [x,y,w,d,r] of [[1574,696,34,11.5,-.36],[1602.7,726,24.5,9.8,.5],[1554,528,38,11,.48],[1599,541,30,10,.48],[1620,698,36,11.5,-.48],[1737,789,45,13,.7]])block(x,y,w,d,2,r,1,'shed',{h:7.4});
+ block(1576,550,32,12,1,.5,6,'tile',{h:4.7});
+ for(let k=0;k<5;k++)block(1635+k*10.8,727.8-k*5.8,14,3.36,1,.69,6,'glass',{h:2.5});
  // 西区与运动场
  for(let a of [
- [573,390,70,22,4,.72,2],[548,429,45,17,4,.74,0],[478,412,48,17,6,1.52,4],
- [745,302,49,17,3,-1.02,6],
+ [573,390,70,22,4,.72,2],[548,429,41,15,4,.74,0],[478,412,48,17,6,1.52,4],
+ [744,302,47,16,3,-1.02,6],
  
- [851,330,49,19,6,.48,1],[882,306,39,21,5,.54,7],[889,285,42,19,5,.52,4],
+ [850,331,46,17,6,.48,1],[882,305,37,20,5,.54,7],[889,285,42,19,5,.52,4],
  [944,365,58,17,4,.78,0],[993,304,69,17,3,-.14,1],[1055,379,38,12,3,1.17,7],
- [427,946,68,15,5,.92,4],[474,972,66,13,5,.85,1],[431,1042,57,12,5,1.35,1],[467,974,62,15,5,.91,4],
- [398,799,39,16,12,1.54,4],[463,923,47,14,5,.93,1],[814,706,55,12,2,-1.27,2],
- [1171,1073,65,13,4,.62,7],[1149,1084,55,12,3,.69,4],[1080,1020,36,16,2,-.62,4],
- [1060,1000,32,12,2,.7,1],[1014,1059,71,44,3,.65,3],[971,1082,51,32,2,.6,3],[1186,1103,32,12,2,.79,2]
- ])block(...a,a[6]===2?'tile':a[6]===6?'shed':'rib');
+ [423,944,40,12,5,.805,4],[464.5,975.3,40,11.5,5,.805,1],[431,1042,57,12,5,1.35,1],[472.5,958.5,38,11.5,5,.805,4],
+ [398,799,39,16,12,1.54,4],[459,915,39,12,5,.805,1],[814,706,55,12,2,-1.27,2],
+ [1171,1073,61,13,4,.62,7],[1149,1084,50,12,3,.69,4],[1080,1020,30,13,2,-.62,4],
+ [1100,1002,22,10,2,.7,1],[1033,1065,54,32,3,.65,3],[950,1077,39,24,2,.6,3],[1194,1102,25,10,2,.79,2]
+ ])block(...a,a[6]===2?'tile':a[6]===6?'shed':'rib',{h:a[4]*3.15+.92});
  const trainingRoof={slopeLight:'#499bc4',slopeShade:'#486987'};
- placeModel('西9201实训车间',13,()=>block(738,349,58,31,3,1.09,6,'shed',trainingRoof));
- placeModel('西9202实训车间',13,()=>block(703,356,55,21,3,1.03,6,'shed',trainingRoof));
+ placeModel('西9201实训车间',12,()=>block(738,349,56,28,3,1.09,6,'shed',{...trainingRoof,h:12}));
+ placeModel('西9202实训车间',12,()=>block(703,356,53,18,3,1.03,6,'shed',{...trainingRoof,h:12}));
  placeModel('西9综合实验楼',23,()=>block(653,348,72,14,6,-1.4,4,'rib'));
  placeModel('梧桐苑',10.4,wutongDining);placeModel('清芬苑',10,qingfenDining);
  westAcademics();
- for(let [n,s,x,y,w,d] of [[1,'',829,495,86,14],[2,'A',837,480,70,14],[2,'B',852,465,43,14],[3,'A',868,409,45,16],[3,'B',834,392,41,15]]){
-  placeModel(northRoomName(n,s),17,()=>block(x,y,w,d,n===1?4:5,.682,n===1?1:4,'dorm',{h:n===1?15:17.5}));
+ for(let [n,s,x,y,w,d] of northRows){
+  const h=n===1?13.4:15.8;
+  placeModel(northRoomName(n,s),h,()=>block(x,y,w,d,n===1?4:5,.682,n===1?1:4,'dorm',{h}));
  }
  placeModel('西区图书馆',18.6,westLibrary);placeModel('西1教学楼',labHeight,westFirst);
  placeModel('西2教学楼',9.7,westernSecond);placeModel('西4楼',10.5,westernFourth);placeModel('龙山苑',10.5,longshanHall);
- for(let [n,x,y,w] of [[1,551,592,48],[2,532,611,44],[3,515,631,44],[4,466,730,44],[5,451,745,43],[6,432,763,42]]){
+ for(let [n,x,y,w] of westRows){
   placeModel(westRoomName(n),10.5,()=>block(x,y,w,13,3,.694,2,'tile',{h:10.5}))
  }
- for(let [n,s,x,y] of westHomes)placeModel(westRoomName(n,s),13.4,()=>westResidence(n,s,x,y));
- wings([[561,795],[551,811],[580,818],[584,802]],12,4,2,'dorm');
- for(let i=0;i<5;i++)block(563+i*4,845+i*15,27,11,4,.19,i%2?0:1,'tile');
- for(let i=0;i<4;i++)block(395-i*11,855+i*32,i===2?51:56,16,10,.79,4,'dorm');
- for(let i=0;i<8;i++)block(638+i*17,978-i*10,17,16,7,-.76,i%2?1:4,'dorm');
- for(let i=0;i<4;i++)block(520+i*22,387+i*13,21,16,3,.61,i%2?6:4,'tile');
- // 科大花园，按几组错列的住宅小路布置
- const gardenStart=buildings.length;
- for(let [x,y,n,dx,dy] of [[534,1061,4,25,-13],[554,1082,5,25,-13],[593,1108,6,24,-13],[599,1138,8,23,-13],[682,1122,7,23,-13],[733,1138,8,22,-15],[792,1136,6,23,-15],[820,1101,6,23,-15],[922,1035,5,23,-15],[746,1005,5,24,-14],[807,1025,5,20,-12],[648,1082,5,23,-14]]){
-  for(let i=0;i<n;i++){let a=x+i*dx,b=y+dy*i;block(a,b,22,15,5,.72,2,'tile');block(a+4,b-3,10,6,5,.72,1,'rib')}
+ let pairStart;
+ for(let [n,s,x,y] of westHomes){
+  if(s==='A')pairStart=buildings.length;
+  placeModel(westRoomName(n,s),13.4,()=>westResidence(n,s,x,y));
+  if(s==='B')commonFooting(pairStart)
  }
- markBuildings(gardenStart,'科大花园',16.8);
+ const yardStart=buildings.length;
+ wings([[561,794],[551,810],[580,817],[584,801]],12,4,2,'dorm');
+ commonFooting(yardStart);
+ for(let i=0;i<5;i++)block(563+i*4,844+i*14.33,24,10,4,.19,i%2?0:1,'tile',{h:12.8});
+ for(let i=0;i<4;i++)block(393-i*11.55,855+i*32,i===2?48:52,15.4,10,.79,4,'dorm',{h:32.5});
+ for(let i=0;i<8;i++)block(638+i*17,978-i*10,13,14.4,7,-.76,i%2?1:4,'dorm',{h:21.6});
+ for(let i=0;i<4;i++)block(520+i*22,386.4+i*12.8,18.2,13.6,3,.61,i%2?6:4,'tile',{h:10.3});
+ gardenHomes();
  practiceGround();hillSteps();
 }
 
@@ -5414,7 +5459,7 @@ function longshanHall(){
 // 西二的长边与西区图书馆平行。院内留出露天空间，屋面只沿四周铺设。
 function westernSecond(){
  const p=project(627,535,-.744),h=9.7;
- const edge=[[-29,-19],[27,-19],[27,-9],[32,-9],[32,10],[35,10],[35,20],[-25,20],[-25,16],[-29,16]];
+ const edge=[[-29,-19],[26,-16.2],[27,-9],[32,-9],[32,10],[35,10],[35,20],[-25,20],[-25,16],[-29,16]];
  const base=edge.map(([u,v])=>p(u,v)),roof=base.map(a=>rise(a,h));
  const well=[[-16,-10],[14,-10],[14,2],[11,2],[11,9],[-16,9]].map(([u,v])=>p(u,v,h));
  const apron=polygonAt(p,14,10,0,5,24);
@@ -5494,6 +5539,45 @@ function retiredWestPoint(x,y){
 }
 function pathContainsWest(x,y){
  return x>=leftEdge&&hitCtx.isPointInPath(path(campus),x,y,'evenodd')
+}
+
+// 科大花园。沿校方立体图上可辨认的红瓦屋脊分排，位置换算到楼基中心。
+// 小路拐弯处单独退让，楼体共用朝向，楼前铺地和绿篱随校区地面起伏。
+const gardenRows=[
+ [[535.7,1059.5],[552.7,1044.5],[570.9,1030.6]],
+ [[553.8,1082.1],[574.3,1068.1],[595.1,1056],[617,1044.4],[640.4,1032.8]],
+ [[596.3,1104.1],[616.6,1091],[633.2,1077.7]],
+ [[691.9,1045.6],[713.7,1031.4]],
+ [[601.1,1139.1],[632.4,1119.7],[660.7,1104.2],[689.3,1086.8],[710.5,1075]],
+ [[676.2,1127.4],[698.8,1113.5],[726,1097.3],[744.4,1085.6]],
+ [[728.6,1132.1],[752.7,1116.9]],
+ [[794.9,1131.1],[822.5,1115.6],[844.5,1101.2],[862.1,1086.1],[885.1,1065.7],[909.2,1049.2],[938.4,1025.3],[960.6,1010]],
+ [[837.2,1036.9],[854.9,1021.8],[899.6,1015]],
+ [[804.7,1029.4],[822.2,1014.7],[845.3,1000.6],[868.4,988.2]],
+ [[719.9,989],[758.4,982.3],[785.6,970.9],[810.7,959.4],[834,946.6]],
+ [[907.8,980.5]],
+ [[974,991.2],[996.3,978.3],[1016.7,964.5]]
+];
+function gardenHomes(){
+ const first=buildings.length,r=.717;
+ for(const [i,row] of gardenRows.entries()){
+  for(const [j,[x,y]] of row.entries()){
+   const p=project(x,y,r),start=buildings.length;
+   const w=i===0?18.8:19.8,d=12.9,h=13.6+((i+j)%3)*.36;
+   // 楼梯间贴在背面。它与主楼有少量搭接，各自的屋顶和墙面错层收口。
+   block(...p(-1,-6.04),6.1,3.1,5,r,1,'rib',{h:h-.35,depth:y+1.2});
+   block(x,y,w,d,5,r,2,'tile',{h});
+   commonFooting(start);
+   const apron=polygonAt(p,w+2.8,d+5.2,0,0,.48);
+   occupied.push(apron);
+   ground(x,y,22,17,()=>{
+    polygon(apron,season===3?'#eceae3':'#c6bea7','#f0e4c8',.24);
+    polygon(polygonAt(p,4.8,3.3,0,0,d/2+1.57),season===3?'#e4e4da':'#e0cfad');
+    for(const s of [-1,1])polygon(polygonAt(p,5.6,1.32,0,s*6.2,d/2+1.53),season===3?'#ccd1c2':'#719153')
+   })
+  }
+ }
+ markBuildings(first,'科大花园',14)
 }
 
 // 训练场和花坛均为示意。只在场内布置小车与标线。
@@ -7181,7 +7265,7 @@ const additions=[
  ["综合楼",1238,1163,2.04,1238,1156,1295,1190,"教学区","红砖色楼翼围成两处院落，靠近东9B。","综合大楼 红砖楼"],
  ["东9A",1495,1264,2.08,1491,1255,1500,1223,"东区","靠近东门的一组折形楼翼，连廊横穿院落。","东九A座 东9楼A座 东9A区 东9楼 东九楼"],
  ["东9B",1396,1227,2.18,1390,1219,1367,1192,"东区","在综合楼与东9A之间，可从院外看见连廊。","东九B座 东9楼B座 东9B区 东9楼 东九楼"],
- ["龙溪苑",1468,767,2.64,1468,763,1428,785,"食堂","原学生六食堂，位于东苑宿舍区和溪流之间。","龙溪苑食堂 龙溪食堂 龙溪餐厅"],
+ ["龙溪苑",1464,767,2.64,1464,763,1428,785,"食堂","原学生六食堂，位于东苑宿舍区和溪流之间。","龙溪苑食堂 龙溪食堂 龙溪餐厅"],
  ["清芬苑",486,660,2.84,485,654,483,680,"食堂","原学生一食堂，靠近西苑3号楼。","清芬苑食堂 清芬食堂 清芬餐厅"],
  ["梧桐苑",800,340,2.49,800,335,829,364,"食堂","原学生四食堂，楼体带有圆弧转角。","梧桐苑食堂 梧桐食堂 梧桐餐厅"],
  ["东区游泳池",1774,831,2.45,1774,829,1798,838,"体育","靠近科大苑和东区的露天球场。","东区泳池 新区游泳池 新区泳池"],
@@ -7211,7 +7295,7 @@ for(const [n,x,y,a,b] of [
  let text=n<=19?'楼翼沿林地折转，靠近'+eastRoomName(n%2===0?n+1:n-1)+'。':n<=21?'位于五洲苑和东八之间，楼体围成半开放庭院。':'沿山林边缘布置，邻近'+eastRoomName(n%2===0?n+1:n-1)+'。';
  residence(eastRoomName(n),x,y-8,x,y-13,a,b,text)
 }
-for(const [n,x,y] of [[1,551,592],[2,532,611],[3,515,631],[4,466,730],[5,451,745],[6,432,763]]){
+for(const [n,x,y] of westRows){
  residence(westRoomName(n),x,y-6,x,y-11,x+21,y+6,n<=3?'沿清华楼与清芬苑之间的街巷排列。':'在西区的小球场和友谊楼之间。')
 }
 for(const [n,part,x,y] of westHomes){
@@ -7219,7 +7303,7 @@ for(const [n,part,x,y] of westHomes){
   '靠近'+(n===7?'龙山苑':n===8?'西苑7号楼与9号楼之间的林地':'山脚弯道')+'，与同号的'+(part==='A'?'B':'A')+'栋相邻。',
   '西苑'+n+part+'栋 西苑'+n+'号'+part+'栋')
 }
-for(const [n,part,x,y,a,b] of [[1,'',829,495,807,497],[2,'A',837,480,798,471],[2,'B',852,465,875,469],[3,'A',868,409,889,424],[3,'B',834,392,818,391]]){
+for(const [n,part,x,y,,,a,b] of northRows){
  residence(northRoomName(n,part),x,y-8,x,y-14,a,b,n===3?'在西7教学楼与北苑球场之间。':'靠近西园超市和西区露天球场。',part?'北苑'+n+part+'栋 北苑'+n+'号'+part+'栋':'')
 }
 const stairSites=[
@@ -7266,10 +7350,7 @@ const outdoorSpots={
  "西苑8号楼A":[591,708],
  "西苑8号楼B":[578,730],
  "西苑9号楼A":[564,751],
- "西苑9号楼B":[552,771],
- "北苑2号楼A":[793,465],
- "北苑2号楼B":[877,469],
- "北苑3号楼B":[818,397]
+ "西苑9号楼B":[552,771]
 };
 for(const a of addedSites){const p=outdoorSpots[a[0]];if(p){a[6]=p[0];a[7]=p[1]}}
 
@@ -7314,9 +7395,9 @@ const sites=[
  ['东区体育馆',1968,1021,1.58,1992,1022],
  ['五洲苑',1158,628,1.56,1165,635],
  ['龙山体育场',817,554,1.25,866,576],
- ['科大花园',724,1043,1.17,745,1022],
+ ['科大花园',724,1043,1.17,714,1018],
  ['东5行政楼',1368,1085,1.77,1367,1077],
- ['东苑宿舍区',1436,766,1.23,1371,762],
+ ['东苑宿舍区',1436,766,1.23,1408,772],
  ['西区游泳池',796,532,1.83,805,538],
  ['东门',1664,1139,1.68,1750,1188],
  ['西区图书馆',645,563,1.76,645,563],
@@ -8320,6 +8401,7 @@ function indexBuildings(){
  attachOutline('西1教学楼',labPorch(project(641,478,.739),5.25),1.48,502);
  // 总称只覆盖楼间空地。具体楼号有更高的点选顺序。
  ellipse('西苑宿舍区',470,714,18,8.25,0,-3);
+ ellipse('东苑宿舍区',1408,772,12,12*AXIS_Y,0,-3);
  ellipse('东八舞池',1186,866.5,36,20.6,0,-2);
  attachOutline('台阶路口',[-1,1].flatMap(s=>range(s<0?-6:87,s<0?87:-6,30,d=>hillP(d,13.26*s,hillsideLevel(d,12)))),0,-2);
  attachOutline('东门叠水台阶',[-1,1].flatMap(s=>range(s<0?-59:64,s<0?64:-59,36,d=>axisPool(d,17.6*s,axisLevel(d,17.6)))),0,-2);
@@ -11463,13 +11545,14 @@ function openOrbitSpot(i,choices){
 }
 function orbitSpot(i,u,v){
  if(!orbit.active)return mapPoint(u,v);
- if(i===8)return openOrbitSpot(i,[[1408,772],[1404,770],[1400,768],[1384,764]]);
+ if(i===8)return openOrbitSpot(i,[[1408,772],[1417,774],[1416,772],[1414,775],[1411,767],[1404,770],[1400,768]]);
  if(i===16)return openOrbitSpot(i,[[470,714],[470,712],[472,714],[468,712]]);
+ if(i===stairStart)return openOrbitSpot(i,[[42,8],[42,-8],[22,8],[63,-8],[-3,0]].map(([d,v])=>[...hillP(d,v),hillsideLevel(d,v)+.02]));
  if(i===stairStart+1)return openOrbitSpot(i,[0,13,-13,20,-20].map(v=>[...axisPool(0,v),gateRise+.02]));
  if(i===0)return mapPoint(...eightPlan(.475,.53),19.55);
  if(i===15)return mapPoint(1186,866.5,-6.42);
  const pin=orbit.scene?.pins.get(i);
- if(!pin||[6,19,25].includes(i))return mapPoint(u,v);
+ if(!pin||[19,25].includes(i))return mapPoint(u,v);
  return mapPoint(pin.x,pin.y,pin.h+1.8)
 }
 function onOrbitBuilding(sx,sy,wallsOnly=false){
@@ -11502,7 +11585,6 @@ function onOrbitBuilding(sx,sy,wallsOnly=false){
  // 水域、操场和广场没有竖直外墙。
  const [x,y]=floor;
  if(hypot(x-1186,(y-866.5)/.575)<36)return 15;
- if(hypot(x-1408,(y-772)/AXIS_Y)<12)return 8;
  for(const q of buildingCells.get(cellID(x,y))||[])if(!q.height&&onBuilding(q,x,y))return q.i;
  if(hitCtx.isPointInPath(path(libraryLake),x,y,'evenodd'))return 19;
  if(hitCtx.isPointInPath(path(islet),x,y,'evenodd'))return 1;
@@ -11934,13 +12016,28 @@ function raisedCampus(m){
  if(m.raised)return m.raised;
  const data=m.data.slice(),span=m.groups,side=[];
  const offsets=new Map();
+ // 同一栋的连廊、楼梯间和两翼按各自占地加权取同一个标高。分栋取样，坡道仍有高差。
+ const pads=new Map();
+ for(let k=0;k<span.length;k++){
+  const {footing,first}=span[k];
+  if(footing==null)continue;
+  const entry=pads.get(footing)||{z:0,area:0};
+  for(let j=first;j<(span[k+1]?.first??m.flat.length);j++){
+   const q=m.flat[j];
+   if(q.lo>.1||q.h<2)continue;
+   const area=abs(orbitArea(q.base));
+   entry.z+=area*landZ(q.x,q.y);entry.area+=area
+  }
+  pads.set(footing,entry)
+ }
  for(let k=0;k<span.length;k++){
   const {start,first,id}=span[k],next=span[k+1];
   const end=next?.start??data.length,last=next?.first??m.flat.length;
   const parts=m.flat.slice(first,last);
   const main=parts.filter(q=>q.h-q.lo>=3.7&&q.lo<=5);
-  let base=null;
-  if(main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
+  const pad=pads.get(span[k].footing);
+  let base=pad?.area?pad.z/pad.area:null;
+  if(base==null&&main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
    let l=Infinity,r=-Infinity,u=Infinity,v=-Infinity,z=0,n=0;
    for(const q of main){
     l=min(l,q.x);r=max(r,q.x);u=min(u,q.y);v=max(v,q.y);
@@ -12043,7 +12140,7 @@ function orbitMesh(){
  };
  const up=[0,0,1];
  let key=-1,seed0=1;
- function mark(id,seed=id+55){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key})}
+ function mark(id,seed=id+55,footing){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key,footing})}
  function capture(base,lo,h){
   const [x,y]=orbitCenter(base),r=max(...base.map(a=>orbitLen(a,[x,y])));
   const q={base,x,y,r,lo,h,id:key};
@@ -12278,7 +12375,7 @@ function orbitCampus(){
  for(const o of buildings){
   if(!Array.isArray(o.footprint)||o.footprint.length<3)continue;
   const id=siteIndex.get(o.badge);
-  mark(id,o.id);
+  mark(id,o.id,o.footing);
   if(id===0&&o.footprint.length>90||id>=annexStart&&id<sites.length||id===18||id===10)continue;
   if(!o.badge&&o.x>1223&&o.x<1233&&o.y>918&&o.y<932)continue;
   if(id===12||id===20||id===21||id===22){
@@ -12305,6 +12402,14 @@ function orbitCampus(){
   }
   if(id===7&&o.actualHeight===31)continue;
   mesh.standard(o,id)
+ }
+ // 花园各栋体量相近，用平面标记下的主屋顶定位，旋转时始终跟随同一栋。
+ const garden=siteIndex.get('科大花园'),[,,,,u,v]=sites[garden];
+ let nearest=Infinity;
+ for(const q of mesh.picks){
+  if(q.id!==garden||q.lo>.1||q.h<2)continue;
+  const distance=hypot(q.x-u,(q.y-q.h-v)/AXIS_Y);
+  if(distance<nearest){mesh.pins.set(garden,q);nearest=distance}
  }
  orbitWestLibrary(mesh);orbitWestFirst(mesh);orbitAdmin(mesh,project(1361,1099,.741));
  // 东八围合舞池的长弧。门厅下留出贯通的空间，屋盖在圆孔两侧各自收边。
@@ -12784,6 +12889,7 @@ layout(location=4) in vec2 style;
 uniform vec4 camera;
 uniform vec4 turn;
 uniform vec2 clip;
+uniform vec3 followRay;
 uniform vec4 landConfig;
 uniform vec3 lens3;
 uniform vec4 sun;
@@ -12825,6 +12931,18 @@ void main(){
  }
  screen=gl_Position.xy*.5+.5;
  shade=ink;uv=coord;loc=position;material=style;
+ // 只让位于镜头与人物之间的近景树木让出视线，地面上的投影保持不变。
+ if(style.x==25.||style.x==26.){
+  material.y=1.;
+  float len2=dot(followRay,followRay);
+  if(pass==0&&len2>.01){
+   vec3 center=(vec3(coord,style.y)-camera.xyz)/vec3(1.,Y,Z);
+   float t=dot(center,followRay)/len2;
+   float gap=length(center-followRay*clamp(t,0.,1.));
+   material.y=max(smoothstep(4.65,5.85,gap),smoothstep(.95,1.1,t));
+   if(material.y==0.)gl_Position=vec4(2.,2.,2.,1.);
+  }
+ }
  foot=position.z+(sprite?normal.y:0.);
  facing=dot(n,vec3(sun.zw,.69));
 }`;
@@ -13112,7 +13230,7 @@ void main(){
   float mist=1.-exp(-r*r*(.73+1.85*haze));
   color=mix(color,horizonTint(),mist*.88);
  }
- outputColor=vec4(color+highlight,1.);
+ outputColor=vec4(color+highlight,(tag==25.||tag==26.)?seed:1.);
 }`;
 
 // 旋转帧的静态顶点缓冲。转镜头只改相机矩阵，换季才重建底图与树冠。
@@ -13132,7 +13250,7 @@ function orbitGL(){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  const uniforms={};
- for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius','lens3','inverseView','landConfig','nearGrove'])uniforms[name]=gl.getUniformLocation(program,name);
+ for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius','lens3','inverseView','landConfig','nearGrove','followRay'])uniforms[name]=gl.getUniformLocation(program,name);
  const tex=(unit,name,smooth)=>{
   gl.activeTexture(gl.TEXTURE0+unit);
   const obj=gl.createTexture(),t=gl.TEXTURE_2D;
@@ -13240,6 +13358,10 @@ function orbitGL(){
   gl.uniform3f(u.lens3,p.look?2*p.focal/view.width:0,p.look?2*p.focal/view.height:0,p.look?(p.eye?48:max(p.range,62)):0);
   gl.uniform2f(u.inverseView,1/w,1/h);
   gl.uniform4f(u.camera,p.cx,p.cy,p.z,p.bias);
+  const followTrees=detail&&roam.active&&!p.eye;
+  if(followTrees){
+   gl.uniform3f(u.followRay,roam.x-p.cx,(roam.y-p.cy)/AXIS_Y,(floorZ(roam.x,roam.y)+1.5-p.z)/AXIS_Z)
+  }else gl.uniform3f(u.followRay,0,0,0);
   gl.uniform4f(u.turn,p.a,p.b,p.s,p.c);
   gl.uniform2f(u.clip,scale*2/view.width,-scale*2/view.height);
   gl.uniform4f(u.sun,L.dx,L.dy,L.ux,L.uy);
@@ -13283,11 +13405,16 @@ function orbitGL(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(u.pass,0);
   if(relief.on){hills.draw();bank.draw()}else field.draw();
   fixed.draw();forest.draw();poles.draw();
-  if(detail)grove.draw();
+  if(detail&&!followTrees)grove.draw();
   if(live?.data?.length){
    people.load(layOnGround(new Float32Array(live.data)),true);people.draw()
   }
   if(p.look)sky.draw();
+  if(followTrees){
+   // 先画完远处的楼、行人与天空，再叠加近景树木，避免淡出时挡住身后的物体。
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   grove.draw();gl.disable(gl.BLEND)
+  }
   if(L.n>.005||L.dusk>.015||live?.shadow?.length){
    gl.depthMask(false);gl.enable(gl.BLEND);
    if(live?.shadow?.length){
@@ -13430,6 +13557,14 @@ function orbitActors(p,L){
  const live=orbitMesh(),shade=orbitMesh();
  if(roam.active&&bridgeOn)orbitPlanks(live);
  if(p.look&&roam.active)routeArrows(live);
+ // 锁定身高时，用小人脚下的透视深度换算同排路人的比例。贴墙缩短镜臂时也有效。
+ // 保留远近关系和脚底接地点，远处不放大人物。第一人称与随地图缩放模式保持原尺寸。
+ let reference=0,bodyScale=1;
+ if(p.look&&!p.eye&&roam.active&&myLook.lockPx!==0){
+  const h=playerPixelSize(view.width/view.clientWidth)*30;
+  reference=max(.25,p.depth(roam.x,roam.y,surfaceHeight(roam.x,roam.y)));
+  bodyScale=clamp(h*reference/(pedestrianHeight*p.focal),.025,1)
+ }
  const within=(x,y,w=12)=>{
   const [a,b]=p.project(x,y);
   const pad=p.look?min(290,p.focal/max(.25,p.depth(x,y))):scale;
@@ -13443,13 +13578,12 @@ function orbitActors(p,L){
   const i=(a.bike?40:weather===1?20:hello?60:0)+(abs(sin(t*a.speed*2.7+a.start))>.54?10:0)+walkColors.indexOf(a.color);
   const flipped=(p.a*cos(angle)-p.b*sin(angle)/AXIS_Y)*dir<0;
   const foot=surfaceHeight(x,y);
-  liveShadow(shade,x,y,foot,a.bike?2.31:1.51,3.32,L);
-  if(p.look){
-   const d=hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z);
-   if(d<3.8||roam.active&&r<2.12)return;
-   if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello);return}
-  }
-  orbitSprite(live,x,y,foot+.15,7.6,8.5,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
+  const size=reference?bodyScale*clamp(1.14*p.depth(x,y,foot)/reference):1;
+  const d=p.look?hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z):Infinity;
+  if(p.look&&(!size||d<3.8||roam.active&&r<2.12))return;
+  liveShadow(shade,x,y,foot,(a.bike?2.31:1.51)*size,3.32*size,L);
+  if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello,size);return}
+  orbitSprite(live,x,y,foot+.15,7.6*size,8.5*size,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
  }
  function drive(x,y,r,a){
   if(!within(x,y,18))return;
@@ -14074,11 +14208,28 @@ function freeHit(sx,sy){
    at=r;break
   }
  }
- if(hit&&t<at-.26)return {id:hit.id,x:x+dx*t,y:y+dy*t,h:z+dz*t,wall:true};
+ if(hit&&t<at-.26)return {id:hit.id,x:x+dx*t,y:y+dy*t,h:z+dz*t,wall:!stairSite(hit.id)};
  if(!Number.isFinite(at)||at<.25)return null;
  const u=x+dx*at,v=y+dy*at;
  if(!hitCtx.isPointInPath(path(campus),u,v,'evenodd'))return null;
- return {id:buildingAt(u,v,false),x:u,y:v,h:surfaceHeight(u,v),wall:false}
+ // 射线已命中真实地面。台阶用水平投影判定，不能再次按插画里的竖向偏移量拾取。
+ return {id:groundSite(u,v),x:u,y:v,h:surfaceHeight(u,v),wall:false}
+}
+function groundSite(x,y){
+ if(x>784&&x<916&&y>598&&y<708){
+  const [d,v]=localXY(x,y,827.5,641.5,hillAxis);
+  if(d>=-9&&d<=82.33&&abs(v)<=13.26)return stairStart
+ }
+ if(x>1558&&x<1729&&y>1080&&y<1176){
+  const [d,v]=localXY(x,y,1643,1128,.749);
+  if(abs(d)<=13&&abs(v)<=28.25||d>=-59&&d<=64&&abs(v)<=17.88)return stairStart+1
+ }
+ // 楼面和墙体已由前面的三维求交判定，只查广场、水域及楼间区域。
+ for(const b of buildingCells.get(cellID(x,y))||[])if(!b.height&&!stairSite(b.i)&&onBuilding(b,x,y))return b.i;
+ if(hitCtx.isPointInPath(path(libraryLake),x,y,'evenodd'))return 19;
+ if(hitCtx.isPointInPath(path(islet),x,y,'evenodd'))return 1;
+ if(hitCtx.isPointInPath(path(practiceStrip),x,y,'evenodd'))return 17;
+ return -1
 }
 
 // C 切换环绕、第一人称和原地图。镜头与路线、摇杆各自保存输入状态。
@@ -14366,7 +14517,8 @@ function closeGrove(land,x0,y0,radius){
   if((x-x0)**2+((y-y0)/AXIS_Y)**2>radius*radius)continue;
   const z=floorZ(x,y),r=all[i+2]*.407,h=all[i+3]*.932*AXIS_Z;
   const kind=all[i+4],pine=kind===5,pal=leaves[kind];
-  const rot=hash(i+33)*TAU,crown=hash(i+15);
+  // 整棵树共用树冠中心，跟随镜头能按视线距离同时淡出枝叶和树干。
+  const rot=hash(i+33)*TAU,crown=z+h*.57;
   // 极坐标分层，轻微扰动每层的边缘，保留小比例模型的块面。
   function lathe(dx,dy,R,H,rings,count,wood=false){
    let last;
@@ -14387,7 +14539,7 @@ function closeGrove(land,x0,y0,radius){
      const value=wood?bark:pal[clamp(shade+(hash(i+73*k+81*j)<.25?1:0),0,6)];
      const intensity=wood?.72+.45*hash(i+j):.97+.06*hash(i+7*k+j);
      const ink=[value[0]*intensity,value[1]*intensity,value[2]*intensity];
-     const tri=p=>m.send(p,p[2],normal,ink,p[0],p[1],wood?26:25,crown);
+     const tri=p=>m.send(p,p[2],normal,ink,x,y,wood?26:25,crown);
      if(rings[k-1][1]){tri(a);tri(b);tri(c)}
      if(width){tri(a);tri(c);tri(d)}
     }
@@ -14408,12 +14560,12 @@ function closeGrove(land,x0,y0,radius){
 }
 
 // 使用模型坐标生成近处行人的立体轮廓，步幅与人物在道路上的实际运动同向。
-function nearPedestrian(m,x,y,z,person,angle,dir,t,hello){
+function nearPedestrian(m,x,y,z,person,angle,dir,t,hello,size=1){
  const rot=atan2(sin(angle)/AXIS_Y,cos(angle));
  const fx=cos(rot)*dir,fy=sin(rot)*dir;
  const skin='#ffc69b',hair=person.hair,shirt=person.color,pants=person.phase>.66?'#374b62':'#403b49';
  const step=sin(t*person.speed*2.7+person.start),rise=.072*abs(step),bike=person.bike;
- const point=(a,b,h)=>[x+fx*a-fy*b,y+(fy*a+fx*b)*AXIS_Y,z+h*AXIS_Z];
+ const point=(a,b,h)=>[x+(fx*a-fy*b)*size,y+(fy*a+fx*b)*AXIS_Y*size,z+h*AXIS_Z*size];
  function block(a,b,h,w,d,height,paint,stride=0){
   const ink=orbitRGB(paint);
   const pts=[];

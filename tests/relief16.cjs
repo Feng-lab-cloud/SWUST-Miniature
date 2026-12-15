@@ -66,6 +66,27 @@ async function verify(browser){
  assert.ok(model.steps.every(([z,b])=>z>17.2&&z<20&&b<.3))
  assert.ok(model.drops.every(x=>x<.19))
  assert.ok(model.error<.006&&model.outside===0&&model.gl===0)
+ // 逐个用地形投影下的标记点选。斜视插画的墙面不能盖过真实三维地面上的台阶。
+ const picking=await ev(()=>{
+  const failed=[],stairs=[]
+  let count=0
+  for(const [i,[name,,,,u,v]] of sites.entries()){
+   for(let yaw=0;yaw<360;yaw+=45){
+    configureOrbit(yaw,35.31)
+    jump(i,false);moveCamera(performance.now()+5000);viewport()
+    const [a,b]=orbitSpot(i,u,v)
+    const x=a*view.clientWidth/view.width,y=b*view.clientHeight/view.height
+    let found=false
+    for(let dy=0;dy<=28;dy+=3.5)if(pickSite(x,y+dy)===i){found=true;break}
+    if(!found)failed.push([name,yaw])
+    if(stairSite(i)&&(pickSite(x,y)!==i||pickSite(x,y,true)!==-1))stairs.push([name,yaw])
+    count++
+   }
+  }
+  return {count,failed,stairs}
+ })
+ console.log('Terrain site picks',picking)
+ assert.equal(picking.count,784);assert.deepEqual(picking.failed,[]);assert.deepEqual(picking.stairs,[])
  await ev(()=>{cam.overall=true;configureOrbit(317.3,29)})
  await ready();await shot('hills')
  await p.keyboard.press('y');await ready()

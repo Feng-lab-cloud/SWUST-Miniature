@@ -31,9 +31,9 @@ function eastEight(){
   for(let [x,y] of [[1207,890],[1213,895],[1230,886],[1236,888]]){rect(x,y-4,.9,4,'#8b8271');rect(x,y-4,.42,4,'#fff2cd')}
  });
  // 从西向东展开的分翼，桁架上方留空。
- const rays=[[1040,856,1077,858,18],[1042,821,1092,835,15],[1115,787,1139,807,12],[1179,785,1181,815,21]];
+ const rays=[[1040,856,1070,857,17],[1046,822,1085,833,14],[1118,791,1138,806,11.5],[1179,785,1181,815,21]];
  rays.forEach((a,i)=>eightWing(...a,i));
- block(1055,863,22,4,3,.08,5,'rib');
+ block(1055,862.1,22,4,3,.08,5,'rib',{h:10.1});
  eastEightHall();
  block(1102,819,14,11,1,.6,3,'glass');
  item(1158,848,100,70,()=>{
@@ -130,9 +130,9 @@ function eastFieldStructures(){
   for(let t of [-end,-41,-17,17,41,end])line([p(t,6,3.4),p(t,-6,8.2)],1.35,'#eeeadd');
   for(let u of [-15,15])line([p(u,5,3.25),p(u,5,10)],1.1,'#eee2d9');
   roofBox(p,0,-.5,9.47,34,15.5,1.24,['#b6b3b2','#939499','#f2ede6']);occlude(polygonAt(p,34,15.5,10.72,0,-.5))
- },1009,foot,()=>shadeGround(foot,6.2));
- const q=project(1986,963,.747),base=polygonAt(q,76,27);
- item(1986,957,56,42,()=>{
+ },1009,foot,()=>shadeGround(foot,6.2)).actualHeight=7.3;
+ const q=project(1983,965.8,.747),base=polygonAt(q,76,27);
+ item(1983,960,56,42,()=>{
   for(let s of [-1,1])for(let k=-36;k<38;k+=8)line([q(k,s*13),q(k,s*13,8)],1.54,'#a49f9c');
   occlude(wall(q(-38,13),q(38,13),7,'#a6a6a5'));
   const at=(u,v)=>q(u,v,7.3+4.25*cos(PI*v/29.22));
@@ -141,7 +141,7 @@ function eastFieldStructures(){
   for(let u=-38;u<40;u+=2.75)line(range(-14,14,24,v=>at(u,v)),.33,'#a3afb4');
   let end=[q(39,-14),q(39,14),...range(14,-14,28,v=>at(39,v))];
   polygon(end,'#b4bab9','#d8dcda',.56);occlude(end)
- },987,base,()=>shadeGround(base,9.27))
+ },990,base,()=>shadeGround(base,9.27)).actualHeight=9.27
 }
 function eightHallBody(x,y,rim,h,ratio){
   const band=(z,top,k=1)=>[...range(0,PI,42,a=>rim(a,z,k)),...range(PI,0,42,a=>rim(a,top,k))];

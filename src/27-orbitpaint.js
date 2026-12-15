@@ -64,6 +64,14 @@ function orbitActors(p,L){
  const live=orbitMesh(),shade=orbitMesh();
  if(roam.active&&bridgeOn)orbitPlanks(live);
  if(p.look&&roam.active)routeArrows(live);
+ // 锁定身高时，用小人脚下的透视深度换算同排路人的比例。贴墙缩短镜臂时也有效。
+ // 保留远近关系和脚底接地点，远处不放大人物。第一人称与随地图缩放模式保持原尺寸。
+ let reference=0,bodyScale=1;
+ if(p.look&&!p.eye&&roam.active&&myLook.lockPx!==0){
+  const h=playerPixelSize(view.width/view.clientWidth)*30;
+  reference=max(.25,p.depth(roam.x,roam.y,surfaceHeight(roam.x,roam.y)));
+  bodyScale=clamp(h*reference/(pedestrianHeight*p.focal),.025,1)
+ }
  const within=(x,y,w=12)=>{
   const [a,b]=p.project(x,y);
   const pad=p.look?min(290,p.focal/max(.25,p.depth(x,y))):scale;
@@ -77,13 +85,12 @@ function orbitActors(p,L){
   const i=(a.bike?40:weather===1?20:hello?60:0)+(abs(sin(t*a.speed*2.7+a.start))>.54?10:0)+walkColors.indexOf(a.color);
   const flipped=(p.a*cos(angle)-p.b*sin(angle)/AXIS_Y)*dir<0;
   const foot=surfaceHeight(x,y);
-  liveShadow(shade,x,y,foot,a.bike?2.31:1.51,3.32,L);
-  if(p.look){
-   const d=hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z);
-   if(d<3.8||roam.active&&r<2.12)return;
-   if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello);return}
-  }
-  orbitSprite(live,x,y,foot+.15,7.6,8.5,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
+  const size=reference?bodyScale*clamp(1.14*p.depth(x,y,foot)/reference):1;
+  const d=p.look?hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z):Infinity;
+  if(p.look&&(!size||d<3.8||roam.active&&r<2.12))return;
+  liveShadow(shade,x,y,foot,(a.bike?2.31:1.51)*size,3.32*size,L);
+  if(d<112){nearPedestrian(live,x,y,foot+.03,a,angle,dir,t,hello,size);return}
+  orbitSprite(live,x,y,foot+.15,7.6*size,8.5*size,(i%20)*25,386+floor(i/20)*31,25,28,flipped,11)
  }
  function drive(x,y,r,a){
   if(!within(x,y,18))return;

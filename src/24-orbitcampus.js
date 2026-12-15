@@ -6,7 +6,7 @@ function orbitCampus(){
  for(const o of buildings){
   if(!Array.isArray(o.footprint)||o.footprint.length<3)continue;
   const id=siteIndex.get(o.badge);
-  mark(id,o.id);
+  mark(id,o.id,o.footing);
   if(id===0&&o.footprint.length>90||id>=annexStart&&id<sites.length||id===18||id===10)continue;
   if(!o.badge&&o.x>1223&&o.x<1233&&o.y>918&&o.y<932)continue;
   if(id===12||id===20||id===21||id===22){
@@ -33,6 +33,14 @@ function orbitCampus(){
   }
   if(id===7&&o.actualHeight===31)continue;
   mesh.standard(o,id)
+ }
+ // 花园各栋体量相近，用平面标记下的主屋顶定位，旋转时始终跟随同一栋。
+ const garden=siteIndex.get('科大花园'),[,,,,u,v]=sites[garden];
+ let nearest=Infinity;
+ for(const q of mesh.picks){
+  if(q.id!==garden||q.lo>.1||q.h<2)continue;
+  const distance=hypot(q.x-u,(q.y-q.h-v)/AXIS_Y);
+  if(distance<nearest){mesh.pins.set(garden,q);nearest=distance}
  }
  orbitWestLibrary(mesh);orbitWestFirst(mesh);orbitAdmin(mesh,project(1361,1099,.741));
  // 东八围合舞池的长弧。门厅下留出贯通的空间，屋盖在圆孔两侧各自收边。

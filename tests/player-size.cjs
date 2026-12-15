@@ -63,6 +63,33 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await click('#sizeWorld');await click('#beginWalk');await ready();assert.equal((await capture())[4],0)
    await p.reload();await ready();await click('#avatarLaunch');assert.equal(await p.getAttribute('#sizeWorld','aria-pressed'),'true');await click('#cancelLook')
    console.log(mobile?'touch':'wheel','heights',values.map(v=>v[0].toFixed(1)).join(' '),'locked',locked.map(v=>v[0].toFixed(1)).join(' '),'gesture',zm[0].toFixed(1),'errors',errors.length)
+   // 在东八舞池放一名同排路人，用模型顶点投影量身高，涵盖贴近墙面自动收短的镜头。
+   await ev(lock=>{
+    createWalkMap();myLook.lockPx=lock;enterWalk(siteSpot(15));centerWalker(true);enterFree(1,true)
+   },initial[4])
+   await p.waitForFunction(()=>orbit.ready&&freeCam.mode===1&&!busy&&!dirty,null,{timeout:65000})
+   const stats=await ev(()=>{
+    const px=view.width/view.clientWidth,ratios=[]
+    const person={color:walkColors[0],hair:'#373138',phase:.5,start:0,speed:1}
+    for(const tilt of [0,19,34])for(const range of [13,25,50,78]){
+     freeCam.tilt=tilt;freeCam.range=range
+     configureOrbit(32,34);viewport()
+     const p=orbit.pose,m=orbitActors(p,lighting())
+     const x=roam.x+3.3*p.a,y=roam.y-3.3*p.b*AXIS_Y
+     m.walk(x,y,person,0,1,0)
+     let high=-Infinity,low=Infinity
+     for(let i=0;i<m.data.length;i+=orbitStride){
+      if(m.data[i+11]!==27)continue
+      const v=p.project(m.data[i],m.data[i+1],m.data[i+2])[1]
+      high=max(high,v);low=min(low,v)
+     }
+     if(abs(playerPixelSize(px)*30/px-myLook.lockPx)>.01)throw Error('第三人称身高锁定失效')
+     ratios.push((high-low)/(px*myLook.lockPx))
+    }
+    return {min:min(...ratios),max:max(...ratios),count:ratios.length}
+   })
+   console.log('Third person projected height ratio',stats)
+   assert.ok(stats.count===12&&stats.min>.88&&stats.max<1.12)
    assert.equal(errors.length,0)
    await context.close()
   }

@@ -1,11 +1,15 @@
 {
   "name": "swust-miniature",
-  "version": "16.0.0",
+  "version": "16.1.0",
   "private": true,
   "description": "西科校园 · 青义湖畔",
   "scripts": {
     "build": "node build.cjs",
     "test": "node build.cjs && node tests/run.cjs",
+    "spacing:test": "node build.cjs && node tools/catalog.cjs --check && node tests/spacing17.cjs",
+    "spacing:compare": "node build.cjs && node tools/spacing-compare17.cjs",
+    "spacing:preview": "node build.cjs && node tools/spacing-tour17.cjs preview",
+    "spacing:film": "node build.cjs && node tools/spacing-tour17.cjs",
     "camera:test": "node build.cjs && node tests/freelook16.cjs && node tests/relief16.cjs",
     "camera:bench": "node build.cjs && node tests/camera-pace16.cjs index.html 90",
     "camera:preview": "node build.cjs && node tools/terrain-film16.cjs preview",

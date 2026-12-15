@@ -15,7 +15,7 @@ function orbitGL(){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  const uniforms={};
- for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius','lens3','inverseView','landConfig','nearGrove'])uniforms[name]=gl.getUniformLocation(program,name);
+ for(let name of ['camera','turn','clip','sun','pass','clock','air','seasonSnow','base','atlas','depthMap','waterMap','reflection','walker','radius','lens3','inverseView','landConfig','nearGrove','followRay'])uniforms[name]=gl.getUniformLocation(program,name);
  const tex=(unit,name,smooth)=>{
   gl.activeTexture(gl.TEXTURE0+unit);
   const obj=gl.createTexture(),t=gl.TEXTURE_2D;
@@ -123,6 +123,10 @@ function orbitGL(){
   gl.uniform3f(u.lens3,p.look?2*p.focal/view.width:0,p.look?2*p.focal/view.height:0,p.look?(p.eye?48:max(p.range,62)):0);
   gl.uniform2f(u.inverseView,1/w,1/h);
   gl.uniform4f(u.camera,p.cx,p.cy,p.z,p.bias);
+  const followTrees=detail&&roam.active&&!p.eye;
+  if(followTrees){
+   gl.uniform3f(u.followRay,roam.x-p.cx,(roam.y-p.cy)/AXIS_Y,(floorZ(roam.x,roam.y)+1.5-p.z)/AXIS_Z)
+  }else gl.uniform3f(u.followRay,0,0,0);
   gl.uniform4f(u.turn,p.a,p.b,p.s,p.c);
   gl.uniform2f(u.clip,scale*2/view.width,-scale*2/view.height);
   gl.uniform4f(u.sun,L.dx,L.dy,L.ux,L.uy);
@@ -166,11 +170,16 @@ function orbitGL(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1i(u.pass,0);
   if(relief.on){hills.draw();bank.draw()}else field.draw();
   fixed.draw();forest.draw();poles.draw();
-  if(detail)grove.draw();
+  if(detail&&!followTrees)grove.draw();
   if(live?.data?.length){
    people.load(layOnGround(new Float32Array(live.data)),true);people.draw()
   }
   if(p.look)sky.draw();
+  if(followTrees){
+   // 先画完远处的楼、行人与天空，再叠加近景树木，避免淡出时挡住身后的物体。
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   grove.draw();gl.disable(gl.BLEND)
+  }
   if(L.n>.005||L.dusk>.015||live?.shadow?.length){
    gl.depthMask(false);gl.enable(gl.BLEND);
    if(live?.shadow?.length){

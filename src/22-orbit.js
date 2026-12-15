@@ -185,13 +185,14 @@ function openOrbitSpot(i,choices){
 }
 function orbitSpot(i,u,v){
  if(!orbit.active)return mapPoint(u,v);
- if(i===8)return openOrbitSpot(i,[[1408,772],[1404,770],[1400,768],[1384,764]]);
+ if(i===8)return openOrbitSpot(i,[[1408,772],[1417,774],[1416,772],[1414,775],[1411,767],[1404,770],[1400,768]]);
  if(i===16)return openOrbitSpot(i,[[470,714],[470,712],[472,714],[468,712]]);
+ if(i===stairStart)return openOrbitSpot(i,[[42,8],[42,-8],[22,8],[63,-8],[-3,0]].map(([d,v])=>[...hillP(d,v),hillsideLevel(d,v)+.02]));
  if(i===stairStart+1)return openOrbitSpot(i,[0,13,-13,20,-20].map(v=>[...axisPool(0,v),gateRise+.02]));
  if(i===0)return mapPoint(...eightPlan(.475,.53),19.55);
  if(i===15)return mapPoint(1186,866.5,-6.42);
  const pin=orbit.scene?.pins.get(i);
- if(!pin||[6,19,25].includes(i))return mapPoint(u,v);
+ if(!pin||[19,25].includes(i))return mapPoint(u,v);
  return mapPoint(pin.x,pin.y,pin.h+1.8)
 }
 function onOrbitBuilding(sx,sy,wallsOnly=false){
@@ -224,7 +225,6 @@ function onOrbitBuilding(sx,sy,wallsOnly=false){
  // 水域、操场和广场没有竖直外墙。
  const [x,y]=floor;
  if(hypot(x-1186,(y-866.5)/.575)<36)return 15;
- if(hypot(x-1408,(y-772)/AXIS_Y)<12)return 8;
  for(const q of buildingCells.get(cellID(x,y))||[])if(!q.height&&onBuilding(q,x,y))return q.i;
  if(hitCtx.isPointInPath(path(libraryLake),x,y,'evenodd'))return 19;
  if(hitCtx.isPointInPath(path(islet),x,y,'evenodd'))return 1;

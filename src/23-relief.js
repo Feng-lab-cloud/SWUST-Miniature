@@ -81,13 +81,28 @@ function raisedCampus(m){
  if(m.raised)return m.raised;
  const data=m.data.slice(),span=m.groups,side=[];
  const offsets=new Map();
+ // 同一栋的连廊、楼梯间和两翼按各自占地加权取同一个标高。分栋取样，坡道仍有高差。
+ const pads=new Map();
+ for(let k=0;k<span.length;k++){
+  const {footing,first}=span[k];
+  if(footing==null)continue;
+  const entry=pads.get(footing)||{z:0,area:0};
+  for(let j=first;j<(span[k+1]?.first??m.flat.length);j++){
+   const q=m.flat[j];
+   if(q.lo>.1||q.h<2)continue;
+   const area=abs(orbitArea(q.base));
+   entry.z+=area*landZ(q.x,q.y);entry.area+=area
+  }
+  pads.set(footing,entry)
+ }
  for(let k=0;k<span.length;k++){
   const {start,first,id}=span[k],next=span[k+1];
   const end=next?.start??data.length,last=next?.first??m.flat.length;
   const parts=m.flat.slice(first,last);
   const main=parts.filter(q=>q.h-q.lo>=3.7&&q.lo<=5);
-  let base=null;
-  if(main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
+  const pad=pads.get(span[k].footing);
+  let base=pad?.area?pad.z/pad.area:null;
+  if(base==null&&main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
    let l=Infinity,r=-Infinity,u=Infinity,v=-Infinity,z=0,n=0;
    for(const q of main){
     l=min(l,q.x);r=max(r,q.x);u=min(u,q.y);v=max(v,q.y);
