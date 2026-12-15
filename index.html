@@ -677,10 +677,10 @@ body.walking #tour #exploreModels{display:none}
 #tour #viewSteps{color:#70401e;background:#ffe6b9;font-size:13px;min-height:30px;padding:4px 10px;margin-left:-4px}
 #tour #viewSteps:hover{background:#ffda94}
 body.walking #tour #viewSteps{display:none}
-.roomLinks #stepPlay{background:#ffdc91;color:#533c20;border-color:#c4904f;min-width:96px}
-.roomLinks #stepPlay[aria-pressed="true"]{background:#efbb6d}
-@media(max-width:940px){.roomLinks:has(#stepPlay:not([hidden])) svg{display:none}}
-@media(max-width:480px),(max-height:500px){#tour #viewSteps{font-size:12px;padding:2px 7px;margin-left:-3px}.roomLinks:has(#stepPlay:not([hidden])){gap:5px}.roomLinks:has(#stepPlay:not([hidden])) button{font-size:12px;padding:4px 6px}.roomLinks #stepPlay{min-width:74px}}
+.roomLinks :is(#stepPlay,#photoActor){background:#ffdc91;color:#533c20;border-color:#c4904f;min-width:96px}
+.roomLinks :is(#stepPlay,#photoActor)[aria-pressed="true"]{background:#efbb6d}
+@media(max-width:940px){.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])) svg{display:none}}
+@media(max-width:480px),(max-height:500px){#tour #viewSteps{font-size:12px;padding:2px 7px;margin-left:-3px}.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])){gap:5px}.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])) button{font-size:12px;padding:4px 6px}.roomLinks :is(#stepPlay,#photoActor){min-width:74px}}
 #roomTools{position:absolute;bottom:14px;left:18px;right:18px;justify-content:space-between;pointer-events:none;gap:8px}
 .roomAngles,.roomZoom{background:#fffef3ed;box-shadow:0 2px 9px #214c3721,0 0 0 1px #4d49321a;border-radius:12px;padding:3px;pointer-events:auto;gap:2px}
 #roomTools button{border-radius:9px;font-size:13px;min-height:33px}
@@ -1011,7 +1011,7 @@ body.walking #tour #viewSteps{display:none}
  </div>
  <footer class="roomCaption">
   <div class="roomText" aria-live="polite"><div><span id="roomStep"></span><b id="roomAspect"></b><span>微缩示意</span></div><p id="roomNote"></p></div>
-  <div class="roomLinks"><button id="stepPlay" aria-pressed="false" hidden>走上台阶</button><button id="roomLocate" data-icon="aim">地图定位</button><button id="roomWalk" data-icon="run">从这里出发</button></div>
+  <div class="roomLinks"><button id="photoActor" aria-pressed="false" aria-keyshortcuts="G" hidden>小人合影</button><button id="stepPlay" aria-pressed="false" hidden>走上台阶</button><button id="roomLocate" data-icon="aim">地图定位</button><button id="roomWalk" data-icon="run">从这里出发</button></div>
  </footer>
 </dialog>
 
@@ -8286,6 +8286,68 @@ document.addEventListener('keydown',hideTip);
 document.addEventListener('pointerdown',e=>{if(e.target!==view)hideTip()},true);
 
 
+// 合影占用原来一位路人的位置，在建筑的局部坐标中投影。只给当前近看生效。
+// 镜头可复制，昵称、外观和合影开关不在视角码里。
+const portrait={on:false,original:null,height:0,foot:null};
+function portraitButton(type){
+ const b=$('photoActor');
+ b.hidden=!type||directSteps(type);
+ b.setAttribute('aria-pressed',String(portrait.on));
+ b.textContent=portrait.on?'结束合影':'小人合影';
+ b.title=portrait.on?'还原合影前的镜头（G）':'用小人漫游里保存的造型合影（G）'
+}
+function resetPortrait(type=''){
+ portrait.on=false;portrait.original=null;portrait.height=0;portrait.foot=null;
+ portraitButton(type)
+}
+function guestFrame(v){
+ const width=roomCanvas.clientWidth,height=roomCanvas.clientHeight;
+ const [,type,bounds]=studies[v.k],camera=studyCamera(type,bounds,width,height,v);
+ const {p,tx,ty,k,cosine}=camera;
+ const [x,y]=p(...guestSpots(type,bounds)[0]);
+ return {width,height,x:tx+x*k,y:ty+y*k*cosine,natural:pedestrianHeight*.345*k*cosine}
+}
+function switchPortrait(){
+ const v=roomView,[,type]=studies[v.k];
+ if(!room.open||directSteps(type)||roomPointers.size)return;
+ if(portrait.on){
+  Object.assign(v,portrait.original);
+  resetPortrait(type)
+ }else{
+  const {angle,slope,zoom,dx,dy}=v;
+  portrait.original={angle,slope,zoom,dx,dy};
+  portrait.on=true;
+  // 对准入口，留出上方的建筑和下方的地面。初次入镜与旁边路人等高。
+  const full=guestFrame({...v,zoom:1,dx:0,dy:0});
+  const target=clamp(full.height*.073,23,36);
+  v.zoom=clamp(max(zoom,target/max(1,full.natural)),1,3.5);
+  v.dx=(full.width*.5-full.x)*v.zoom;
+  v.dy=(full.height*.5-full.y)*v.zoom+full.height*.19;
+  portrait.height=full.natural*v.zoom;
+  portraitButton(type)
+ }
+ repaintStudy()
+}
+// 缩放和拖动时允许左右重新构图，保留人物与取景框的边距。
+function placePortrait(v){
+ const g=guestFrame(v),h=myLook.lockPx===0?g.natural:portrait.height;
+ const mx=min(g.width*.4,max(13,h*.5));
+ const y0=min(g.height*.59,h+54),y1=max(y0,g.height-52);
+ const x=clamp(g.x,mx,g.width-mx),y=clamp(g.y,y0,y1);
+ const ox=v.dx,oy=v.dy;
+ const dx=g.width*(v.zoom-1)*.45,dy=g.height*(v.zoom-1)*.42;
+ v.dx=clamp(v.dx+x-g.x,-dx,dx);v.dy=clamp(v.dy+y-g.y,-dy,dy);
+ portrait.foot={...g,x:g.x+v.dx-ox,y:g.y+v.dy-oy,h}
+}
+function drawPortrait(camera){
+ const h=myLook.lockPx===0?pedestrianHeight*.345*camera.k*camera.cosine:portrait.height;
+ const unit=h/(30*camera.k);
+ c.scale(unit,unit/camera.cosine);
+ c.imageSmoothingEnabled=h<23;
+ c.drawImage(avatarTile(myLook,0,0,false,false,1),-16,-34)
+}
+$('photoActor').onclick=switchPortrait;
+
 // 九洲湖近看。岸线跟着建筑轴线转动，倒影只落在水面上。
 // 局部水湾以各楼临湖端为参照，沿湖长度和弧度用于构图，不能量取实地距离。
 function studyCove(ctx,p,bounds,A,view){
@@ -9168,20 +9230,24 @@ function studyFringe(p,frame){
  }
  c.restore()
 }
-function studyVisitors(p,frame,type,bounds){
+function guestSpots(type,bounds){
  const [lo,hi,a,b]=bounds;
  // 站在入口侧的铺装上，给玻璃分格、门洞和台阶提供身高参照。
- const coords=type==='east6'||type==='east7'?[[9,-23,gateRise],[-13,-29,gateRise],[-14.61,-27.88,gateRise]]:directSteps(type)?sceneGuests(type):type==='library'?[[14,39.8],[-19,36.9],[-17.65,37.7]]:
+ return type==='east6'||type==='east7'?[[9,-23,gateRise],[-13,-29,gateRise],[-14.61,-27.88,gateRise]]:directSteps(type)?sceneGuests(type):type==='library'?[[14,39.8],[-19,36.9],[-17.65,37.7]]:
   type==='annex'?[[19.63,-4.4],[20.64,5.57],[21.51,6.38]]:
   type==='lake'?[[hi+3,-5],[hi+4,6.6],[hi+4.8,5.49]]:
   type==='admin'?[[63,1],[63,-22],[63.6,-23.6]]:
   type==='stacks'?[[19,-25],[-24,-29],[-25.43,-29.7]]:
   type==='arena'?[[-79,9],[-78.4,-12],[-79.1,-13.64]]:
   [[-16,b+1.5],[20,b+3],[21.36,b+2.36]];
+}
+function studyVisitors(p,type,bounds,photo=null){
+ const coords=guestSpots(type,bounds);
  for(let j=0;j<coords.length;j++){
   const [x,y]=p(...coords[j]);
   c.save();c.translate(x,y);
   oval(.48,-.16*p.slope,.99,.088+.31*p.slope,'#15353547');
+  if(photo&&j===0){drawPortrait(photo);c.restore();continue}
   const f=directSteps(type)?.526*p.factor(...coords[j]):.345;
   c.scale(f,f);
   person(0,0,{hair:'#413637',color:['#df6449','#286581','#fffcdf'][j],pack:j!==2,phase:j?.36:.72,speed:1,start:2.8+j*3.25},1.3,j===0?1:-1,true);
@@ -9232,6 +9298,14 @@ function studyLake(ctx,p,type,state,level,w,h,dpi,A){
  ctx.restore()
 }
 
+function studyCamera(type,bounds,width,height,state){
+ const p=studyProjection(type,state.angle,state.slope);
+ const frame=studyBox(p,bounds,type),cosine=1/sqrt(1+state.slope**2);
+ const k=min(width*.868/(frame[1]-frame[0]),height*.745/((frame[3]-frame[2])*cosine))*state.zoom;
+ const tx=width*.5+state.dx-k*(frame[0]+frame[1])*.5;
+ const ty=height*.5+state.dy-k*cosine*(frame[2]+frame[3])*.5;
+ return {p,frame,cosine,k,tx,ty}
+}
 // 导出和收藏使用同一帧几何，时段独立于地图。拖动时临时减少超采样，松手重新精绘。
 function drawStudyCanvas(canvas,state){
  const [i,type,bounds]=studies[state.k];
@@ -9242,11 +9316,8 @@ function drawStudyCanvas(canvas,state){
  const w=round(width*dpi),h=round(height*dpi);
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const ctx=canvas.getContext('2d',{alpha:false});
- const p=studyProjection(type,state.angle,state.slope);
- const frame=studyBox(p,bounds,type),cosine=1/sqrt(1+state.slope**2);
- const k=min(width*.868/(frame[1]-frame[0]),height*.745/((frame[3]-frame[2])*cosine))*state.zoom;
- const tx=width*.5+state.dx-k*(frame[0]+frame[1])*.5;
- const ty=height*.5+state.dy-k*cosine*(frame[2]+frame[3])*.5;
+ const camera=studyCamera(type,bounds,width,height,state);
+ const {p,frame,cosine,k,tx,ty}=camera;
  const saved=[c,mask,glow,quality,randomSeed];
  const paving=studyLot(p,bounds,type);
  const rear=ty+k*cosine*min(...paving.map(pt=>pt[1]));
@@ -9270,9 +9341,9 @@ function drawStudyCanvas(canvas,state){
   studyFloor(p,bounds,type,A,paving,i);
   if(type==='lake'||type==='annex')shoreGarden(p,bounds,type,A);
   else if(type!=='hill'&&type!=='east6'&&type!=='east7')studyFringe(p,frame);
-  if(type==='hill')p.drawGuests=()=>studyVisitors(p,frame,type,bounds);
+  if(type==='hill')p.drawGuests=()=>studyVisitors(p,type,bounds);
   studyModel(p,i,type);studyPathLight(p,type);
-  if(type!=='hill')studyVisitors(p,frame,type,bounds);
+  if(type!=='hill')studyVisitors(p,type,bounds,canvas===roomCanvas&&portrait.on?camera:null);
   gradeStudy(ctx,ink,A,width,height,dpi);
   if(type==='lake')studyCove(ctx,p,bounds,A,{tx,ty,k,cosine,w:width,h:height,dpi,moving});
   else studyLake(ctx,p,type,state,ty+k*cosine*(frame[3]+.83+p.slope*6.94),width,height,dpi,A);
@@ -9330,9 +9401,10 @@ function repaintStudy(){
   const v=roomView;
   v.dx=clamp(v.dx,-roomCanvas.clientWidth*(v.zoom-1)*.45,roomCanvas.clientWidth*(v.zoom-1)*.45);
   v.dy=clamp(v.dy,-roomCanvas.clientHeight*(v.zoom-1)*.42,roomCanvas.clientHeight*(v.zoom-1)*.42);
+  if(portrait.on)placePortrait(v);
   $('roomLess').disabled=v.zoom<=1;$('roomMore').disabled=v.zoom>=3.5;
   $('roomFit').textContent=round(v.zoom*100)+'%';
-  $('roomHint').textContent=v.zoom>1?'拖动查看细节 · 点击比例还原':'拖动调整角度 · 滚轮或双指缩放';
+  $('roomHint').textContent=portrait.on?'拖动构图 · 点相机保存合影':v.zoom>1?'拖动查看细节 · 点击比例还原':'拖动调整角度 · 滚轮或双指缩放';
   angleNames.forEach((id,k)=>$(id).setAttribute('aria-pressed',String(v.angle===roomAngles[k][0]&&v.slope===roomAngles[k][1])));
   syncStudyHour(v.h);drawStudyCanvas(roomCanvas,v);refreshStudyPin()
  })
@@ -9346,7 +9418,7 @@ function selectStudy(k,initial=false){
  v.k=mod(k,studies.length);
  const [i,type,box,label]=studies[v.k];
  $('linkState').hidden=$('modelUrl').hidden=true;
- clearStage(type);$('roomTitle').textContent=directSteps(type)?'台阶近看':'建筑近看';
+ resetPortrait(type);clearStage(type);$('roomTitle').textContent=directSteps(type)?'台阶近看':'建筑近看';
  $('roomSelect').value=String(v.k);
  $('roomStep').textContent=String(v.k+1).padStart(2,'0')+' / '+studies.length;
  $('roomAspect').textContent=label;
@@ -9365,14 +9437,18 @@ function closeStudy(back=true,keepLink=false){
  if(!room.open)return;
  if(!keepLink&&parseStudy(location.hash))updateFragment(encodeView());
  clearTimeout(shareFlash);$('linkState').hidden=$('modelUrl').hidden=true;
- clearStage();roomPointers.clear();roomPress=null;studyTap=null;room.close();
+ resetPortrait();clearStage();roomPointers.clear();roomPress=null;studyTap=null;room.close();
  cancelAnimationFrame(roomFrame);roomFrame=0;flushStudio();
  if(back&&returnPanel==='tour')toggle('tour');
  if(back&&roomOrigin&&roomOrigin.isConnected&&roomOrigin.offsetWidth)roomOrigin.focus({preventScroll:true});
  else view.focus({preventScroll:true});
  returnPanel='';roomOrigin=null;dirty=true
 }
-function studyZoom(next,u=0,v=0){
+function studyZoom(next,u,v){
+ if(u===undefined){
+  const foot=portrait.foot;
+  u=foot?foot.x-foot.width*.5:0;v=foot?foot.y-foot.height*.5:0
+ }
  const s=roomView,z=clamp(next,1,3.5),r=z/s.zoom;
  s.dx=u-(u-s.dx)*r;s.dy=v-(v-s.dy)*r;s.zoom=z;
  if(z===1)s.dx=s.dy=0;
@@ -9419,6 +9495,7 @@ room.addEventListener('keydown',e=>{
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.target===$('roomSelect')||e.target===$('modelUrl'))return;
  const k=e.key.toLowerCase();
  if(k==='escape'){e.preventDefault();closeStudy();return}
+ if(k==='g'&&!$('photoActor').hidden){e.preventDefault();if(!e.repeat)switchPortrait();return}
  if(/^[1-6]$/.test(k)){e.preventDefault();setStudyHour(Number(k)-1);return}
  const da=(k==='arrowright')-(k==='arrowleft'),dv=(k==='arrowup')-(k==='arrowdown');
  if(da||dv){e.preventDefault();studyRotate(da*.094,dv*.074);return}

@@ -677,10 +677,10 @@ body.walking #tour #exploreModels{display:none}
 #tour #viewSteps{color:#70401e;background:#ffe6b9;font-size:13px;min-height:30px;padding:4px 10px;margin-left:-4px}
 #tour #viewSteps:hover{background:#ffda94}
 body.walking #tour #viewSteps{display:none}
-.roomLinks #stepPlay{background:#ffdc91;color:#533c20;border-color:#c4904f;min-width:96px}
-.roomLinks #stepPlay[aria-pressed="true"]{background:#efbb6d}
-@media(max-width:940px){.roomLinks:has(#stepPlay:not([hidden])) svg{display:none}}
-@media(max-width:480px),(max-height:500px){#tour #viewSteps{font-size:12px;padding:2px 7px;margin-left:-3px}.roomLinks:has(#stepPlay:not([hidden])){gap:5px}.roomLinks:has(#stepPlay:not([hidden])) button{font-size:12px;padding:4px 6px}.roomLinks #stepPlay{min-width:74px}}
+.roomLinks :is(#stepPlay,#photoActor){background:#ffdc91;color:#533c20;border-color:#c4904f;min-width:96px}
+.roomLinks :is(#stepPlay,#photoActor)[aria-pressed="true"]{background:#efbb6d}
+@media(max-width:940px){.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])) svg{display:none}}
+@media(max-width:480px),(max-height:500px){#tour #viewSteps{font-size:12px;padding:2px 7px;margin-left:-3px}.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])){gap:5px}.roomLinks:has(:is(#stepPlay,#photoActor):not([hidden])) button{font-size:12px;padding:4px 6px}.roomLinks :is(#stepPlay,#photoActor){min-width:74px}}
 #roomTools{position:absolute;bottom:14px;left:18px;right:18px;justify-content:space-between;pointer-events:none;gap:8px}
 .roomAngles,.roomZoom{background:#fffef3ed;box-shadow:0 2px 9px #214c3721,0 0 0 1px #4d49321a;border-radius:12px;padding:3px;pointer-events:auto;gap:2px}
 #roomTools button{border-radius:9px;font-size:13px;min-height:33px}
@@ -1011,7 +1011,7 @@ body.walking #tour #viewSteps{display:none}
  </div>
  <footer class="roomCaption">
   <div class="roomText" aria-live="polite"><div><span id="roomStep"></span><b id="roomAspect"></b><span>微缩示意</span></div><p id="roomNote"></p></div>
-  <div class="roomLinks"><button id="stepPlay" aria-pressed="false" hidden>走上台阶</button><button id="roomLocate" data-icon="aim">地图定位</button><button id="roomWalk" data-icon="run">从这里出发</button></div>
+  <div class="roomLinks"><button id="photoActor" aria-pressed="false" aria-keyshortcuts="G" hidden>小人合影</button><button id="stepPlay" aria-pressed="false" hidden>走上台阶</button><button id="roomLocate" data-icon="aim">地图定位</button><button id="roomWalk" data-icon="run">从这里出发</button></div>
  </footer>
 </dialog>
 
