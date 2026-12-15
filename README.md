@@ -190,6 +190,9 @@ npm run compare
 
 ### 环绕校园与旋转测试
 
+- 运行 `npm run orbit:landmarks`，从本机立体地图生成 `outputs/西科校园-地标环看.png`。东区体育馆沿用近看里的弧顶和倾斜百叶，东5行政楼补齐玻璃转角和短边雨棚，西区图书馆保留两座天井，西1教学楼补上蓝色窗带和门廊。
+- `arena15` 和 `facades15` 会复测屋盖点选、天井、台阶标高与小人步行。体育馆正中的入口在底层，上二层要走草坡之间的两道台阶。
+
 - 运行 `npm run orbit:test` 验证鼠标、双指同时缩放旋转、建筑点选、4,320 组鸟瞰构图、35,280 组地点环看构图、手动接管、视角码、漫游、截图、换季以及无 WebGL 2 和 Worker 的加载流程。
 - 运行 `npm run orbit:bench` 分别测量日间旋转、夜间旋转、移动和鸟瞰。同一窗口尺寸下，以连续 76 帧的间隔和绘制耗时比较。运行 `node tests/orbit-pace.cjs index.html 76 phone` 可模拟竖屏。结果受本机 GPU、刷新率和系统负载影响。
 - 运行 `npm run orbit:preview` 查看 27 个预览机位和三张无界面的校园图。用 `python tools/score.py` 生成配乐，再用 `npm run orbit:film` 输出 39 秒的环绕短片。渲染需要 WebGL 2 和 FFmpeg。

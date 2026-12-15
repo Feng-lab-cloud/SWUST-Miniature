@@ -29,6 +29,10 @@ function axisLevel(d,v){
  return z*clamp((lerp(31.6,24.7,clamp((a-13)/5))-t)/2.76)
 }
 function surfaceHeight(x,y){
+ if(x>620&&x<653&&y>475&&y<492){
+  const [u,v]=localXY(x,y,641,478,.739);
+  if(v>=8.94&&v<15.98&&abs(u-2)<12)return stepZ(labFlights,v)*clamp((12-abs(u-2))/.83)
+ }
  if(x>784&&x<916&&y>598&&y<708)return hillsideLevel(...localXY(x,y,827.5,641.5,hillAxis));
  if(x>1078&&x<1223&&y>799&&y<889){
   if(x>1150&&y>845){

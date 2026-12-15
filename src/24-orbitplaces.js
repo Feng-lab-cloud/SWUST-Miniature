@@ -128,7 +128,7 @@ function orbitStairs({prism,tile,circle,rail,gable,mark}){
  const library=project(1614,994,.69),west=project(645.8,583,-.721),gym=project(1994,1044,-.72);
  flight((u,v)=>library(v,u),libFlights,-7.16,7.16);
  tile(library,0,32.12,14.33,4.61,0,4.67,stone,ivory);
- mark(11);flight((u,v)=>west(v,-u),westFlights,-24.88,6.72);
+ mark(11);flight((u,v)=>west(v,-u),westFlights,-17.78,-.22);
  mark(3);for(const sign of [-1,1])flight((u,v)=>gym(-u,v*sign),gymFlights,6.52,15.94);
  mark(15);
  const center=(t,r,z)=>[1186+cos(t)*r,866.5+sin(t)*r*.575,z];

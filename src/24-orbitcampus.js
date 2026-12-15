@@ -22,7 +22,7 @@ function orbitCampus(){
    prism(o.footprint,0,h,'#c47e5f',slate,4,round(h/4));
    prism(extrudeFoot(o.footprint,.34),h-.84,h+.26,ivory,'#dfdace',0,1,5,true);continue
   }
-  if(id===3)continue;
+  if(id===3||id===11||id===13)continue;
   if(id===2&&o.actualHeight===21.9){
    prism(o.footprint,0,21.9,'#b8b3a5','#aaa69e',1,5,5);
    continue
@@ -31,14 +31,10 @@ function orbitCampus(){
    prism(o.footprint,0,17.5,'#c07f51','#a9a5a3',1,4,5);
    circle(1085,807,19.26,17.44,18.54,ivory,'#c4bebb',0,1,40);continue
   }
-  if(o.badge==='东5行政楼'&&o.actualHeight===31){
-   prism(o.footprint,0,31,'#d1a587','#b09986',1,7,5);
-   const p=project(1361,1099,.741);
-   tile(p,28,1,33,23,0,28.43,glass,ivory,2,7);
-   tile(p,-5,0,32,4.67,31,32.46,stone,'#e2d8bb',0,1,5);continue
-  }
+  if(id===7&&o.actualHeight===31)continue;
   mesh.standard(o,id)
  }
+ orbitWestLibrary(mesh);orbitWestFirst(mesh);orbitAdmin(mesh,project(1361,1099,.741));
  // 东八围合舞池的长弧。门厅下留出贯通的空间，屋盖在圆孔两侧各自收边。
  mark(0);
  const steps=84;

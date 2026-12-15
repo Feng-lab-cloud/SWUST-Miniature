@@ -1,7 +1,8 @@
 // 入口细部沿用主图的校名石轮廓、拱窗和柱距。字样生成在本机图集的空白列。
 const orbitSigns=[
  {label:'西南科技大学',u:439,v:5,w:340,h:47,weight:46,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ad2922'},
- {label:'西南科技大学图书馆',u:490,v:5,w:208,h:20,weight:19,font:'"Microsoft YaHei"',ink:'#664425'}
+ {label:'西南科技大学图书馆',u:490,v:5,w:208,h:20,weight:19,font:'"Microsoft YaHei"',ink:'#664425'},
+ {label:'图 书 馆',u:487,v:238,w:135,h:22,weight:22,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ac2920'}
 ];
 function orbitLettering(ctx){
  for(const {label,u,v,w,h,weight,font,ink} of orbitSigns){
