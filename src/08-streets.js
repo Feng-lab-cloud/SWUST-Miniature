@@ -74,9 +74,8 @@ function placeStreets(){
    if(glow)halo(x,y-2,5,'#ffba54')
   })
  }
- // 操场球门、角旗及高杆灯。
- for(let [x,y,r,w,d] of [[866,576,-.78,86,42],[1914,1006,-.72,91,45],[1085,691,-.94,62,40]]){
-  const p=project(x,y,r);
+ // 操场高杆灯。
+ for(const {p,w,d} of sportsFields){
   for(let a of [-1,1])for(let b of [-1,1]){
    let [X,Y]=p(a*(w-15),b*(d+3));
    item(X,Y-10,12,23,()=>{

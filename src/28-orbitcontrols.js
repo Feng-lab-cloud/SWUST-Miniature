@@ -57,7 +57,7 @@ function stepOrbitTween(t){
 function orbitFocus(i,x,y){
  if(!orbit.active||!orbit.pose)return [x,y];
  const pin=orbit.scene?.pins.get(i);
- if(!pin||[0,1,6,8,15,16,17,19,25].includes(i))return [x,y];
+ if(!pin||[0,1,4,6,8,15,16,17,19,25,clinicStepsIndex].includes(i))return [x,y];
  const p=orbit.pose;
  const up=pin.h*.48*p.c/(p.s*AXIS_Z);
  return [pin.x-p.b*up,pin.y-p.a*up*AXIS_Y]

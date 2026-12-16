@@ -37,8 +37,8 @@ const sites=[
  ['四海湖心岛',1254,921,1.68,1241,914],
  ['逸夫图书馆',1566,979,1.59,1610,957],
  ['东区体育馆',1968,1021,1.58,1992,1022],
- ['五洲苑',1158,628,1.56,1165,635],
- ['龙山体育场',817,554,1.25,866,576],
+ ['五洲苑',1165,642,2.83,1166,641],
+ ['龙山体育场',866,576,2.07,866,576],
  ['科大花园',724,1043,1.17,714,1018],
  ['东5行政楼',1368,1085,1.77,1367,1077],
  ['东苑宿舍区',1436,766,1.23,1408,772],
@@ -65,8 +65,9 @@ const sites=[
  ['校医院',1009,544,2.48,1007,542],
  ...addedSites.map(a=>a.slice(0,6))
 ];
-const annexStart=sites.length-annexSites.length,stairStart=annexStart-stairSites.length,tourTotal=stairStart-residentialSites.length;
-const stairSite=i=>i>=stairStart&&i<annexStart;
+const practiceIndex=sites.length-centralSites.length,clinicStepsIndex=practiceIndex+1;
+const annexStart=practiceIndex-annexSites.length,stairStart=annexStart-stairSites.length,tourTotal=stairStart-residentialSites.length;
+const stairSite=i=>i>=stairStart&&i<annexStart||i===clinicStepsIndex;
 // 这里的说明只列出能由校图、现场指路牌或校方照片辨认的特征。
 // 用正式名称作为索引。游览顺序和旧存档中的出发地点编号相互兼容。
 const placeNotes={
@@ -74,8 +75,8 @@ const placeNotes={
  '四海湖心岛':['湖景','小岛在东8楼前的四海湖中，默认步行至湖岸。'],
  '逸夫图书馆':['图书馆','从九洲湖边登上宽台阶，入口上方是扇形玻璃窗。圆盘形屋盖下能看见两层环廊。'],
  '东区体育馆':['体育','弧形屋面两端翘起，长边与跑道平行。沿两侧草坡之间的台阶可以看到入口拱窗。'],
- '五洲苑':['食堂','原学生七食堂，几道弧形屋面围绕中间直廊展开。'],
- '龙山体育场':['体育','西区的田径场，跑道旁是球场和游泳池。'],
+ '五洲苑':['食堂','原学生七食堂，两片弧形餐厅夹着露天平台。由中区球场上台阶，沿花池可走到宿舍一侧的弧形广场。'],
+ '龙山体育场':['体育','西区田径场。红色环道围住条纹草坪，球门后还有横向小场。往校医院方向可到龙山长阶。'],
  '科大花园':['住宅','住宅沿弯曲的街巷成组排列。'],
  '东5行政楼':['行政','从旗杆旁转到主楼和弧形裙楼之间，能看见圆弧玻璃转角、雨棚和两列苏铁。'],
  '东苑宿舍区':['住宿','宿舍围绕内院布置，楼间以连廊相接。'],
@@ -99,7 +100,7 @@ const placeNotes={
  '龙山苑':['食堂','原学生二食堂，在西区图书馆旁。'],
  '西2教学楼':['教学','西1与西区图书馆之间，中央有天井。'],
  '西4楼':['西区','靠近龙山苑，几段短楼翼相连。'],
- '校医院':['校内服务','位于龙山体育场与五洲苑之间。'],
+ '校医院':['校内服务','门诊楼面朝龙山体育场一侧的路口，旁边的龙山长阶下通东苑和五洲苑。'],
  ...Object.fromEntries(addedSites.map(a=>[a[0],a.slice(8,10)]))
 };
 function siteInfo(i){
@@ -162,7 +163,7 @@ function displayUi(t,l){
    let [a,b]=orbitSpot(i,u,v);
    a*=cw/view.width;b*=ch/view.height;
    let nearMe=roam.active&&abs(a-selfX*cw/view.width)<95&&abs(b-selfY*ch/view.height+36)<70;
-   let available=!nearMe&&(i<tourTotal||stairSite(i)||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
+   let available=!nearMe&&(i<tourTotal||stairSite(i)||i===practiceIndex||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
    if(label.hidden===available)label.hidden=!available;
    if(available){label.style.left=round(a)+'px';label.style.top=round(b)+'px';used.push([a,b])}
   })
@@ -412,13 +413,13 @@ for(const kind of placeKinds){
 }
 function filterPlaces(){
  const raw=normalizePlace($('placeQuery').value);
- const q=/^(龙山苑|第?2食堂|第?2餐厅)(台阶|阶梯)$/.test(raw)?'台阶路口':/^(东6|东7|东6东7)(台阶|阶梯)$/.test(raw)?'东门叠水台阶':raw;
+ const q=/^(校?医院|龙山|中区|五洲苑|7食堂)(楼梯|台阶|阶梯|长阶)$/.test(raw)?'龙山长阶':/^(龙山苑|第?2食堂|第?2餐厅)(台阶|阶梯)$/.test(raw)?'台阶路口':/^(东6|东7|东6东7)(台阶|阶梯)$/.test(raw)?'东门叠水台阶':raw;
  let total=0,match=-1;
  [...$('kinds').children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===kindFilter)));
  [...$('places').children].forEach((button,i)=>{
   const {tab,words}=placeTerms[i];
   // 单独输入东二、东三、东四时沿用原先的主楼快捷入口。
-  const matchMain=i<annexStart||!/^东[234]$/.test(q);
+  const matchMain=(i<annexStart||!/^东[234]$/.test(q))&&(i!==clinicStepsIndex||!/^校?医院$/.test(q));
   const ok=matchMain&&(kindFilter==='全部'||tab===kindFilter)&&(!q||words.some(n=>matchesPlace(n,q))||matchesPlace(normalizePlace(button.lastChild.textContent),q));
   button.hidden=!ok;if(ok){total++;match=i}
  });

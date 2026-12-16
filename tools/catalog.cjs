@@ -7,13 +7,13 @@ function block(name,start,end){
  return source.slice(a,b)
 }
 // 直接复用页面中的编号、观察方向、时段及编解码，避免维护第二份对应表。
-const {sites,placeNotes,tourTotal,stairSites,annexSites,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}=new Function([
+const {sites,placeNotes,tourTotal,stairSite,annexSites,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}=new Function([
  read('06-districts'),read('11-catalog'),block('11-controls','const sites=','function siteInfo('),
  block('11-moments','const timesOfDay=','function phaseMinutes('),
  block('12-study','const studies=','function studyProjection('),
  block('12-study','const roomAngles=',',angleNames=')+';',
  'const season=0;',block('13-share','const stepPages=','let pendingScene='),
- 'return {sites,placeNotes,tourTotal,stairSites,annexSites,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}'
+ 'return {sites,placeNotes,tourTotal,stairSite,annexSites,timesOfDay,studies,roomAngles,encodeStudy,parseStudy}'
 ].join('\n'))()
 assert.equal(sites.length,new Set(sites.map(([n])=>n)).size)
 assert.equal(Object.keys(placeNotes).length,sites.length)
@@ -51,4 +51,4 @@ function exportRows(name,rows){
 exportRows('西科校园-地点索引.csv',table)
 exportRows('西科校园-近看视角.csv',closeups)
 console.log(studies.length,'处近看',timesOfDay.length,'个时段',unique.size,'个有效视角码')
-console.log(sites.length,'地点',tourTotal,'个巡游地标',table.filter(a=>a[2]==='宿舍'&&/\d/.test(a[1])).length,'栋分楼号宿舍',stairSites.length,'处台阶',annexSites.length,'座附楼',table.filter(a=>a[2]==='食堂').length,'个食堂旧称')
+console.log(sites.length,'地点',tourTotal,'个巡游地标',table.filter(a=>a[2]==='宿舍'&&/\d/.test(a[1])).length,'栋分楼号宿舍',sites.filter((_,i)=>stairSite(i)).length,'处台阶',annexSites.length,'座附楼',table.filter(a=>a[2]==='食堂').length,'个食堂旧称')

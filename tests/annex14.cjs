@@ -17,7 +17,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const fail=await ev(()=>{
     createWalkMap();indexBuildings()
     const issues=[]
-    if(stairStart!==93||annexStart!==95||sites.length!==98||studies.length!==18||tourTotal!==49)issues.push('index')
+    if(stairStart!==93||annexStart!==95||sites.length!==100||studies.length!==18||tourTotal!==49)issues.push('index')
     for(const [key,id] of [['steps',93],['cascade',94],['dance',15],['east6',23],['east7',24],['look-2',2]]){
      if(parseStudy('#'+key)?.id!==id)issues.push(key)
     }

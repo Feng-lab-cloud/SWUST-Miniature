@@ -1,6 +1,6 @@
 // 立体地图用原图的平面坐标。高度为第三维，屏幕上的竖线在任意方位仍然竖直。
 // 模型和软件绘图共用面片与点选轮廓。窗格按每段墙的实际长度分布。
-const AXIS_Y=.578,AXIS_Z=Math.sqrt(1-AXIS_Y**2);
+
 function orbitArea(poly){
  let sum=0;
  for(let i=0,j=poly.length-1;i<poly.length;j=i++)sum+=poly[j][0]*poly[i][1]-poly[i][0]*poly[j][1];
@@ -66,7 +66,7 @@ function orbitMesh(){
  };
  const up=[0,0,1];
  let key=-1,seed0=1;
- function mark(id,seed=id+55,footing){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key,footing})}
+ function mark(id,seed=id+55,footing,elevation){key=id??-1;seed0=seed;groups.push({start:data.length,first:flat.length,id:key,footing,elevation})}
  function capture(base,lo,h){
   const [x,y]=orbitCenter(base),r=max(...base.map(a=>orbitLen(a,[x,y])));
   const q={base,x,y,r,lo,h,id:key};
@@ -106,7 +106,10 @@ function orbitMesh(){
   if(lo>.22)lid(base,lo,wall,0,true);
   let obj;
   if(!detail||key>=0&&h-lo>2.4)obj=capture(base,lo,h);
-  if(!detail||h-lo>=1.25)flat.push({...obj,base,h,lo,wall,roof,kind,floors,id:key});
+  if(!detail||h-lo>=1.25){
+   if(!obj){const [x,y]=orbitCenter(base);obj={x,y,r:max(...base.map(a=>orbitLen(a,[x,y])))}}
+   flat.push({...obj,base,h,lo,wall,roof,kind,floors,id:key})
+  }
   return base
  }
  function tile(p,u,v,w,d,lo,h,wall,roof=wall,kind=0,floors=1,top=0,detail=false){

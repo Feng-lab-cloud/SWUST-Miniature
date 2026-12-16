@@ -179,6 +179,18 @@ void main(){
    color*=.937+ .15*rnd(grain.xy+grain.zz*2.39);
   }
  }
+ if(tag==28.){
+  vec2 stepSize=fwidth(uv);
+  vec2 thread=abs(fract(uv+.5)-.5);
+  // 远处不足一个像素的网丝不要遮住球场。
+  if(min(stepSize.x,stepSize.y)>.47||all(greaterThan(thread,vec2(.032)+min(stepSize*.25,vec2(.083)))))discard;
+ }
+ if(tag==29.&&look){
+  vec2 mat=loc.xy*vec2(1.,1./.578);
+  float fade=1.-smoothstep(.04,.47,length(fwidth(mat)));
+  float grain=rnd(floor(mat*14.))-.5;
+  color+=fade*(.095*grain+.071*(mistNoise(mat*.9)-.5));
+ }
  if(tag==8.||tag==11.||tag==17.){
   vec4 pixel=texture(atlas,uv);
   if(pixel.a<.34)discard;

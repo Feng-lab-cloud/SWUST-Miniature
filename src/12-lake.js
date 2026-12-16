@@ -31,6 +31,9 @@ function areaName(x,y){
  if(x<776&&y>583)return '西苑';
  if(x<810&&y<570)return '西区教学区';
  if(x<935&&y<526)return '北苑';
+ if(clinicContains(x,y,2))return '龙山长阶';
+ if(x>1021&&x<1151&&y>653&&y<727&&fieldContains(practicePitch,x,y,4))return '中区足球场';
+ if(x>=1108&&x<1222&&y>624&&y<667)return '五洲苑';
  if(x<976&&y<680)return '龙山体育场';
  if(x>=970&&x<1041&&y>=513&&y<=575)return '校医院附近';
  if(x<1018)return '西区山林';

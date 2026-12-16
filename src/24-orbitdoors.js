@@ -1,22 +1,30 @@
 // 入口细部沿用主图的校名石轮廓、拱窗和柱距。字样生成在本机图集的空白列。
 const orbitSigns=[
- {label:'西南科技大学',u:439,v:5,w:340,h:47,weight:46,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ad2922'},
+ {label:'西南科技大学',u:439,v:5,w:265,h:47,weight:42,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ad2922'},
  {label:'西南科技大学图书馆',u:490,v:5,w:208,h:20,weight:19,font:'"Microsoft YaHei"',ink:'#664425'},
- {label:'图 书 馆',u:487,v:238,w:135,h:22,weight:22,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ac2920'}
+ {label:'图 书 馆',u:487,v:238,w:135,h:22,weight:22,font:'"KaiTi","STKaiti","Microsoft YaHei"',ink:'#ac2920'},
+ {label:'五 洲 苑',u:438,v:277,w:100,h:25,weight:23,font:'"Microsoft YaHei"',ink:'#b53823'},
+ {label:'西南科技大学医院',u:467,v:274,w:108,h:17,weight:13,font:'"Microsoft YaHei"',ink:'#b12624',vertical:true}
 ];
 function orbitLettering(ctx){
- for(const {label,u,v,w,h,weight,font,ink} of orbitSigns){
+ for(const {label,u,v,w,h,weight,font,ink,vertical} of orbitSigns){
+  if(vertical){
+   ctx.save();ctx.font='bold '+weight+'px '+font+',sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;
+   [...label].forEach((ch,i)=>ctx.fillText(ch,u+h*.5,v+(i+.5)*w/label.length,h-1));
+   ctx.restore();continue
+  }
   ctx.save();ctx.translate(u+h*.5,v+w*.5);ctx.rotate(PI*.5);
   ctx.font='bold '+weight+'px '+font+',sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle=ink;ctx.fillText(label,0,0,w-5);ctx.restore()
  }
 }
 function stoneText(mesh,p,y,width,low,high,index){
- const {u,v,w,h}=orbitSigns[index];
+ const {u,v,w,h,vertical}=orbitSigns[index];
  const a=p(-width*.5,y),b=p(width*.5,y);
  for(const i of [0,1,2,0,2,3]){
   const s=i===1||i===2?1:0,t=i>=2?1:0;
-  mesh.send(s?b:a,t?high:low,[0,0,1],[1,1,1],(u+.5+(h-1)*t)/512,(v+.5+(w-1)*s)/512,17,index)
+  const sx=vertical?s:t,sy=vertical?1-t:s;
+  mesh.send(s?b:a,t?high:low,[0,0,1],[1,1,1],(u+.5+(h-1)*sx)/512,(v+.5+(w-1)*sy)/512,17,index)
  }
 }
 function orbitGateStone(mesh,p){

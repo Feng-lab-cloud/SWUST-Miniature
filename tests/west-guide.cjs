@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     })
    })
    if(width>600)console.log(JSON.stringify(survey))
-   assert(await page.evaluate(()=>sites.length===98&&startingSpots.length===98&&sites.every(([name])=>placeNotes[name]?.length===2)))
+   assert(await page.evaluate(()=>sites.length===100&&startingSpots.length===100&&sites.every(([name])=>placeNotes[name]?.length===2)))
    for(const [q,name] of [['二食堂','龙山苑'],['西二','西2教学楼'],['西４','西4楼'],['医院','校医院']]){
     await tap('#brand');await query(q)
     assert.equal(await page.locator('#places button:visible').count(),1)

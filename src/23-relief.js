@@ -1,6 +1,6 @@
 // 校图与地形共用同一平面。高度表以米为单位，几何高度沿斜投影竖轴。
 // 网格取自用户所给等高距 10 米的青义校区参考图，不能作为校方测绘、路线坡度或无障碍依据。
-const relief={on:false,lines:false,grid:null,unit:.85,cols:241,rows:321,base:470,cache:null};
+const relief={on:false,lines:false,grid:null,unit:zPerMetre,cols:241,rows:321,base:470,cache:null};
 function reliefGrid(){
  if(relief.grid)return relief.grid;
  const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -15,7 +15,63 @@ function reliefGrid(){
    grid[i++]=460+.4*value
   }
  }
+ levelDistrict(grid,cols,rows);
  return relief.grid=grid
+}
+// 在高程格网内一次性整平跑道、草坪及相邻平台。缓坡过渡保留在场外，
+// 不让原 DEM 的树冠起伏把一块球场掰成几段坡地。
+function levelDistrict(grid,nx,ny){
+ const dx=W/(nx-1),dy=H/(ny-1);
+ for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
+  const x=leftEdge+i*dx,y=j*dy;
+  if(!(x>666&&x<1324&&y>423&&y<809)&&!(x>1745&&x<2105&&y>897&&y<1116))continue;
+  let h=grid[k];
+  const shape=(target,d,apron,fade)=>{
+   if(d<apron+fade)h=lerp(h,target,slopeBlend(1-(d-apron)/fade))
+  };
+  if(x>925&&x<1308&&y>465&&y<761){
+   // 中区东苑的住宿楼在低处，医院和田径场之间是一块较高的平地。
+   const [a,b]=localXY(x,y,1127,589,-.073);
+   shape(clinicLow,hypot(max(0,abs(a)-73),max(0,abs(b)-46)),4,52);
+   const [u,v]=localXY(x,y,1008,553,-.754);
+   shape(clinicHigh,hypot(max(0,abs(u)-24),max(0,abs(v)-21)),15,58);
+   const [d,t]=clinicUV(x,y);
+   const offset=hypot(max(0,-d,d-clinicLength),max(0,abs(t)-6));
+   shape(terraceElevation(clinicRuns,d,false),offset,4,26);
+   const [s,f]=diningUV(x,y);
+   const r=hypot(s,f);
+   if(f>-36&&r<145){
+    // 上游宿舍街在二层，食堂两翼和面向球场的广场落在下一层。
+    const level=lerp(diningHigh,diningLow,slopeBlend((f-10)/23));
+    shape(level,hypot(max(0,abs(s)-55),max(0,-f,f-86)),7,33)
+   }
+  }
+  for(const field of sportsFields){
+   if(abs(x-field.x)>172||abs(y-field.y)>106)continue;
+   const [u,v]=field.local(x,y);
+   const distance=field.lanes?hypot(max(0,abs(u)-field.w+field.d),v)-field.d:
+    hypot(max(0,abs(u)-field.w),max(0,abs(v)-field.d));
+   shape(field.elevation,distance,10,field===practicePitch?24:32)
+  }
+  // 保留山塘水面及其相邻插值网格的原始标高。
+  const bank=hypot(max(0,abs(x-1094)-34),max(0,abs(y-512)-17)/AXIS_Y);
+  grid[k]=lerp(grid[k],h,slopeBlend(bank/18))
+ }
+}
+// 楼梯踏步在粗网格上方单独求交。侧边过渡只影响土坡，不改变梯段本身的坡度。
+function clinicGround(x,y,h){
+ const [u,v]=clinicUV(x,y);
+ const distance=max(0,-u,u-clinicLength,abs(v)-4.15);
+ if(distance>=6.8)return h;
+ return lerp(h,stepZ(clinicRuns,u),slopeBlend(1-distance/6.8))
+}
+function diningGround(x,y,h){
+ const [u,v]=diningUV(x,y);
+ const r=hypot(u,v);
+ const apron=hypot(max(0,abs(u)-54),max(0,5-v,v-96));
+ if(apron>13)return h;
+ const level=diningLow+(diningHigh-diningLow)*slopeBlend((19-r)/9);
+ return lerp(h,level,slopeBlend(1-apron/13))
 }
 function altitude(x,y){
  const g=reliefGrid(),w=relief.cols,h=relief.rows;
@@ -28,6 +84,8 @@ function altitude(x,y){
 function landZ(x,y){
  if(!relief.on)return 0;
  let h=altitude(x,y);
+ if(x>980&&x<1066&&y>559&&y<623)h=clinicGround(x,y,h);
+ if(x>1090&&x<1246&&y>598&&y<687)h=diningGround(x,y,h);
  // 林间阶梯沿山体已有约 19 个模型高度单位的起伏。台阶下方扣掉坡高，保留两边的山坡。
  if(x>784&&x<916&&y>598&&y<708){
   const [u,v]=localXY(x,y,827.5,641.5,hillAxis);
@@ -39,6 +97,11 @@ function landZ(x,y){
 function floorZ(x,y){return landZ(x,y)+surfaceHeight(x,y)}
 function groundVertex(x,y){
  const z=landZ(x,y);
+ if(x>985&&x<1067&&y>561&&y<624){
+  const [u,v]=clinicUV(x,y);
+  // 预留踏步厚度，消除稀疏地形三角面穿过密集踏鼻的现象。
+  return z-.85*slopeBlend(min((u+9)/12,(74-u)/10,(12.5-abs(v))/7))
+ }
  if(x>784&&x<916&&y>598&&y<708)return z+max(0,surfaceHeight(x,y)-1.08);
  return z
 }
@@ -101,7 +164,8 @@ function raisedCampus(m){
   const parts=m.flat.slice(first,last);
   const main=parts.filter(q=>q.h-q.lo>=3.7&&q.lo<=5);
   const pad=pads.get(span[k].footing);
-  let base=pad?.area?pad.z/pad.area:null;
+  const anchored=span[k].elevation;
+  let base=anchored!=null?(anchored-relief.base)*relief.unit:pad?.area?pad.z/pad.area:null;
   if(base==null&&main.length&&id!==stairStart&&id!==stairStart+1&&id!==15){
    let l=Infinity,r=-Infinity,u=Infinity,v=-Infinity,z=0,n=0;
    for(const q of main){
@@ -114,12 +178,12 @@ function raisedCampus(m){
   for(let t=start;t<end;t+=orbitStride){
    const floor=landZ(data[t],data[t+1]),z=data[t+2];
    // 只有落地边下探，窗顶、檐口、女儿墙和屋脊共用刚性高度。
-   data[t+2]+=base==null?floor:z<=.01&&z>=-.12?min(floor,base)-.29:base
+   data[t+2]+=base==null?floor:anchored==null&&z<=.01&&z>=-.12?min(floor,base)-.29:base
   }
   for(const p of parts){
    const f=base??landZ(p.x,p.y);
    const q={...p,lo:p.lo+f,h:p.h+f};
-   if(p.lo<.1&&p.h>2)q.lo=min(q.lo,...p.base.map(a=>landZ(...a)))-.32;
+   if(anchored==null&&p.lo<.1&&p.h>2)q.lo=min(q.lo,...p.base.map(a=>landZ(...a)))-.32;
    offsets.set(p,q);side.push(q)
   }
  }

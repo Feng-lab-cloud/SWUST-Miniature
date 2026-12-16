@@ -89,21 +89,16 @@ function drawDeck(x,y,r,len,w){
   for(let z of [-w/2,w/2]){rect(-len/2,z,len,1,'#9d8d73');rect(-len/2,z-.7,len,.75,'#fff2d3');for(let i=-len/2;i<=len/2;i+=3)rect(i,z-1.7,.7,2,'#fff4d1')}
   c.restore()
 }
-function sports(x,y,r,rx,ry,type='track'){
- const project=(u,v)=>[x+u*cos(r)-v*sin(r),y+.60*(u*sin(r)+v*cos(r))];
+function sports(x,y,r,rx,ry,type){
+ const p=project(x,y,r);
  const a=rx,b=ry;
- let bounds=[project(-a,-b),project(a,-b),project(a,b),project(-a,b)];occupied.push(bounds);
- const guide=({866:'龙山体育场',1914:'东区运动场',804:'西区游泳池',1774:'东区游泳池',786:'西区网球场',728:'西区网球场',768:'西区网球场'})[x];
+ const bounds=polygonAt(p,2*a,2*b);occupied.push(bounds);
+ const guide=({804:'西区游泳池',1774:'东区游泳池',786:'西区网球场',728:'西区网球场',768:'西区网球场'})[x];
  if(guide)attachOutline(guide,bounds,0,-1);
  ground(x,y,a+b,a+b,()=>{
-  local(x,y,r,1,.60,()=>{
+  local(x,y,r,1,AXIS_Y,()=>{
    rect(-a-2,-b-2,2*a+4,2*b+4,'#ded3b6');
-   if(type==='track'){
-    function ring(i){c.beginPath();c.roundRect(-a+i,-b+i,2*(a-i),2*(b-i),b-i)}
-    ring(0);c.fillStyle='#cb5a43';c.fill();for(let i=1;i<10;i+=1.32){ring(i);c.strokeStyle='#ffcfad';c.lineWidth=.46;c.stroke()}
-    for(let i=0;i<8;i++)rect(a-b-i*1.2,b-10,.42,9,'#fff9e3');
-    ring(10);c.fillStyle='#69a651';c.fill();
-   }
+
    if(type==='pool'){
     rect(-a,-b,2*a,2*b,'#70d5df');
     for(let k=-b+3;k<b;k+=4){rect(-a,k,a*2,.5,'#236e9a');dash([[-a,k+1],[a,k+1]],.75,'#f6edb9',[3,1])}
@@ -123,24 +118,13 @@ function sports(x,y,r,rx,ry,type='track'){
     }
     return
    }
-   let fw=type==='track'?a-b*.68:a,fh=type==='track'?b-13:b;
-   rect(-fw,-fh,fw*2,fh*2,season===3?'#a7c99c':'#89c25c');for(let i=0;i<6;i++)rect(-fw+fw*i/3,-fh,fw/6,fh*2,season===3?'#95bb93':'#7bb657');
-   rect(-fw,-fh,fw*2,fh*2,pattern(noiseCanvas,.43));fw-=1;fh-=1;
-   c.strokeStyle='#fffbe1da';c.lineWidth=.63;c.strokeRect(-fw,-fh,fw*2,fh*2);
-   for(let f of [-1,1]){c.strokeRect(f*fw,-fh*.45,-f*fw*.28,fh*.9);c.strokeRect(f*fw,-fh*.21,-f*fw*.12,fh*.42);c.strokeRect(f*fw,-fh*.12,2*f,fh*.24)}
-   c.beginPath();c.arc(0,0,fh*.25,0,TAU);c.stroke();line([[0,-fh],[0,fh]],.55,'#fffbe1');
+
   })
  });
- if(type==='track'||type==='field')for(let dir of [-1,1]){
-  let fw=type==='track'?a-b*.68:a,fh=type==='track'?b-13:b;
-  let [x1,y1]=project(dir*(fw-1),-fh*.12),[x2,y2]=project(dir*(fw-1),fh*.12);
-  item((x1+x2)/2,(y1+y2)/2,10,10,()=>{line([[x1,y1],[x1,y1-3.2],[x2,y2-3.2],[x2,y2]],.72,'#fffee9');line([[x1,y1-1],[x2,y2-1]],.35,'#ffffffc7')})
- }
+
 }
 function sportsPlan(){
- sports(866,576,-.78,86,42);
- sports(1914,1006,-.72,91,45);
- sports(1085,691,-.94,62,40,'field');
+ for(const field of sportsFields)pitchGround(field);
  sports(786,514,-.76,28,19,'tennis');
  sports(804,537,-.8,28,18,'pool');
  sports(1774,831,-.73,25,16,'pool');

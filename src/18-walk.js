@@ -166,7 +166,7 @@ function moveSteps(dt){
  let fast=roam.run||roam.keys.has('shift'),budget=walkPace(fast)*dt*(manual?min(1,input):1);
  if(manual){
   [dx,dy]=panDelta(dx,dy);
-  let proj=hypot(dx,dy/.73);
+  let proj=groundDistance(dx,dy);
   while(budget>.00001){
    let part=min(.44,budget);budget-=part;
    if(!shiftPlayer(dx*part/proj,dy*part/proj,true))break
@@ -174,7 +174,7 @@ function moveSteps(dt){
  }else if(roam.goal&&!roam.search){
   roam.remaining=max(0,roam.remaining-budget);showTrailProgress(1-roam.remaining/max(.01,roam.distance));
   while(budget>.00001&&roam.next<roam.route.length){
-   let [a,b]=roam.route[roam.next],rx=a-roam.x,ry=b-roam.y,d=hypot(rx,ry/.73);
+   let [a,b]=roam.route[roam.next],rx=a-roam.x,ry=b-roam.y,d=groundDistance(rx,ry);
    if(d<=budget+1e-7){
     budget-=d;roam.x=a;roam.y=b;roam.next++;
    }else{
@@ -186,7 +186,7 @@ function moveSteps(dt){
    if(title)announceArrival(title)
   }
  }
- const sx=roam.x-beforeX,sy=roam.y-beforeY,d=hypot(sx,sy/.73),moved=d>.0001;
+ const sx=roam.x-beforeX,sy=roam.y-beforeY,d=groundDistance(sx,sy),moved=d>.0001;
  if(moved){
   roam.stall=0;roam.steps+=d;
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);

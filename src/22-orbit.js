@@ -189,6 +189,9 @@ function orbitSpot(i,u,v){
  if(i===16)return openOrbitSpot(i,[[470,714],[470,712],[472,714],[468,712]]);
  if(i===stairStart)return openOrbitSpot(i,[[42,8],[42,-8],[22,8],[63,-8],[-3,0]].map(([d,v])=>[...hillP(d,v),hillsideLevel(d,v)+.02]));
  if(i===stairStart+1)return openOrbitSpot(i,[0,13,-13,20,-20].map(v=>[...axisPool(0,v),gateRise+.02]));
+ if(i===clinicStepsIndex)return openOrbitSpot(i,[33,22,42,5,60].map(d=>[...clinicStair(d,0),.11]));
+ if(i===practiceIndex)return openOrbitSpot(i,[[1085,691],[1086,691],[1084,692]]);
+ if(i===4)return openOrbitSpot(i,[-.34,.36,.54,-.55].map(t=>[...diningArc(t,64),8.15]));
  if(i===0)return mapPoint(...eightPlan(.475,.53),19.55);
  if(i===15)return mapPoint(1186,866.5,-6.42);
  const pin=orbit.scene?.pins.get(i);

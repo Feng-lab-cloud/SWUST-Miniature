@@ -163,7 +163,7 @@ function openCloset(){
  spawn.add(new Option('当前画面附近','center'));
  let group;
  for(const [i,[name]] of sites.entries()){
-  const title=i<tourTotal?'校园地标':stairSite(i)?'校园台阶':i>=annexStart?'东区附楼':name.slice(0,2)+'宿舍';
+  const title=i<tourTotal?'校园地标':stairSite(i)?'校园台阶':i===practiceIndex?'中区场地':i>=annexStart?'东区附楼':name.slice(0,2)+'宿舍';
   if(group?.label!==title){group=document.createElement('optgroup');group.label=title;spawn.append(group)}
   group.append(new Option(walkLabel(i),String(i)));
   if(i===1&&!bridgeOn)group.append(new Option('四海湖心岛（虚构栈桥）','islet'))

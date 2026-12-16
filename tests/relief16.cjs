@@ -86,7 +86,7 @@ async function verify(browser){
   return {count,failed,stairs}
  })
  console.log('Terrain site picks',picking)
- assert.equal(picking.count,784);assert.deepEqual(picking.failed,[]);assert.deepEqual(picking.stairs,[])
+ assert.equal(picking.count,800);assert.deepEqual(picking.failed,[]);assert.deepEqual(picking.stairs,[])
  await ev(()=>{cam.overall=true;configureOrbit(317.3,29)})
  await ready();await shot('hills')
  await p.keyboard.press('y');await ready()
@@ -121,7 +121,7 @@ async function verify(browser){
   return {count,lost,inside,closest}
  })
  console.log('Camera sweep',sweep)
- assert.equal(sweep.count,2352)
+ assert.equal(sweep.count,2400)
  assert.equal(sweep.lost,0);assert.equal(sweep.inside,0);assert.ok(sweep.closest>.57)
  await ev(()=>{enterWalk(hillP(5,9));enterFree(2,true);freeTurn(225-orbit.yaw,6)})
  await ready()
@@ -129,9 +129,9 @@ async function verify(browser){
  await p.keyboard.down('Shift');await p.keyboard.down('w')
  await p.waitForFunction(s=>roam.steps>s+25,start[1],{timeout:15000})
  await p.keyboard.up('w');await p.keyboard.up('Shift');await ready()
- const end=await ev(()=>[orbit.pose.z,roam.steps,$('terrainStat').textContent,orbit.pose.z-floorZ(roam.x,roam.y)])
+ const end=await ev(()=>[orbit.pose.z,roam.steps,$('terrainStat').textContent,(orbit.pose.z-floorZ(roam.x,roam.y))/zPerMetre])
  console.log('Walk down steps',start,end)
- assert.ok(start[0]>end[0]+2.5&&start[2]!==end[2]&&Math.abs(end[3]-4.45)<1e-5)
+ assert.ok(start[0]>end[0]+2.5&&start[2]!==end[2]&&Math.abs(end[3]-1.62)<1e-5)
  await shot('steps')
  await p.close()
 }

@@ -5,7 +5,7 @@ function onIsland(x,y){return hitCtx.isPointInPath(path(islet),x,y,'evenodd')}
 function walkLabel(i){return i===1&&!bridgeOn?'四海湖观景台':sites[i][0]}
 // 每处落脚点同时检查脚下可通行性与站立角色在画面里的投影，避免小人落在屋顶。
 const startingSpots=[
- [1151,844],shoreStart,[1581,1009],[1938,1072],[1171,666],[858,578],
+ [1151,844],shoreStart,[1581,1009],[1938,1072],[1169,670],[858,578],
  [775,1032],[1424,1088],[1427,768],[829,559],[1736,1180],[604,565],
  [1472,993],[628,491],[1650,887],[1186,866.5],[388,733],[1175,345],
  [1565,1094],[1504,1043],[1454,1003],[1417,1005],[1393,1056],[1571,1153],[1667,1127],[1914,1006],
@@ -22,6 +22,38 @@ function switchBridge(enable){
 }
 function ensureBlocks(){
  if(!buildings.length){sportsPlan();campusBlocks()}
+}
+// 新增的直阶、庭院、平台和小球场都参与通行栅格，护栏在路口实留开口。
+function centralWalkways(g,route,wall,open){
+ const p=diningPlan,q=clinicStair,P=practicePitch.p;
+ const pave=(poly,ink=route)=>polygon(poly,ink,null,0,g);
+ const fence=(a,b,w=.96)=>line([a,b],w,wall,g);
+ pave(polygonAt(q,74,8.12,0,34));
+ for(const v of [-3.86,3.86])fence(q(.85,v),q(65.4,v),1.3);
+ pave(polygonAt(P,90,73),open);
+ for(const k of [-1,1]){
+  pave(polygonAt(P,9,18,0,0,k*38));
+  pave(polygonAt(P,19,9,0,k*45,6))
+ }
+ practiceRails((a,b)=>fence(a,b,1.43));
+ for(const t of footballCourts(practicePitch))for(const s of [-1,1]){
+  const goal=k=>pitchPoint(practicePitch,...courtPoint(t,s*(t.w*.5+.52),k));
+  fence(goal(-1.5),goal(1.5),.84)
+ }
+ pave(diningBand(-.9,.9,36,10),open);
+ pave(bridgePlan(26,82));
+ pave(polygonAt(p,12.3,19,0,3.3,90.4));
+ line([p(2.8,9),p(2.8,81),p(3.3,98)],4.25,route,g);
+ for(let s of [-1,1]){
+  fence(p(s*bridgeHalfWidth(34),34),p(s*bridgeHalfWidth(82),82),1.15);
+  fence(p(s*bridgeHalfWidth(82),82),p(3.3+s*5.55,82));
+  fence(p(3.3+s*5.55,82),p(3.3+s*5.55,94.6),1.15);
+  line(range(.16,.9,19,t=>diningArc(t*s,36)),1.25,wall,g);
+  fence(diningArc(.9*s,18),diningArc(.9*s,36))
+ }
+ for(const a of plazaTrees)oval(...diningArc(a,26.5),1.75,1.16,wall,0,g);
+ for(const v of deckBeds)pave(polygonAt(p,2.75,2.75,0,-2.25,v),wall);
+ pave(polygonAt(p,4.82,13,0,11.9,76),wall)
 }
 function createWalkMap(){
  if(navCells)return;
@@ -44,7 +76,7 @@ function createWalkMap(){
   line([[x-w,y-h],[x+w,y+h]],width-1.05,route,g)
  }
  for(let [x,y,r,w,d] of [[804,537,-.8,28,18],[1774,831,-.73,25,16]]){
-  const P=(u,v)=>[x+u*cos(r)-v*sin(r),y+.60*(u*sin(r)+v*cos(r))];
+  const P=(u,v)=>[x+u*cos(r)-v*sin(r),y+AXIS_Y*(u*sin(r)+v*cos(r))];
   polygon([P(-w,-d),P(w,-d),P(w,d),P(-w,d)],wall,wall,2,g)
  }
  // 临水广场有铺装台阶，靠水一线保留安全边界。
@@ -66,6 +98,7 @@ function createWalkMap(){
  for(let shape of poolMasks())polygon(shape,wall,wall,1,g);
  polygon(polygonAt(hillP,80,5.9,0,42,0),wall,wall,.57,g);
  polygon(polygonAt(axisPool,10.85,11.83),wall,wall,.67,g);
+ centralWalkways(g,route,wall,open);
  const wharf=project(1356,884,.67);
  polygon(polygonAt(wharf,29.8,3.25,0,14.5,-.7),route,null,0,g);
  polygon(polygonAt(wharf,13,9),open,null,0,g);

@@ -7,7 +7,7 @@ function orbitCampus(){
   if(!Array.isArray(o.footprint)||o.footprint.length<3)continue;
   const id=siteIndex.get(o.badge);
   mark(id,o.id,o.footing);
-  if(id===0&&o.footprint.length>90||id>=annexStart&&id<sites.length||id===18||id===10)continue;
+  if(id===4||id===29||id===0&&o.footprint.length>90||id>=annexStart&&id<practiceIndex||id===18||id===10)continue;
   if(!o.badge&&o.x>1223&&o.x<1233&&o.y>918&&o.y<932)continue;
   if(id===12||id===20||id===21||id===22){
    if(o.footprint.length===4)continue;
@@ -111,5 +111,8 @@ function orbitCampus(){
  }
  orbitLandmarks(mesh);
  orbitStairs(mesh);
+ orbitDining(mesh);
+ orbitHillQuarter(mesh);
+ orbitPitches(mesh);
  return mesh
 }

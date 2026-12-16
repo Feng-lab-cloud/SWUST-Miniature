@@ -75,7 +75,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await page.fill('#placeQuery','东苑二十五');assert.equal(await page.locator('#places button:visible').count(),1)
    await snap('dorm');assert(await ev(()=>!$('startFound').hidden))
    await tap('#startFound');assert.equal(await page.locator('#spawn').inputValue(),String(test.sites.indexOf('东苑25号楼')))
-   await page.keyboard.press('Escape');await tap('#brand');await tap('#kinds button:first-child');assert.equal(await page.locator('#places button:visible').count(),98)
+   await page.keyboard.press('Escape');await tap('#brand');await tap('#kinds button:first-child');assert.equal(await page.locator('#places button:visible').count(),100)
    assert(await ev(()=>$('tour').scrollWidth<=$('tour').clientWidth+1&&[...$('places').children].every(b=>b.scrollWidth<=b.clientWidth+1)))
    await tap('#tour [data-close]')
    await go('西9201实训车间');await snap('west')

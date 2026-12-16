@@ -27,19 +27,8 @@ function fieldDetails(){
   }
  }
  // 体育馆的立面、檐口和天窗由 eastGym 统一绘制。
- // 草坪剪纹，弧形跑道起点标识及夜间局部照明。
- for(let [x,y,r,w,h] of [[866,576,-.78,86,42],[1914,1006,-.72,91,45],[1085,691,-.94,62,40]]){
-  let p=(u,v)=>[x+u*cos(r)-v*sin(r),y+.60*(u*sin(r)+v*cos(r))];
-  if(x!==1085)ground(x,y,120,90,()=>{
-   local(x,y,r,1,.60,()=>{
-    let d=h-10,a=w-h;
-    for(let i of [-1,1]){
-     rect(i*a-5,-d-9,1.25,9,'#fff3da');
-     for(let k=1;k<7;k++)rect(i*a-7,-d-1.32*k,.7,.66,'#ffe6ac')
-    }
-    if(season===3){rect(-w+28,-h+12,2*w-56,2*h-24,'#cde3da77')}
-   })
-  });
+ // 夜间照明跟随校准后的跑道中心线。
+ for(const {x,y,p,w,d:h} of sportsFields){
   item(x,y,126,86,()=>{
    if(!glow)return;
    for(let a of [-1,1])for(let b of [-1,1])halo(...p(a*w*.48,b*h*.45),31,'#bba653',glow,.67)

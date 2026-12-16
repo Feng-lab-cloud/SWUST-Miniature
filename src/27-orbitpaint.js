@@ -77,15 +77,15 @@ function orbitActors(p,L){
   const pad=p.look?min(290,p.focal/max(.25,p.depth(x,y))):scale;
   return a>-w*pad&&a<view.width+w*pad&&b>-w*pad&&b<view.height+(w+16)*pad
  };
- function walk(x,y,a,angle,dir,t){
+ function walk(x,y,a,angle,dir,t,pad=0){
   if(!within(x,y))return;
   const r=hypot(x-roam.x,(y-roam.y)*1.34);
   const hello=roam.active&&roam.wave>0&&roam.responses<3&&!a.bike&&r>4&&r<35;
   if(hello)roam.responses++;
   const i=(a.bike?40:weather===1?20:hello?60:0)+(abs(sin(t*a.speed*2.7+a.start))>.54?10:0)+walkColors.indexOf(a.color);
   const flipped=(p.a*cos(angle)-p.b*sin(angle)/AXIS_Y)*dir<0;
-  const foot=surfaceHeight(x,y);
-  const size=reference?bodyScale*clamp(1.14*p.depth(x,y,foot)/reference):1;
+  const foot=surfaceHeight(x,y)+pad;
+  const size=reference?bodyScale*clamp(1.14*p.depth(x,y,foot)/reference):p.eye?planMetres(1.72)/pedestrianHeight:1;
   const d=p.look?hypot(p.cx-x,(p.cy-y)/AXIS_Y,(p.z-floorZ(x,y))/AXIS_Z):Infinity;
   if(p.look&&(!size||d<3.8||roam.active&&r<2.12))return;
   liveShadow(shade,x,y,foot,(a.bike?2.31:1.51)*size,3.32*size,L);
@@ -107,7 +107,12 @@ function orbitActors(p,L){
  function duck(x,y,angle,j){
   if(within(x,y))orbitSprite(live,x,y,.22,3.89,3.23,500,390+(j?18:0),12,10,p.a*cos(angle)-p.b*sin(angle)/AXIS_Y<0,11)
  }
- return {walk,drive,duck,data:live.data,shadow:shade.data}
+ function ball(x,y,t){
+  if(!within(x,y))return;
+  const r=p.look?.125:.46,h=.15+r+abs(sin(t*2))*.39;
+  live.circle(x,y,r,h-r,h+r,'#ebe9df','#fffdee',0,1,7)
+ }
+ return {walk,drive,duck,ball,data:live.data,shadow:shade.data}
 }
 // 主视图和导览始终共用一套相机投影。近景的高光、头像和天气最后合成。
 function paintOrbit(now){
@@ -129,7 +134,7 @@ function paintOrbit(now){
  if(orbit.imageKey!==key){
   const start=performance.now();
   const live=orbitActors(p,L);
-  if(scale>.74&&!cam.overall&&!flat)drawLife(simTime,L,live);
+  if(scale>.74&&!cam.overall&&!flat){drawLife(simTime,L,live);drawGames(simTime,L,live)}
   if(!flat){
    try{
     orbit.gpu.draw(p,L,live,quick);

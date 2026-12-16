@@ -21,6 +21,10 @@ function indexBuildings(){
  ellipse('东八舞池',1186,866.5,36,20.6,0,-2);
  attachOutline('台阶路口',[-1,1].flatMap(s=>range(s<0?-6:87,s<0?87:-6,30,d=>hillP(d,13.26*s,hillsideLevel(d,12)))),0,-2);
  attachOutline('东门叠水台阶',[-1,1].flatMap(s=>range(s<0?-59:64,s<0?64:-59,36,d=>axisPool(d,17.6*s,axisLevel(d,17.6)))),0,-2);
+ attachOutline('龙山长阶',polygonAt(clinicStair,66.4,8.16,0,33),0,-1);
+ attachOutline('五洲苑',bridgePlan(),0,-1);
+ attachOutline('五洲苑',polygonAt(diningPlan,11,14,0,3.3,89),0,-1);
+ attachOutline('五洲苑',diningBand(-.9,.9,36,19),0,-1);
  ellipse('科技之光',1550,1085,8,5.5,27,1099);
  attachOutline('东8楼',[...range(.39,.56,17,t=>eightPlan(t,0)),...range(.56,.39,17,t=>eightPlan(t,1))],eightHeight,852);
  buildingCells=new Map();
@@ -88,9 +92,18 @@ function inspectSite(a,b){
  clearTimeout(toastTimer);$('toast').hidden=true;
  $('buildingName').textContent=name;$('buildingKind').textContent=type;$('buildingNote').textContent=note;
  $('walkFrom').textContent=i===1?'从湖岸出发':'从这里出发';
- $('showFront').hidden=!studyPlaces.has(i);
- $('showFront').textContent=i===15||stairSite(i)?'看台阶':'看正面';
- $('showFront').onclick=()=>openStudy(i);
+ const central=new Map([[4,[338,31,3.35]],[5,[43,51,2.5]],[29,[322,28,3.51]],[practiceIndex,[40,62,3.3]],[clinicStepsIndex,[32,34,3.7]]]);
+ const angle=central.get(i);
+ $('showFront').hidden=!angle&&!studyPlaces.has(i);
+ $('showFront').textContent=angle?'看地势':i===15||stairSite(i)?'看台阶':'看正面';
+ $('showFront').onclick=()=>{
+  if(!angle)return openStudy(i);
+  if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
+  if(freeCam.mode)closeFree();
+  prepareTurn();setRelief(true);configureOrbit(angle[0],angle[1]);
+  const [,x,y]=sites[i];
+  travel(x,y,angle[2]*(innerHeight>innerWidth?.68:1));insetFocus=i
+ };
  $('circleBuilding').onclick=()=>beginOrbitReel(i);
  $('walkFrom').onclick=()=>startFromBuilding(i);
  $('seeBuilding').onclick=()=>approachSite(i);

@@ -148,6 +148,12 @@ function landscaping(){
  const at=(x,y)=>bits[4*(gridIndex(x,y))+3]===255?bits[4*(gridIndex(x,y))]:0;
  const density=new Uint8Array(W*H);
  function plant(x,y,r,kind,check=true){
+  if(clinicContains(x,y,4.7))return;
+  if(x>961&&x<1050&&y>520&&y<580){
+   const [u,v]=localXY(x,y,1008,553,-.754);
+   if(u>=-35&&u<=24&&abs(v)<19)return
+  }
+  if(x>1004&&x<1155&&y>643&&y<739&&fieldContains(practicePitch,x,y,1.61))return;
   if(x>1693&&x<1813&&y>1178-(x-1750)*.504&&y<1237-(x-1750)*.466)return;
   if(x>1221&&x<1238&&y>923&&y<943||x>1351&&x<1366&&y>881&&y<894)return;
   if(x>1716&&x<1790&&y>1188-(x-1750)*.45&&y<1223-(x-1750)*.45)return;let i=gridIndex(x,y);if(density[i]||check&&!at(x,y))return;

@@ -56,47 +56,7 @@ function keyBuildings(){
  // 主体育馆及看台
  placeModel('东区体育馆',27.6,eastGym);
  placeModel('东区运动场',7.3,eastFieldStructures);
- // 一座扇形餐厅及廊道。
- const F=(a,r,z=0)=>[1162+r*cos(a),623+r*.55*sin(a)-z];
- const fan=(s,e,r,d,z,h)=>[...range(s,e,24,a=>F(a,r,z)),...range(e,s,24,a=>F(a,d,h))];
- const diningStart=buildings.length;
- item(1162,639,70,44,()=>{
-  let s=.56,e=2.66;
-  for(let j=0;j<3;j++){
-   let r=64-j*13,z=9.34+j*2.48;
-   let front=fan(s,e,r,r,j*2,z);occlude(front);polygon(front,'#58717a');
-   for(let a=s;a<e;a+=.081){
-    let col=j===0&&abs(a-1.5)<.42?'#3c5451':'#dacdb2';
-    line([F(a,r,j*2),F(a,r,z)],.89,col);
-    line([F(a+.039,r,j*2),F(a+.039,r,z)],.27,'#c6ded9');
-    if(j===0&&round((a-s)/.081)%5===1){polygon(fan(a,a+.032,r,r,0,5.63),'#415b55');line([F(a,r,0),F(a,r,5.45)],.39,'#d7cbac')}
-   }
-   for(let h of [z-1.56,z-3.73,z-5.29])line(range(s,e,48,a=>F(a,r,h)),h===z-3.73?1.06:.37,h===z-3.73?'#f1e6c7':'#b9ceca');
-   polygon(fan(s,e,r+1,r-17,z,z),j%2?'#ddd2b7':'#f6e9d1');
-   polygon(fan(s,e,r-7,r-10,z,z),'#6d9fab');
-   for(let k=0;k<38;k++){
-    let a=lerp(s,e,k/38);
-    line([F(a,r-1,z),F(a,r-11,z)],.32,'#8b846c60');
-    if(k%2===0)line([F(a,r-7,z),F(a,r-10,z)],.48,'#f2ecd8');
-    if(glow&&k%3===0)polygon(fan(a,a+.047,r,r,z-.35,j*2+.32),'#ffcf7b',null,0,glow)
-   }
-   line(range(s,e,40,a=>F(a,r,z-.8)),.42,'#d4ac82');
-  }
-  const ridge=(u,v,z=0)=>[1161+u+v*.188,619+v*.89-z];
-  const cap=polygonAt(ridge,12.66,40.7,12.7,0,22.15);
-  let wall0=[ridge(-6.3,42.5),ridge(6.3,42.5),ridge(6.3,42.5,12.7),ridge(-6.3,42.5,12.7)];
-  polygon(wall0,'#47666b','#e8d7b9',.66);occlude(wall0);
-  for(let i=-5.7;i<=5.8;i+=1.65)line([ridge(i,42.5,0),ridge(i,42.5,12.55)],.37,'#e5ded0');
-  for(let i of [1.1,4.7,7.45,10.6])line([ridge(-6.3,42.5,i),ridge(6.3,42.5,i)],.51,'#e6e4cb');
-  polygon(cap,'#e8e2d4','#fff0cf',.65);occlude(cap);
-  for(let k=2.8;k<41;k+=3.6)line([ridge(-5.7,k,12.9),ridge(5.7,k,12.9)],.42,'#9f9581');
-  for(let v of [21,33]){polygon(polygonAt(ridge,7.45,6.8,13.1,0,v),'#82adb4','#526e78',.45);for(let a of [-1.93,0,1.93])line([ridge(a,v-3.2,13.36),ridge(a,v+3.2,13.36)],.37,'#efe7cc')}
-  polygon(polygonAt(ridge,15.42,3.82,5.1,0,44.1),'#e6dab6','#faf4d7',.4);
-  for(let u of [-7,7])line([ridge(u,45.1),ridge(u,45.1,5.14)],.8,'#e7d8b3');
-  if(quality>1){c.save();c.translate(...ridge(0,42.6,13.5));c.fillStyle='#a95221';c.font='bold 3.2px Microsoft YaHei,sans-serif';c.textAlign='center';c.fillText('五 洲 苑',0,0);c.restore()}
-  if(glow)halo(...ridge(0,42.52,3.1),7.5,'#fac469')
- },660,fan(.56,2.66,65,0,0,0),()=>polygon(fan(.56,2.66,68,1,-2,-2),'#5045535e'));
- markBuildings(diningStart,'五洲苑',14.24);
+ wuzhouCourt();
 }
 
 // 东八后方的橙色圆厅。银灰色挑檐压住一圈通气格栅。

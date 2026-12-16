@@ -47,7 +47,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
         clock+=1000*dt;frames++
         let move=walkPace(true)*dt
         while(move>.00001&&roam.next<route.length){
-         const [a,b]=route[roam.next],d=hypot(x-a,(y-b)/.73)
+         const [a,b]=route[roam.next],d=groundDistance(x-a,y-b)
          if(d<=move+1e-7){move-=d;x=a;y=b;roam.next++}
          else{x+=(a-x)*move/d;y+=(b-y)*move/d;move=0}
         }

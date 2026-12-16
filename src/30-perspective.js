@@ -3,7 +3,8 @@ const freeCam={
  mode:0,tilt:22,range:86,zoom:1,saved:null,anchor:null,
  touch:null,held:new Set(),face:null,returnTilt:22
 };
-const eyeHeight=4.45;
+// 第一人称按地面以上约 1.62 米取景，俯视图标的显示高度不参与计算。
+const eyeHeight=1.62*zPerMetre;
 function freeFocal(){
  // 竖屏保留足够的横向视野。横屏约为 62° 垂直视场。
  return min(view.height*.833,view.width*1.08)*(freeCam.mode===2?freeCam.zoom:1)
@@ -135,6 +136,8 @@ function freeHit(sx,sy){
  return {id:groundSite(u,v),x:u,y:v,h:surfaceHeight(u,v),wall:false}
 }
 function groundSite(x,y){
+ if(clinicContains(x,y,.3))return clinicStepsIndex;
+ if(x>1100&&x<1228&&y>615&&y<669&&onDiningDeck(...diningUV(x,y)))return 4;
  if(x>784&&x<916&&y>598&&y<708){
   const [d,v]=localXY(x,y,827.5,641.5,hillAxis);
   if(d>=-9&&d<=82.33&&abs(v)<=13.26)return stairStart

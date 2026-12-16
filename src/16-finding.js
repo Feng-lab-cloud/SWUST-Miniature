@@ -103,7 +103,7 @@ function computeTrail(){
    roam.search=null;
    if(res.value.length){roam.route=res.value;roam.next=0;
     let x=roam.x,y=roam.y,s=0;
-    for(let [a,b] of roam.route){s+=hypot(x-a,(y-b)/.73);x=a;y=b}
+    for(let [a,b] of roam.route){s+=groundDistance(x-a,y-b);x=a;y=b}
     roam.remaining=roam.distance=s;syncWalkerUI()}
    else{stopTrail();toast('这里没有可走的通道')}
    break

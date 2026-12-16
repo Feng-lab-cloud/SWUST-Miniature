@@ -29,6 +29,7 @@ function axisLevel(d,v){
  return z*clamp((lerp(31.6,24.7,clamp((a-13)/5))-t)/2.76)
 }
 function surfaceHeight(x,y){
+ if(x>1100&&x<1231&&y>610&&y<671)return diningSurface(...diningUV(x,y));
  if(x>620&&x<653&&y>475&&y<492){
   const [u,v]=localXY(x,y,641,478,.739);
   if(v>=8.94&&v<15.98&&abs(u-2)<12)return stepZ(labFlights,v)*clamp((12-abs(u-2))/.83)

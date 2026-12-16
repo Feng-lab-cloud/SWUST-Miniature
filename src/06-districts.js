@@ -380,11 +380,12 @@ function campusBlocks(){
  for(const [n,x,y,pal] of eastHomes)placeModel(eastRoomName(n),14.85,()=>pairedDorm(n,x,y,pal));
  for(const [n,a,theme] of eastCourts)placeModel(eastRoomName(n),14.2,()=>{
   const first=buildings.length;
-  for(let j=1;j<a.length;j++)wing(...a[j-1],...a[j],14,4,theme,'dorm',{h:14.2});
+  const floors=n>=22?6:5;
+  for(let j=1;j<a.length;j++)wing(...a[j-1],...a[j],14,floors,theme,'dorm',{h:floors*2.86+.6});
   commonFooting(first)
  });
  for(const [n,parts] of [[13,[[1038,643,.7,7],[1060,630,.76,4]]],[14,[[1097,614,1.2,7],[1142,608,1.36,4]]],[15,[[1196,608,-1.19,4]]]]){
-  placeModel(eastRoomName(n),15.7,()=>{for(const [x,y,r,t] of parts)block(x,y,37.8,18,5,r,t,'rib',{h:15.7})})
+  placeModel(eastRoomName(n),16.95,()=>{for(const [x,y,r,t] of parts)block(x,y,37.8,18,6,r,t,'rib',{h:16.95})})
  }
  placeModel('龙溪苑',10.75,longxiDining);
  placeModel('科大苑',13,kedayuan);
@@ -580,19 +581,18 @@ function campusClinic(){
   polygon(steps,season===3?'#ebebe8':'#d4bea9','#eee2ca',.53);
   for(let v=18;v<=23.2;v+=1.22){line([p(-8,v),p(6,v)],.79,'#987d70');line([p(-8,v+.35),p(6,v+.35)],.4,'#ffefd3')}
  });
- const col=['#f3debe','#b9a693','#d5bc93','#fff6db','#c6b597','#ad8867'];
+ const col=['#f1f0e8','#b2b6bc','#dadbdc','#fffdf4','#c9c7bc','#697989'];
  item(1008,547,47,34,()=>{
   facade(body[0],body[3],h,3,col,true,false,'rib',false);
   facade(body[3],body[2],h,3,col,false,true,'rib',false);
-  curtain(p(-5,15.52),p(3,15.52),.28,4,5,'#364f60','#b8c3bd',1);
-  roofBox(p,-1,17.5,3.83,13,5.7,.78,['#b09078','#8c7567','#f8e0b3']);
-  for(let j of [-6.7,4.7])line([p(j,19.4),p(j,19.4,4.1)],.62,'#e6cfaa');
-  civicRoof(p,0,0,43,31,h,'#d2bda0');
-  roofBox(p,-14,-8,h,6,5,1.8);
-  roofBox(p,14,-8,h,6,5,1.8);
-  if(quality>1.3){
-   roofBox(p,3,4,h,11,6,.45,['#b7a894','#837965','#6b8996']);
-   for(let u=-1;u<9;u+=2.12)line([p(u,1,h+.5),p(u,7,h+.5)],.34,'#e4e2c9')
-  }
+  const entry=(u,v,z=0)=>p(-v,u,z);
+  curtain(entry(-7,21.60),entry(3.35,21.60),.43,10.1,5,'#2e4b67','#bfced1',3);
+  for(let [x,w] of [[-7.54,1.45],[9.48,12.05]])roofBox(entry,x,21.2,0,w,2.4,h,['#edf0ed','#c4c4c4','#f5f2e9']);
+  roofBox(entry,-1.63,21.28,10.64,10.63,2.8,1.66);
+  roofBox(entry,-1.63,21.77,3.53,11.21,2.08,.62);
+  line([entry(7.34,22.49,2.97),entry(7.34,22.49,10.08)],.71,'#b64233');
+  for(let u=-17;u<=9;u+=4.4)line([p(u,15.54,8.46),p(u,15.54,11.66)],.46,'#eceee5');
+  civicRoof(p,0,0,43,31,h,'#c0b8ab');
+  roofBox(p,-14,-8,h,6,5,1.1);roofBox(p,10,-4,h,7,5,1.31)
  },569,body,()=>shadeGround(body,h))
 }

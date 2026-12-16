@@ -18,7 +18,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
    await page.click('#brand');await page.click('#walkTour');await page.waitForTimeout(200);assert(await ev(()=>!!tourHandle))
    await page.mouse.click(370,373);assert(await ev(()=>!tourHandle))
    await ev(()=>{minutes=955;changeWeather(0)})
-   for(let i of fallback?[0,10]:Array.from({length:98},(_,i)=>i)){
+   for(let i of fallback?[0,10]:Array.from({length:100},(_,i)=>i)){
     await ev(i=>jump(i,false),i);await settle()
     assert(await ev(()=>activeLayer.base.width>0&&activeLayer.season===season))
     assert(await ev(i=>$('miniZone').textContent===sites[i][0],i),'地点标题 '+i)

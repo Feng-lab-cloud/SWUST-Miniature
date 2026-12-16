@@ -163,7 +163,7 @@ function measureCampus(){
   assert.ok(result.passages>=6&&result.samples>500)
   assert.equal(result.trips,2*result.passages)
   assert.deepEqual(result.blocked,[])
-  assert.ok(result.arrivals>=98)
+  assert.ok(result.arrivals>=100)
   assert.deepEqual(result.unreachable,[])
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
