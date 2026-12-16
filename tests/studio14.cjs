@@ -1,5 +1,5 @@
 // 近看时段只影响局部场景。验证动线、截图、旧视角码、收藏与地图互不干扰。
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const dir='work/tests/';fs.mkdirSync(dir,{recursive:true})
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
@@ -88,7 +88,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await tap('#roomClose');await map()
    assert.deepEqual(await snapshot(),saved)
    assert(await ev(()=>studioBuffers.size===0&&!stagePlayer.frame))
-   await ev(()=>{if(panel)toggle()});await tap('#about');await tap('#pinGrid .sceneGo');await ready()
+   // #about 已搬进设置面板；收藏与分享面板改走主导航「收藏」，这是用户真实可见的入口。
+   await ev(()=>{if(panel)toggle()});await ui.nav(p,'favorites');await tap('#pinGrid .sceneGo');await ready()
    assert.equal(await ev(()=>encodeStudy()),code)
    assert(await ev(()=>roomView.h===3&&stagePlayer.type==='hill'))
    await p.reload();await ready();assert.equal(await ev(()=>encodeStudy()),code)

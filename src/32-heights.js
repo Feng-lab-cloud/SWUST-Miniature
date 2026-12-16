@@ -9,6 +9,24 @@ function setRelief(on,lines=false){
  orbit.imageKey='';orbit.controlKey='';dirty=true;redrawAt=0;
  updateRelief()
 }
+// 正交镜头的屏幕横向对应平面等距，透视镜头随景深变化，不能共用一根标尺。
+let mapScaleKey='';
+function updateMapScale(){
+ const box=$('mapScale'),hide=!!(freeCam.mode||roam.active||room.open||panel||tourHandle||transit);
+ if(box.hidden!==hide)box.hidden=hide;
+ if(hide||!worldWidth)return;
+ const px=view.clientWidth/worldWidth/metresPerUnit;
+ const limit=scaleBarLimit(view.clientWidth)/px,unit=10**floor(Math.log10(limit));
+ const metres=unit*(limit>=5*unit?5:limit>=2*unit?2:1),width=round(metres*px*10)/10;
+ // 与地形按钮同口径：都取可行走面 floorZ（含台阶、平台、舞池下沉），
+ // 否则同一视角下按钮报 466 米而标尺报 474 米。水平比例仍按平面距离算。
+ const height=relief.on&&!cam.overall&&hitCtx.isPointInPath(path(campus),cam.x,cam.y,'evenodd')?round(relief.base+floorZ(cam.x,cam.y)/relief.unit):0;
+ const key=[metres,width,height].join('/');
+ if(key===mapScaleKey)return;
+ mapScaleKey=key;
+ $('scaleLength').style.width=width+'px';$('scaleLength').textContent=metres+' 米';
+ $('scaleHeight').hidden=!height;$('scaleHeight').textContent=height?'中心海拔约 '+height+' 米':''
+}
 function updateRelief(){
  const on=relief.on,button=$('terrainToggle'),label=$('terrainLabel'),stat=$('terrainStat');
  const x=roam.active?roam.x:cam.x,y=roam.active?roam.y:cam.y;
@@ -27,6 +45,19 @@ function updateRelief(){
  document.body.classList.toggle('relief',on);
  document.body.classList.toggle('contours',relief.lines)
 }
+// 搜索结果里的楼群视角沿用当前季节与时间，按可用宽高保留五栋楼和梧桐苑。
+$('northOverview').onclick=()=>{
+ if(roam.active||room.open||closet.open||firstPaint)return;
+ if(freeCam.mode)closeFree();
+ stopOrbitReel(true);prepareTurn();orbit.planBack=null;orbit.ease=null;
+ const w=view.clientWidth,h=view.clientHeight;
+ const pixels=min(w/174,max(1.82,(h/2-113)/66));
+ const zoom=min(max(1.8,1.82*view.width/w/baseScale),pixels*view.width/w/baseScale);
+ if(!showNames)$('tags').click();
+ if(orbit.software){configureOrbit(null);toast('当前设备显示平面图，立体地形需要 WebGL 2')}
+ else{setRelief(true);configureOrbit(350,43)}
+ travel(855,313,zoom);view.focus({preventScroll:true})
+};
 function nextRelief(){
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
@@ -35,8 +66,12 @@ function nextRelief(){
  setRelief(mode>0,mode===2);
  // 第一次从原地图进入时展示全校。人物所在区域和已经调整好的取景保留。
  if(!orbit.active&&!roam.active){
-  cam.overall=true;cam.x=middleX;cam.y=723;
-  configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+  if(insetFocus>=0&&sites[insetFocus][0].startsWith('北苑')){
+   configureOrbit(332,43)
+  }else{
+   cam.overall=true;cam.x=middleX;cam.y=723;
+   configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+  }
  }else if(!orbit.active)configureOrbit(0,defaultPitch);
  else viewport();
  if(freeCam.saved){freeCam.saved.relief=relief.on;freeCam.saved.lines=relief.lines}

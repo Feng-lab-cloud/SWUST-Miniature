@@ -65,7 +65,14 @@ const centralSites=[
  ['中区足球场',1085,691,3.25,1085,691,1085,691,'体育','五洲苑前的六块小场，沿长边分成两排。穿过上端的围网入口就能到食堂广场。','五人制足球场 中区球场 中区操场 小足球场 小球场'],
  ['龙山长阶',1026,591,4.1,1025,590,1035.3,599.6,'景观','校医院旁的直阶，连接龙山体育场一侧的高台和东苑宿舍区。下阶后可往五洲苑走。','校医院长阶 龙山楼梯 中区楼梯 直阶 长楼梯']
 ];
-const addedSites=[...additions,...residentialSites,...stairSites,...annexSites,...centralSites];
+// 校图可辨楼体，但没有逐栋坐标。独立追加，保留原来 100 个地点的次序。
+const northNumberPending=n=>n===6||n===8;
+const northUpperSites=northUpperRows.map(([n,x,y,,,,a,b])=>{
+ const note=northNumberPending(n)?'楼号与位置均待核实。':'公示列有该楼号，位置为推定。';
+ return [northRoomName(n),x,y-8,3.55,x,y-15,a,b,'宿舍',note+(n===8?'图中暂放在梧桐苑一侧。':'图中暂放在梧桐苑旁的四栋长楼中。'),
+  `北苑${n} 北苑${n}栋 北区宿舍${n} 北苑公寓${n} 北苑宿舍${n}`]
+});
+const addedSites=[...additions,...residentialSites,...stairSites,...annexSites,...centralSites,...northUpperSites];
 
 // 落脚点独立于屋顶名称锚点，优先选靠近入口的平地并避开墙体和树干。
 const outdoorSpots={

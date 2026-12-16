@@ -12,12 +12,13 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const tap=sel=>phone?p.tap(sel):p.click(sel),ev=(f,arg)=>p.evaluate(f,arg)
    const map=()=>p.waitForFunction(()=>!room.open&&!transit&&overview&&!busy&&!dirty&&activeLayer&&!activeLayer.mini&&canDraw(activeLayer))
    const near=i=>p.waitForFunction(i=>room.open&&!roomFrame&&studies[roomView.k][0]===i,i)
+   await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
    await p.goto(pathToFileURL('index.html').href)
    await map()
    const fail=await ev(()=>{
     createWalkMap();indexBuildings()
     const issues=[]
-    if(stairStart!==93||annexStart!==95||sites.length!==100||studies.length!==18||tourTotal!==49)issues.push('index')
+    if(stairStart!==93||annexStart!==95||sites.length!==105||practiceIndex!==98||clinicStepsIndex!==99||studies.length!==18||tourTotal!==49)issues.push('index')
     for(const [key,id] of [['steps',93],['cascade',94],['dance',15],['east6',23],['east7',24],['look-2',2]]){
      if(parseStudy('#'+key)?.id!==id)issues.push(key)
     }
@@ -76,7 +77,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     const code='#annex'+n+'&h=5'
     assert.equal(await ev(()=>encodeStudy()),code)
     await tap('#roomClose');await map()
-    await tap('#about');await p.fill('#sceneCode',code);await tap('#openScene');await near(i)
+    await tap('#uxNav [data-uxact="favorites"]');await p.fill('#sceneCode',code);await tap('#openScene');await near(i)
     assert.equal(await ev(()=>encodeStudy()),code)
     await tap('#roomWalk')
     assert.equal(await p.inputValue('#spawn'),String(i))

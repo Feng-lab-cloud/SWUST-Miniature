@@ -90,6 +90,8 @@ function startTrail(x,y,title=''){
  stopInputs();stopTrail();
  roam.remaining=roam.distance=0;showTrailProgress(0);
  roam.goal=end;roam.goalTitle=title;
+ // 已经选好路线时，迟到的位置不能把本次寻路取消。
+ if(pendingImplicitSpot){pendingImplicitSpot=false;takeRoamPoint()}
  roam.search=planSteps([roam.x,roam.y],end);
  if(!roam.follow||cam.overall)centerWalker();
  dirty=true;syncWalkerUI()

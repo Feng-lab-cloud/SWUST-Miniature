@@ -42,19 +42,34 @@ function orbitView(){
  return {a,b,s,c,cx,cy,z,mx,my,bias,zoom,project,ground,flat,depth}
 }
 let borderSamples=null;
+function scaleBarLimit(width){return width<590?85:124}
 // 全校鸟瞰按控件之间的实际空隙构图。仅在视口或工具栏改变时测量一次。
 function orbitWindow(){
  const w=view.clientWidth,h=view.clientHeight,edge=w<660||h<505?7:13;
  const clean=document.body.classList.contains('clean');
- const key=[w,h,roam.active,!!roam.goal,clean,tourHandle,$('snap').hidden].join(',');
+ const key=[w,h,roam.active,!!roam.goal,clean,tourHandle,$('snap').hidden,document.documentElement.classList.contains('ux-host-embed')].join(',');
  if(orbit.fitArea?.key===key)return orbit.fitArea;
  document.body.classList.add('aerial');
  const rows=[];
  let left=edge,right=w-edge;
- const selector='header,#avatarLaunch,#controls,#orbitPad,#walkerBar,#walkRoute,#route,#tools,#utility,#dock,#stick,#actionPair,#show';
+ // 只给地图上实际显示的工具留空。新版主导航在桌面居上，在手机靠下。
+ const selector='body>header,#uxNav,#uxHelpBtn,#uxHintBar,#uxContext,#mapScale,#avatarLaunch,#controls,#orbitPad,#walkerBar,#walkRoute,#route,#tools,#utility,#dock,#stick,#actionPair,#show';
  for(const el of document.querySelectorAll(selector)){
+  // 设置面板是临时遮罩。用它里面的按钮构图会让同一视角码在关闭后得到不同缩放。
+  if(el.closest('#uxSettings'))continue;
   const r=el.getBoundingClientRect();
+  // 转场时标尺会暂时隐藏，旋转后刻度还会变长。预留单行标尺的最大宽度，避免拿上一帧反算缩放。
+  if(el.id==='mapScale'&&!clean&&!roam.active&&!tourHandle){
+   const style=getComputedStyle(el),px=k=>parseFloat(style[k])||0;
+   const x=w-px('right'),y=h-px('bottom');
+   const width=scaleBarLimit(w)+px('paddingLeft')+px('paddingRight')+px('borderLeftWidth')+px('borderRightWidth');
+   const height=px('lineHeight')+px('paddingTop')+px('paddingBottom')+px('borderTopWidth')+px('borderBottomWidth')+4;
+   rows.push({l:x-width-edge,r:x+edge,y:y-height-edge,top:false});
+   continue
+  }
+  // 漫游时打开设置只临时隐藏操作区，关闭后仍需给同一组控件留位置。
   if(!r.width||!r.height)continue;
+  if(getComputedStyle(el).visibility==='hidden'&&!(roam.active&&document.body.classList.contains('ux-settings-open')&&el.closest('#walkerBar,#walkRoute,#walkPad')))continue;
   const side=r.height>max(78,h*.19)&&r.width<w*.25;
   if(side&&r.left<=edge*3){left=max(left,r.right+edge);continue}
   if(side&&r.right>=w-edge*3){right=min(right,r.left-edge);continue}

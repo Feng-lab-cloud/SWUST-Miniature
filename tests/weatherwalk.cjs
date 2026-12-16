@@ -1,4 +1,4 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[]
@@ -16,17 +16,20 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  await page.selectOption('#spawn','15');await btn('#beginWalk');await ready()
  const meta=await ev(()=>{clearTimeout(toastTimer);$('toast').hidden=true;return [navStats,!!activeLayer.soil,!!fallback]});console.log('meta',meta)
  assert.ok(meta[0].trunks>1000&&meta[1])
- await btn('#plus');await ready();await btn('#plus');await ready()
+ // 漫游态主导航收起，ui.pick 自动改用 walkerBar 的「设置」按钮打开同一张面板；点完即关。
+ await ui.pick(page,'#plus');await ready();await ui.pick(page,'#plus');await ready()
  await page.keyboard.press('e');await wait(512);await snap('hi')
  console.log('nearby',await ev(()=>roam.responses))
- await btn('#weather');await btn('#weatherChoices button:nth-child(2)')
+ // 天气与季节都在设置面板里；ui.weather/ui.season 会核对 weather、season、#weatherName、aria-pressed，
+ // 并确认这次点选没有把视角带偏（漫游中相机跟随小人，小人此时静止，所以视角应当完全不变）。
+ await ui.weather(page,1)
  await wait(1200);await snap('rain')
  await page.keyboard.down('d');await wait(490);await snap('water');await page.keyboard.up('d')
  assert(await ev(()=>weather===1&&roam.prints.length>0))
- await btn('#weather');await btn('#weatherChoices button:nth-child(3)');await btn('#seasons button:nth-child(4)'); await ready()
+ await ui.weather(page,2);await ui.season(page,3); await ready()
  await page.keyboard.down('Shift');await page.keyboard.down('a');await wait(573);await page.keyboard.up('a');await page.keyboard.up('Shift');await snap('snow')
  assert(await ev(()=>weather===2&&roam.prints.length>0))
- await btn('#weather');await btn('#weatherChoices button:nth-child(1)');await btn('#seasons button:nth-child(1)'); await ready()
+ await ui.weather(page,0);await ui.season(page,0); await ready()
  await btn('#chooseGoal');await btn('#places button:nth-child(2)')
  // 重建后的下沉舞池到湖岸是开阔的铺装面。先测试到达，再选树冠下的步行路线。
  await page.waitForFunction(()=>!roam.goal&&roam.pct===100&&hypot(roam.x-siteSpot(1)[0],roam.y-siteSpot(1)[1])<1)

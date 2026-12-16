@@ -55,7 +55,10 @@ const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
  for(const name of names.split(',')){
   if(name==='walk'){
    await ev(()=>{if(roam.active)leaveWalk(true);changeWeather(0);minutes=1093;playTime(false)})
-   await p.click('#avatarLaunch');await p.selectOption('#spawn','15');await p.click('#beginWalk');await ready()
+   // 当前版从主导航进入角色，保留历史基准页的原入口。
+   const walkButton=await p.locator('#uxNav').count()?'#uxNav [data-uxact="walk"]':'#avatarLaunch'
+   await p.click(walkButton);await p.selectOption('#spawn','15');await p.click('#beginWalk');await ready()
+   assert.ok(await ev(()=>roam.active),'开始漫游后才能采样')
    await ev(()=>{roam.run=true;startTrail(...siteSpot(2),walkLabel(2));dirty=true})
   }else{
    await ev(name=>{

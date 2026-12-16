@@ -32,7 +32,7 @@ function syncWalkerUI(){
  $('walkRoute').hidden=!on||!roam.goal;
  if(on&&roam.goal)$('routeLabel').textContent=(roam.search?'规划路线…':(roam.goalTitle?'前往 '+roam.goalTitle:'正在前往所选位置'));
  $('myPin').hidden=!on||freeCam.mode===2;
- $('home').title=on?'回到小人身边':'回到四海湖畔';$('home').setAttribute('aria-label',$('home').title);
+ syncViewActions();
  $('tourHeading').textContent=on?'小人去哪里':'校园导览';
  $('chooseMode').hidden=!on;
  $('bridgeMode').hidden=!on;
@@ -66,7 +66,7 @@ function enterWalk(spot,keep=false){
  syncWalkerUI();
  view.focus({preventScroll:true});
  if(freeCam.mode){freeCam.face={dir:roam.face,yaw:orbit.yaw};freeStatus()}
- if(starting)toast(innerWidth<600?'左手摇杆移动 · 右手滑动转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
+ if(starting)toast(matchMedia('(pointer: coarse), (max-width:820px), (max-width:1024px) and (max-height:540px)').matches?'按住摇杆移动，同时滑动画面转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
 }
 function leaveWalk(quiet=false){
  if(freeCam.mode)closeFree();
@@ -102,7 +102,7 @@ function chooseWalkTarget(pos,label=''){
  let spot=closestFloor(...pos,42);
  if(!spot){toast('请选择校园内的路面或空地');return}
  if(roam.mode==='jump'){
-  enterWalk(spot);savePlayer(true);announceArrival(label)
+  enterWalk(spot);pendingImplicitSpot=false;savePlayer(true);announceArrival(label)
  }else startTrail(...spot,label)
 }
 $('bridgeMode').onclick=()=>{
@@ -188,6 +188,8 @@ function moveSteps(dt){
  }
  const sx=roam.x-beforeX,sy=roam.y-beforeY,d=groundDistance(sx,sy),moved=d>.0001;
  if(moved){
+  // 等档时的默认出生点只保留到第一次真正迈步，原地等候仍可接回上次位置。
+  if(pendingImplicitSpot){pendingImplicitSpot=false;takeRoamPoint()}
   roam.stall=0;roam.steps+=d;
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);
   roam.phase=mod(roam.phase+d*(fast?1.04:1.49),8);roam.fast=fast;rememberFeet(sx,sy,d);

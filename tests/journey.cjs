@@ -27,10 +27,28 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
   await page.waitForFunction(()=>!tourHandle)
   await page.setViewportSize({width:360,height:740})
   await page.keyboard.press('r');await ready();await page.screenshot({path:'work/tests/route-mobile.png'})
-  await clk('routeNext');await ready();await clk('timeIcon')
+  await clk('routeNext');await ready()
+  // 导览进行中主导航整条隐藏（98-ux-opt.js 的 body:has(#route:not([hidden])) 规则），设置面板没有可见入口；
+  // 巡游中空格是「暂停／继续导览」（src/11-controls.js:529），不再当作播放一天。
+  // 刚点过 routeNext，焦点停在按钮上，空格会被按钮原生吃掉（:525），所以先把焦点交回地图画布。
+  await ev(()=>$('view').focus())
+  assert.equal(await ev(()=>document.activeElement.id),'view')
+  const autoBefore=await ev(()=>auto)
+  await page.keyboard.press(' ');await page.waitForFunction(()=>tourPaused)
+  assert.deepEqual(await ev(()=>[tourHandle,tourPaused]),[2,true])
+  const paused=await ev(()=>tourElapsed);await page.waitForTimeout(300)
+  assert.equal(await ev(()=>tourElapsed),paused)
+  assert.equal(await ev(()=>auto),autoBefore)
+  await page.keyboard.press(' ');await page.waitForFunction(()=>!tourPaused)
+  assert.deepEqual(await ev(()=>[tourHandle,tourPaused]),[2,false])
+  assert.equal(await ev(()=>auto),autoBefore)
+  await page.mouse.click(197,410)
   assert.equal(await ev(()=>tourHandle),0)
-  await page.keyboard.press('r');await ready();await page.mouse.click(197,410)
-  assert.equal(await ev(()=>tourHandle),0)
+  // 退出巡游后空格回到普通地图语义：播放／暂停一天（keyMap ' ' → #play）。
+  await page.keyboard.press(' ');await page.waitForFunction(()=>auto===true)
+  assert.equal(await ev(()=>auto),true)
+  await page.keyboard.press(' ');await page.waitForFunction(()=>auto===false)
+  assert.equal(await ev(()=>auto),false)
   console.log('Errors',errors);assert.equal(errors.length,0)
  }finally{await browser.close()}
 })()

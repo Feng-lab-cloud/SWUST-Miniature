@@ -1,5 +1,5 @@
 // 只访问本地页。检查新首页、小地图、键盘搜索、手机端和每一条导览视角码。
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),{pathToFileURL}=require('node:url')
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),{pathToFileURL}=require('node:url'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -46,8 +46,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
      if(zone.textContent!==name||zone.scrollWidth>zone.clientWidth+1)err.push({kind,name,seen:zone.textContent,width:zone.scrollWidth,max:zone.clientWidth})
     }
     rows.forEach((row,i)=>{
-     jump(i,false);check(row[1],'search');
-     receiveView(row[6]);check(row[1],'code')
+     // 北苑上层楼名在 siteTitle() 里带「（暂定）」，小地图显示的是 siteTitle 而非 CSV 原名。
+     const name=typeof siteTitle==='function'?siteTitle(i):row[1];
+     jump(i,false);check(name,'search');
+     receiveView(row[6]);check(name,'code')
     });
     home();check('四海湖畔','home');dirty=true;
     return err
@@ -59,11 +61,12 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    assert.equal(await p.locator('#toolTip').textContent(),'东八舞池')
    await tap('#miniTitle');await ready();assert(await ev(()=>cam.overall))
    assert(!await p.locator('#inset').isVisible())
-   await tap('#home');await ready()
+   // #home 已被搬进显示设置面板（#uxSettings），经主导航「设置」打开后真实点击，点完关面板继续操作地图。
+   await ui.pick(p,'#home');await ready()
    const aim=async(x,y)=>ev(([a,b])=>{let r=$('miniPlot').getBoundingClientRect();return [r.x+(iiX+(a-leftEdge)*iiRatio)*r.width/iiWidth,r.y+(iiY+b*iiRatio)*r.height/iiHeight]},[x,y])
    const pt=await aim(668,625);await p.mouse.click(...pt);await ready()
    assert(await ev(()=>hypot(cam.x-668,cam.y-625)<22&&$('miniZone').textContent==='西苑'))
-   await tap('#home');await ready()
+   await ui.pick(p,'#home');await ready()
    await p.keyboard.press('/')
   }else await tap('#quickFind')
   assert(await ev(()=>panel==='tour'&&document.activeElement===$('placeQuery')))
@@ -87,9 +90,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await tap('#cancelTrail');await ready()
   assert(await ev(()=>!roam.goal))
   await tap('#quitWalk');await ready()
-  await tap('#home');await ready();await tap('#quickFind');await p.fill('#placeQuery','一食堂');await p.keyboard.press('Enter');await ready()
+  await ui.pick(p,'#home');await ready();await tap('#quickFind');await p.fill('#placeQuery','一食堂');await p.keyboard.press('Enter');await ready()
   assert(await ev(()=>hypot(cam.x-486,cam.y-660)<10))
-  await tap('#clean');assert(!await p.locator('#inset').isVisible());await tap('#show')
+  // #clean 也在设置面板里；点完进入无界面模式，面板会被 uxSyncState 自动收起，此时 #show 才可见。
+  await ui.pick(p,'#clean');assert(!await p.locator('#inset').isVisible());await tap('#show')
   await p.close();console.log(width,'lake scene, '+codes.length+' view codes, search, inset and walk passed')
  }
  assert.deepEqual(errors,[])

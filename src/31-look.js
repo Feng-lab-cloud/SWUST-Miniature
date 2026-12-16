@@ -1,17 +1,28 @@
 // C 切换环绕、第一人称和原地图。镜头与路线、摇杆各自保存输入状态。
-function freeStatus(){
+function syncViewActions(){
  const mode=freeCam.mode;
- const el=$('freeLook'),label=$('freeLabel');
  const name=mode===2?'第一人称':mode?roam.active?'第三人称':'环绕视角':'自由视角';
- if(label.textContent!==name)label.textContent=name;
- el.setAttribute('aria-pressed',String(!!mode));
- el.title=mode===2?'第一人称 · 点按返回地图 · C':mode?'自由环绕 · 点按切到第一人称 · C':'自由视角 · 拖动画面看四周 · C';
- el.setAttribute('aria-label',el.title);
+ const action=mode===2?'返回地图':mode?'切换到第一人称':roam.active?'切换到第三人称':'进入环绕视角';
+ const homeAction=mode?'重置镜头俯仰':roam.active?'回到小人身边':'回到四海湖畔';
+ if($('freeLabel').textContent!==name)$('freeLabel').textContent=name;
+ for(const [btn,title,text] of [[$('home'),homeAction,homeAction],[$('freeLook'),name+' · '+action+' · C',action]]){
+  const hint=btn.querySelector('.ux-set-tip');
+  if(btn.title!==title)btn.title=title;
+  if(btn.getAttribute('aria-label')!==title)btn.setAttribute('aria-label',title);
+  if(hint&&hint.textContent!==text)hint.textContent=text
+ }
+}
+function freeStatus(){
+ syncViewActions();
+ const mode=freeCam.mode;
+ $('freeLook').setAttribute('aria-pressed',String(!!mode));
  document.body.classList.toggle('freeView',!!mode);
  document.body.classList.toggle('eyeView',mode===2);
  const back=$('orbitReset');
- back.textContent=mode?'地图':'回正';
+ $('orbitResetLabel').textContent=mode?'地图':'回正';
  back.title=mode?'回到原地图 · 0 / Esc':'恢复原始方向与俯仰 · 0';
+ const tip=back.querySelector('.ux-set-tip');
+ if(tip)tip.textContent=back.title;
  $('freeCapture').hidden=!mode||!view.requestPointerLock||matchMedia('(pointer: coarse)').matches;
  if(mode===2)$('myPin').hidden=true
 }
@@ -113,7 +124,7 @@ function enterFree(mode=1,silent=false,restoring=false){
  freeCam.mode=mode;orbit.controlKey='';
  freeStatus();freeMotion();view.focus({preventScroll:true});
  if(!silent){
-  const phone=matchMedia('(pointer: coarse)').matches;
+  const phone=matchMedia('(pointer: coarse), (max-width:820px), (max-width:1024px) and (max-height:540px)').matches;
   const tip=phone?(roam.active?'左手摇杆走路 · 右手滑动看四周':'单指转视角 · 双指缩放'):(roam.active?'WASD 走路 · 拖动转头':'WASD 移动 · 拖动环绕');
   toast((mode===2?'第一人称':'自由视角')+' · '+tip+(phone?'':mode===2?' · 0 返回':' · C 第一人称'),3050)
  }

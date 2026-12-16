@@ -1,4 +1,4 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[],issues=[]
@@ -42,7 +42,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
   }
   await page.goto(pathToFileURL(process.argv[3]||'index.html').href)
   await ready();await inspect('home')
-  await tap('#avatarLaunch');await page.fill('#nick','小团子在校园漫游')
+  // #avatarLaunch 已被 body.ux-opt 隐藏，改走主导航「角色」（同一入口）。
+  await ui.nav(page,'walk');await page.fill('#nick','小团子在校园漫游')
   await tap('[data-kind=hair][data-value="4"]');await tap('[data-kind=addon][data-value="3"]');await tap('[data-kind=shirt][data-value="4"]')
   await inspect('closet')
   await page.selectOption('#spawn','15');await tap('#beginWalk');await ready();await snap('start')
@@ -59,7 +60,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
   await tap('#chooseGoal');await snap('menu')
   await tap('#places button:nth-child(2)');await wait(420);assert(await ev(()=>roam.goal!==null));await snap('trail')
   await tap('#cancelTrail');assert(await ev(()=>!roam.goal))
-  await tap('#overview');await ready();await snap('overview')
+  // 漫游态主导航收起，ui.pick 会自动改用 walkerBar 里的「设置」按钮打开同一张面板。
+  await ui.pick(page,'#overview');await ready();await snap('overview')
   await tap('#followMe');await ready();assert(await ev(()=>roam.follow&&!cam.overall))
   await inspect('walk')
   await page.setViewportSize({width:390,height:844});await ready();await tap('#quitWalk');await ready()

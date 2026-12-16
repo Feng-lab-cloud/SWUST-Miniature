@@ -1,5 +1,5 @@
 // 地形回归。用实际渲染与寻路坐标检查高差、台阶、水面、拾取与镜头。
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
 const url=require('node:url').pathToFileURL(process.argv[2]||'index.html').href
 const errors=[]
 async function verify(browser){
@@ -12,7 +12,7 @@ async function verify(browser){
  const click=async id=>{await p.click('#'+id);await ready()}
  const shot=name=>p.screenshot({path:'work/tests/terrain16-'+name+'.png'})
  await p.goto(url);await ready()
- await click('terrainToggle')
+ await ui.pick(p,'#terrainToggle');await ready()
  assert.ok(await ev(()=>relief.on&&!relief.lines&&orbit.active&&cam.overall&&orbit.gpu&&!orbit.software))
  const model=await ev(()=>{
   const g=reliefGrid(),h=buildHills()
@@ -86,23 +86,24 @@ async function verify(browser){
   return {count,failed,stairs}
  })
  console.log('Terrain site picks',picking)
- assert.equal(picking.count,800);assert.deepEqual(picking.failed,[]);assert.deepEqual(picking.stairs,[])
+ // sites.length 现为 105：105 个地点 × 8 个 yaw = 840。
+ assert.equal(picking.count,840);assert.deepEqual(picking.failed,[]);assert.deepEqual(picking.stairs,[])
  await ev(()=>{cam.overall=true;configureOrbit(317.3,29)})
  await ready();await shot('hills')
  await p.keyboard.press('y');await ready()
  assert.ok(await ev(()=>relief.lines&&decodeView(encodeView()).g===2))
  await shot('lines')
  const code=await ev(()=>encodeView())
- await click('terrainToggle')
+ await ui.pick(p,'#terrainToggle')
  assert.ok(await ev(()=>!relief.on&&!relief.lines&&orbit.active))
  await ev(code=>receiveView(code),code);await ready()
  assert.equal(await ev(()=>encodeView()),code)
- await click('orbitReset')
+ await ui.pick(p,'#orbitReset')
  assert.ok(await ev(()=>!orbit.active&&!relief.on))
  await ev(()=>{createWalkMap();enterWalk(siteSpot(15));centerWalker(true)})
- await click('terrainToggle')
+ await ui.pick(p,'#terrainToggle')
  assert.ok(await ev(()=>roam.active&&relief.on&&roam.follow&&!cam.overall))
- await click('freeLook')
+ await ui.pick(p,'#freeLook')
  const sweep=await ev(()=>{
   let count=0,lost=0,inside=0,closest=9999
   const before=[roam.x,roam.y]
@@ -121,7 +122,7 @@ async function verify(browser){
   return {count,lost,inside,closest}
  })
  console.log('Camera sweep',sweep)
- assert.equal(sweep.count,2400)
+ assert.equal(sweep.count,2520) // sites.length 105 × 24 个 yaw
  assert.equal(sweep.lost,0);assert.equal(sweep.inside,0);assert.ok(sweep.closest>.57)
  await ev(()=>{enterWalk(hillP(5,9));enterFree(2,true);freeTurn(225-orbit.yaw,6)})
  await ready()

@@ -1,16 +1,17 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[]
  try{
  const p=await browser.newPage({offline:true,viewport:{width:1300,height:790},reducedMotion:'reduce'})
  p.on('pageerror',e=>{errors.push(e.message);if(errors.length<2)console.log(e.stack.slice(0,320))})
- const ev=(f,a)=>p.evaluate(f,a),tap=s=>p.click(s)
+ const ev=(f,a)=>p.evaluate(f,a),tap=s=>ui.tap(p,s)
  p.setDefaultTimeout(35000)
  await p.goto(pathToFileURL('index.html').href)
  const ready=()=>p.waitForFunction(()=>activeLayer&&!dirty&&!transit&&!busy&&canDraw(activeLayer)&&!activeLayer.mini&&layerReady(activeLayer,cameraPlan(cam.x,cam.y,cam.zoom)))
  await ready()
- await tap('#avatarLaunch');await p.selectOption('#spawn','15');await tap('#beginWalk');await ready()
+ await ui.nav(p,'walk');await p.selectOption('#spawn','15');await tap('#beginWalk');await ready()
  fs.mkdirSync('work/tests',{recursive:true})
  const info=await ev(()=>{
   auto=false;ambient=false;simTime=15.27;minutes=1271;dirty=true;clearUi(true)

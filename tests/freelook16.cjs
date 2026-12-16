@@ -1,5 +1,5 @@
 // 用真实指针、键盘和触摸事件操控西科校园。只读取页面的相机参数做断言。
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
 const url=require('node:url').pathToFileURL(process.argv[2]||'index.html').href
 const errors=[]
 async function open(browser,mobile,software=false){
@@ -22,7 +22,8 @@ async function open(browser,mobile,software=false){
 }
 async function walk(box){
  const {page,click,ready,ev}=box
- await click('#avatarLaunch');await page.selectOption('#spawn','15');await click('#beginWalk');await ready()
+ // #avatarLaunch 已被 body.ux-opt 隐藏，改走主导航「角色」（同一 uxOpenRoleCenter 入口）。
+ await ui.nav(page,'walk');await page.selectOption('#spawn','15');await click('#beginWalk');await ready()
  assert.ok(await ev(()=>roam.active&&roam.follow))
 }
 async function desktop(browser){
@@ -30,7 +31,8 @@ async function desktop(browser){
  const drag=async(x,y,dx,dy,button='left')=>{
   await p.mouse.move(x,y);await p.mouse.down({button});await p.mouse.move(x+dx,y+dy,{steps:8});await p.mouse.up({button})
  }
- await click('#freeLook');await ready()
+ // #freeLook 与 #plus 已搬进显示设置面板（#uxSetView），经可见入口打开面板后真实点击，点完关面板。
+ await ui.pick(p,'#freeLook');await ready()
  assert.ok(await ev(()=>!orbit.software&&relief.on&&orbit.pose.look&&freeCam.mode===1))
  const old=await ev(()=>[cam.x,cam.y,orbit.yaw])
  await drag(1110,357,-800,-60)
@@ -54,7 +56,7 @@ async function desktop(browser){
  const px=await ev(()=>playerPixelSize(1))
  await drag(751,410,-131,35,'right');await ready()
  assert.ok(await ev(()=>roam.follow&&roam.active&&freeCam.mode===1&&relief.on&&freeCam.tilt>19))
- await click('#plus');await ready()
+ await ui.pick(p,'#plus');await ready()
  assert.equal(await ev(()=>playerPixelSize(1)),px)
  const step=await ev(()=>[roam.steps,orbit.yaw])
  await p.keyboard.down('w');await p.keyboard.down('ArrowRight')
@@ -95,7 +97,7 @@ async function desktop(browser){
  assert.ok(stats.err<1e-6&&stats.dir<1e-6&&stats.gl===0)
  await key('Escape');await ready()
  assert.ok(await ev(()=>roam.active&&roam.follow&&!freeCam.mode))
- await click('#freeLook');await ready();await shot('chase')
+ await ui.pick(p,'#freeLook');await ready();await shot('chase')
  const code=await ev(()=>encodeView())
  assert.ok(code.includes('&g=1&f=1'))
  await ev(()=>receiveView(encodeView()));await ready()
@@ -127,7 +129,7 @@ async function touch(browser){
  await shot('two-fingers')
  await input('End',[]);await ready()
  assert.ok(await ev(()=>!pointers.size&&roam.stickId===null&&roam.follow&&!roam.goal&&!roam.pointer))
- await click('#freeLook');await ready()
+ await ui.pick(p,'#freeLook');await ready()
  assert.ok(await ev(()=>freeCam.mode===2))
  const step=await ev(()=>[roam.steps,orbit.yaw])
  await input('Start',[center,[269,433]])
@@ -140,17 +142,17 @@ async function touch(browser){
  await input('End',[]);await ready()
  assert.ok(await ev(()=>freeCam.zoom>1.7&&roam.follow&&!roam.goal))
  await shot('touch')
- await click('#orbitReset');await ready()
+ await ui.pick(p,'#orbitReset');await ready()
  assert.ok(await ev(()=>roam.active&&!freeCam.mode&&!document.body.classList.contains('freeView')))
  await p.close()
  console.log('Joystick, second finger, simultaneous first person turns, pinch and map return passed.')
 }
 async function compat(browser){
  const {ev,ready,click,page:p}=await open(browser,false,true)
- await click('#freeLook');await ready()
+ await ui.pick(p,'#freeLook');await ready()
  await p.waitForFunction(()=>orbit.software&&!freeCam.mode&&!relief.on)
  assert.equal(await ev(()=>document.body.classList.contains('freeView')),false)
- await click('#orbitToggle');await ready()
+ await ui.pick(p,'#orbitToggle');await ready()
  assert.ok(await ev(()=>orbit.active&&orbit.software&&orbit.ready&&!relief.on))
  await p.close()
  console.log('WebGL2 fallback passed.')

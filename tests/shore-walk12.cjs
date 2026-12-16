@@ -1,4 +1,5 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),fs=require('node:fs')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  fs.mkdirSync('work/tests',{recursive:true})
  const b=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
@@ -8,7 +9,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   await p.goto(pathToFileURL('index.html').href)
   await p.waitForFunction(()=>activeLayer&&!activeLayer.mini&&overview)
-  await p.click('#avatarLaunch');await p.selectOption('#spawn','22');await p.click('#beginWalk')
+  await ui.nav(p,'walk');await p.selectOption('#spawn','22');await ui.tap(p,'#beginWalk')
   const ready=()=>p.waitForFunction(()=>roam.active&&!busy&&!dirty&&activeLayer&&!transit&&!activeLayer.mini&&canDraw(activeLayer)&&!seekingLight)
   await ready()
   const info=await p.evaluate(()=>{

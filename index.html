@@ -199,6 +199,11 @@ body:has(#tour:not([hidden])) #avatarLaunch{visibility:hidden}
 #avatarForm{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
 .closetTop,.closetBottom{display:flex;align-items:center;gap:9px;flex:none;padding:15px 21px}
 .closetTop{padding-bottom:12px}
+#closetNotice{flex:none;margin:0 clamp(10px,3vw,22px) 6px;padding:6px 10px;border-left:3px solid #a8601c;border-radius:4px;background:#ffedc2;color:#61360d;font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+@media(max-height:540px) and (orientation:landscape){
+ #closetNotice{font-size:12px;padding:3px 8px;margin-bottom:3px}
+ #closet:has(#closetNotice:not([hidden])) #characterCard{overflow-y:auto;scrollbar-width:thin}
+}
 .closetTop h2{font-size:21px;line-height:1.25;letter-spacing:1.5px;margin:0 auto 0 0}
 #shuffle{font-size:13px;background:#e9ecd4;padding:6px 12px}
 #shuffle:hover{background:#d3dfb8}
@@ -249,7 +254,8 @@ body:has(#tour:not([hidden])) #avatarLaunch{visibility:hidden}
  .closetTop h2{font-size:17px;letter-spacing:.5px}
  #shuffle{font-size:12px;gap:4px;padding:4px 7px}
  .closetBody{grid-template-columns:1fr;gap:12px;padding:6px 13px 14px}
- #characterCard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center}
+ #characterCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(151px,1.12fr);gap:10px;align-items:center}
+ #identity #spawn{font-size:14px;padding-inline:4px}
  #identity{min-width:0;gap:4px}#identity input,#identity select{font-size:16px;min-height:36px;padding:6px 7px}
  #studio{height:151px}#studio #tryWave{bottom:5px;font-size:11px;min-height:21px;padding:1px 10px}#studio button{min-width:26px;min-height:29px;padding:1px}#turnL{left:5px}#turnR{right:5px}
  #wardrobe{gap:8px}.options button{padding:6px 4px;min-height:34px}
@@ -430,7 +436,7 @@ body:has(#tour:not([hidden]),#info:not([hidden])) #walkPad{visibility:hidden}
  #momentList canvas{grid-column:1/3;margin-bottom:1px}
  #clockBtn{padding:1px 3px;gap:2px}#clockBtn::after{width:4px;height:4px}
  #seasonCaption{font-size:11px}#lightPicker strong{font-size:14px}
- body:has(#lightPicker:not([hidden])) :is(#walkPad,#utility,#tools){visibility:hidden}
+ body:not(.ux-opt):has(#lightPicker:not([hidden])) :is(#walkPad,#utility,#tools){visibility:hidden}
 }
 @media(max-width:365px),(max-height:400px){#clockBtn::after{display:none}#clockBtn{padding:1px 2px}#seasonCaption{font-size:10px}#lightPicker{bottom:calc(var(--bottom) + 55px)}}
 #places.single{grid-template-columns:1fr}
@@ -570,7 +576,16 @@ header.box{gap:2px;padding:5px 6px 5px 4px;background:var(--sea);border-color:#f
 #places button:hover{background:#d9ebd8}
 #places i{color:#648175;font-size:10px}
 #places button:nth-child(n+50) i{color:#597570}
+#places button.pendingLocation,#labels button.pendingLocation{color:#734209;background:#fff0d2}
+#places button.pendingLocation:hover,#labels button.pendingLocation:hover{background:#ffe0a5}
+#places button.pendingLocation{grid-column:1/-1;font-size:13px;gap:6px;padding-inline:7px;white-space:normal;text-align:left;line-height:1.45}
+@media(max-width:380px){#places button.pendingLocation i{display:none}}
 #placeHint{color:#445d4f}
+#northOverview{order:1;flex:none;justify-content:space-between;gap:5px;min-height:37px;padding:6px 10px;background:#19594c;color:#fffdf4;font-size:13px;border-radius:9px}
+#northOverview span{color:#ffe0a5;font-size:12px}
+#northOverview:hover{background:#10473c}
+#labels .pendingLocation:after{background:#fff0d2}
+@media(max-width:500px){#labels button.pendingLocation{padding:3px 4px;font-size:10px;min-height:22px;white-space:nowrap}}
 #placeResults #startFound{background:#ffd683;color:#203d35}
 #walkFrom,#startFound,#beginWalk{font-weight:700}
 #toast.placeToast,#buildingCard,#toast{background:var(--sea);border:1px solid #ffffff3d;box-shadow:0 5px 20px #0c2e3038;border-radius:16px}
@@ -905,6 +920,12 @@ body.captured:after{content:"";width:5px;height:5px;background:#fff;border:1px s
 @media(max-width:590px) and (max-height:612px) and (orientation:portrait){
  body:not(.walking) #orbitPad :is(#orbitLeft,#orbitRight,#orbitDown,#orbitUp){display:none}
 }
+#mapScale{right:var(--space);bottom:var(--bottom);flex-direction:column;align-items:flex-end;gap:4px;padding:6px 10px 8px;border:1px solid #fbf5d987;border-radius:9px;background:#143831e6;color:#fffbe9;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 2px 8px #173e3528}
+#scaleLength{position:relative;display:block;text-align:center;padding-bottom:4px;white-space:nowrap}
+#scaleLength:after{content:'';position:absolute;bottom:0;left:0;width:100%;box-sizing:border-box;height:6px;border:2px solid currentColor;border-top:0}
+#scaleHeight{color:#ffe1a1}
+body:has(#buildingCard:not([hidden]),#uxSettings:not([hidden]),#uxGuide:not([hidden])) #mapScale{display:none}
+@media(max-width:900px),(max-height:600px){#mapScale{bottom:calc(var(--bottom) + 72px);font-size:11px;gap:2px;padding:4px 7px 6px}body:has(#uxContext:not([hidden])) #mapScale{display:none}}
 #orbitPad #terrainToggle{gap:5px;line-height:1.15;font-size:13px;padding:4px 8px}
 #terrainToggle b{display:block;font-weight:650}
 #terrainStat{display:block;font-size:10px;font-variant-numeric:tabular-nums;margin-top:2px;color:#dbecdf}
@@ -951,6 +972,7 @@ body.contours #terrainStat{color:#feecbe}
 <body>
 <canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按 Y 切换地形，C 切换自由视角与第一人称，按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
 <div id="labels" hidden></div>
+<div id="mapScale" class="ui" hidden title="模型水平距离，按青义校区参考图估算。斜视时纵向距离会缩短。"><span id="scaleHeight" hidden></span><span id="scaleLength"></span></div>
 <header class="ui box">
  <button id="brand" title="校园导览 · M" aria-label="校园导览" aria-expanded="false" aria-controls="tour">
   <svg id="crest" viewBox="0 0 48 42" fill="none" aria-hidden="true">
@@ -1053,10 +1075,10 @@ body.contours #terrainStat{color:#feecbe}
  <button id="orbitRight" title="向右旋转 15° · ]" aria-label="向右旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m5.8 0A9 9 0 1 0 18 19"/></svg></button>
  <button id="orbitUp" title="升高视点 · 俯看" aria-label="升高视点" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 7-7 7 7M5 18h14"/></svg></button>
  <button id="orbitDown" title="降低视点 · 看立面" aria-label="降低视点" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 7 7 7-7M5 6h14"/></svg></button>
- <button id="orbitReset" title="恢复原始方向与俯仰 · 0" hidden>回正</button>
+ <button id="orbitReset" title="恢复原始方向与俯仰 · 0" hidden><span id="orbitResetLabel">回正</span></button>
 </div>
 <div class="ui" id="utility"><div class="box">
-<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="我的视角与操作说明 · B" aria-controls="info" aria-expanded="false" data-icon="bookmark"></button>
+<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="收藏与分享 · B" aria-controls="info" aria-expanded="false" data-icon="bookmark"></button>
 </div></div>
 <div class="ui" id="tools">
 <div class="box"><button id="motion" title="暂停场景动画" data-icon="pause"></button><button id="snap" title="保存无界面截图" data-icon="shot"></button><button id="clean" title="隐藏界面" data-icon="hide"></button></div>
@@ -1078,9 +1100,11 @@ body.contours #terrainStat{color:#feecbe}
 <div id="placeFind"><div id="placeTools"><input type="search" aria-controls="places" id="placeQuery" aria-label="搜索校园地点" placeholder="搜地点、楼号或旧称" autocomplete="off" enterkeyhint="search"><span id="placeCount" role="status"></span></div>
 <div id="kinds" role="group" aria-label="按类别筛选地点"></div></div>
 <p id="placeHint" role="status" hidden></p>
+<button id="northOverview" hidden aria-describedby="northOverviewNote">查看北苑 4 至 8 栋地形<span>楼位暂定</span></button>
+<span id="northOverviewNote" hidden>4、5、7 号楼的位置为推定，6、8 号楼的楼号和位置均待核实。</span>
 </section>
 <section id="info" class="panel box" aria-labelledby="viewsTitle" hidden>
-<div class="line"><strong id="viewsTitle">我的视角</strong><button data-close title="关闭" data-icon="close"></button></div>
+<div class="line"><strong id="viewsTitle">收藏与分享</strong><button data-close title="关闭" data-icon="close"></button></div>
 <div class="views">
 <label for="sceneCode">地图或近看视角码</label>
 <input type="text" id="sceneCode" placeholder="粘贴视角码" maxlength="240" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="视角码">
@@ -1091,15 +1115,20 @@ body.contours #terrainStat{color:#feecbe}
 <div id="cameraPrefs"><button id="northUp" title="将地图北方转向屏幕上方 · N"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 5 4 14-4-3-4 3Z" fill="#d46b4b"/></svg>北向上</button>
 <button id="tilt" aria-pressed="true">移轴景深</button></div>
 <details id="howto"><summary>操作说明与地图来源</summary>
-<p>按 B 打开「我的视角」。收藏保存在当前浏览器中。打开视角会退出漫游，造型和上次停留处仍会保留。</p>
-<p>T 切换景深，R 开始或结束四季漫游，方向键移动，＋ / － 缩放，Home 复位，空格播放时间，M 打开导览，L 切换标注，H 隐藏界面，Esc 返回。</p>
+<p>手机底栏有「地图」「导览」「角色」「收藏」「设置」。点左上角放大镜找楼，点「角色」选出发地点。漫游时用左手按住摇杆，右手滑动画面转头，也可以点「跑步」或「挥手」。点顶部的调节图标切换天气和视角，点「退出」回到地图。</p>
+<p>点「收藏」或按 B 打开「收藏与分享」。收藏保存在当前浏览器中。打开收藏的视角会退出漫游，保留造型和上次停留处。</p>
+<p>看地图时，方向键平移，＋ 和 － 缩放，Home 复位，空格播放或暂停一天。按 M 打开导览，R 切换四季漫游。巡游时按左右方向键换站，按空格暂停或继续。</p>
+<p>T 切换景深，L 切换标注，H 隐藏或恢复界面，Esc 返回。</p>
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
-<p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 100 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
-<p>点「地形」或按 Y 查看西高东低的校园，继续点按依次显示 10 米等高线、关闭地形。海拔由参考图估算，地形对水面、操场和楼基做了局部调整，不能作测量依据。</p>
+<p>按 / 搜「北苑」，点「查看北苑 4 至 8 栋地形」。右下角标尺表示画面横向的水平距离。北苑 4 至 8 号楼按校图楼群暂定位置，不能用于实地导航。<a href="https://ggzyjy.sc.gov.cn/jyxx/002003/002003002/20240904/cffe37de-7b37-4683-993d-3797f672be2c.html" target="_blank" rel="noopener noreferrer">四川省公共资源交易信息网公示</a>列有北苑 4、5、7 号楼，6、8 号楼的编号仍待核实。</p>
+<p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 105 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。浏览器会尝试保存造型和上次停留处。多个页面同时打开时，若提示存档已在其他页面更新，请在最新页面继续漫游。</p>
+<p>在「显示设置」中点「地形」或按 Y 查看西高东低的校园。再按一次显示 10 米等高线，第三次关闭地形。地图中心的海拔按当地地面估算，包含台阶和下沉广场的高差。漫游时，地形按钮显示小人脚下的海拔。模型对水面、操场和楼基做了局部调整，不能用作测量依据。</p>
 <p>点「自由视角」或按 C 切换环绕、第一人称和地图。拖动画面看四周、抬头或低头，滚轮或双指调整远近。WASD 移动，方向键转头。按 G 可锁定鼠标，Esc 释放。小人漫游时也能按右键拖动，手机左手摇杆、右手滑动。按 0 返回地图。</p>
-<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
-<p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
+<p>在「显示设置」中切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
+<p>点放大镜或按 / 搜地点。可以输入楼号、用途或旧称，如「东苑二十五」「西苑7A」「二食堂」。轻点楼体查看简介或从楼外出发。全校鸟瞰时，点地图看近景。拖动平移，滚轮或双指缩放，双击放大。</p>
+<p>点「开始导览」或按 M，再选「自动巡游」走访 49 个地标。选「看台阶」可切换台阶路口、东门叠水和东八舞池，点「走上台阶」或「走下看台」开始演示。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。在地图上点「收藏与分享」，选择「收藏」保存当前视角，或点「复制视角码」在离线版中载入同一机位。</p>
+<p>进入「显示设置」切换季节和天气。点时钟选择六个光影时段，点太阳或月亮切换昼夜。可以播放一天的光影，或暂停人物和天气动画。日照方向按校图朝向估算，日出日落按季节示意。</p>
 
 </details>
 </section>
@@ -1591,6 +1620,7 @@ function practiceRails(fn){
 
 // 按青义校界图估算，模型底面每单位约一米。先还原原画的纵轴压缩再量距。
 // 绘图、导航、航拍和近景都从同一组平面坐标及标高生成。
+// 校界反投影约 249.5 万平方单位，按参考图经纬度估算的 249 万平方米折算线性比例。
 const AXIS_Y=.578,AXIS_Z=Math.sqrt(1-AXIS_Y**2),metresPerUnit=.999;
 const planMetres=m=>m/metresPerUnit,zPerMetre=AXIS_Z/metresPerUnit;
 function groundDistance(dx,dy){return hypot(dx,dy/AXIS_Y)*metresPerUnit}
@@ -5243,6 +5273,14 @@ const eastCourts=[
  [21,[[1186,713],[1208,701],[1247,709]],1],[20,[[1214,724],[1247,733],[1271,720]],4]
 ];
 const westRows=[[1,552,594,45],[2,532,611,44],[3,515,631,44],[4,464,729,39.5],[5,450,744,40.5],[6,432,763,42]];
+// 梧桐苑上方的楼群。楼号和入口按示意图暂配，列为楼号、中心、长宽、朝向、落脚点。
+const northUpperRows=[
+ [4,845,328,42,15,.48,838,340],
+ [5,897,319,45,15,.48,897,332],
+ [6,888,298,45,15,.48,862,301],
+ [7,897,279,45,15,.48,856,278],
+ [8,811,295,37,15,.38,808,307]
+];
 const northRows=[
  [1,'',829,495,81,13,807,497],[2,'A',837,480,66,13,793,465],[2,'B',852,465,41,13,877,469],
  [3,'A',869.5,410,35,14,889,424],[3,'B',832.5,391,32,14,818,397]
@@ -5617,7 +5655,6 @@ function campusBlocks(){
  [573,390,70,22,4,.72,2],[548,429,41,15,4,.74,0],[478,412,48,17,6,1.52,4],
  [744,302,47,16,3,-1.02,6],
  
- [850,331,46,17,6,.48,1],[882,305,37,20,5,.54,7],[889,285,42,19,5,.52,4],
  [944,365,58,17,4,.78,0],[993,304,69,17,3,-.14,1],[1055,379,38,12,3,1.17,7],
  [423,944,40,12,5,.805,4],[464.5,975.3,40,11.5,5,.805,1],[431,1042,57,12,5,1.35,1],[472.5,958.5,38,11.5,5,.805,4],
  [398,799,39,16,12,1.54,4],[459,915,39,12,5,.805,1],[814,706,55,12,2,-1.27,2],
@@ -5630,6 +5667,10 @@ function campusBlocks(){
  placeModel('西9综合实验楼',23,()=>block(653,348,72,14,6,-1.4,4,'rib'));
  placeModel('梧桐苑',10.4,wutongDining);placeModel('清芬苑',10,qingfenDining);
  westAcademics();
+ for(const [n,x,y,w,d,r] of northUpperRows){
+  const h=15.8;
+  placeModel(northRoomName(n),h,()=>block(x,y,w,d,5,r,n===5||n===7?7:4,'dorm',{h}));
+ }
  for(let [n,s,x,y,w,d] of northRows){
   const h=n===1?13.4:15.8;
   placeModel(northRoomName(n,s),h,()=>block(x,y,w,d,n===1?4:5,.682,n===1?1:4,'dorm',{h}));
@@ -5650,7 +5691,7 @@ function campusBlocks(){
  commonFooting(yardStart);
  for(let i=0;i<5;i++)block(563+i*4,844+i*14.33,24,10,4,.19,i%2?0:1,'tile',{h:12.8});
  for(let i=0;i<4;i++)block(393-i*11.55,855+i*32,i===2?48:52,15.4,10,.79,4,'dorm',{h:32.5});
- for(let i=0;i<8;i++)block(638+i*17,978-i*10,13,14.4,7,-.76,i%2?1:4,'dorm',{h:21.6});
+ for(let i=0;i<8;i++)block(638+i*19,978-i*11.2,13,14.4,7,-.76,i%2?1:4,'dorm',{h:21.6});
  for(let i=0;i<4;i++)block(520+i*22,386.4+i*12.8,18.2,13.6,3,.61,i%2?6:4,'tile',{h:10.3});
  gardenHomes();
  practiceGround();hillSteps();
@@ -7587,7 +7628,14 @@ const centralSites=[
  ['中区足球场',1085,691,3.25,1085,691,1085,691,'体育','五洲苑前的六块小场，沿长边分成两排。穿过上端的围网入口就能到食堂广场。','五人制足球场 中区球场 中区操场 小足球场 小球场'],
  ['龙山长阶',1026,591,4.1,1025,590,1035.3,599.6,'景观','校医院旁的直阶，连接龙山体育场一侧的高台和东苑宿舍区。下阶后可往五洲苑走。','校医院长阶 龙山楼梯 中区楼梯 直阶 长楼梯']
 ];
-const addedSites=[...additions,...residentialSites,...stairSites,...annexSites,...centralSites];
+// 校图可辨楼体，但没有逐栋坐标。独立追加，保留原来 100 个地点的次序。
+const northNumberPending=n=>n===6||n===8;
+const northUpperSites=northUpperRows.map(([n,x,y,,,,a,b])=>{
+ const note=northNumberPending(n)?'楼号与位置均待核实。':'公示列有该楼号，位置为推定。';
+ return [northRoomName(n),x,y-8,3.55,x,y-15,a,b,'宿舍',note+(n===8?'图中暂放在梧桐苑一侧。':'图中暂放在梧桐苑旁的四栋长楼中。'),
+  `北苑${n} 北苑${n}栋 北区宿舍${n} 北苑公寓${n} 北苑宿舍${n}`]
+});
+const addedSites=[...additions,...residentialSites,...stairSites,...annexSites,...centralSites,...northUpperSites];
 
 // 落脚点独立于屋顶名称锚点，优先选靠近入口的平地并避开墙体和树干。
 const outdoorSpots={
@@ -7656,7 +7704,14 @@ const icons={
  cloud:'M5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 16 9a4.5 4.5 0 1 1 .5 9Z'
 };
 const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="'+(k==='sun'?'#c97726':k==='moon'?'#44516e':'currentColor')+'" stroke-width="'+(k==='pause'?3.3:2)+'" stroke-linecap="round" stroke-linejoin="round" fill="'+(k==='play'?'currentColor':k==='moon'?'#f9cf70':'none')+'"><path d="'+icons[k]+'"/>'+(k==='sun'?'<circle cx="12" cy="12" r="5" fill="#ffc548" stroke-width="1.7"/>':'')+'</svg>';
-function setIcon(id,k,title){let el=$(id);el.innerHTML=svg(k);el.title=title;el.setAttribute('aria-label',title)}
+// 图标会随状态重绘，重绘后要把设置面板里的中文说明补回去，否则按钮只剩图标。
+// 开关类按钮的说明改成当前动作（暂停/继续、打开/关闭），读屏与低视力用户才知道按下会发生什么。
+const actionTips=new Set(['play','motion','sound','routePause']);
+function setIcon(id,k,title){
+ let el=$(id),tip=el.querySelector('.ux-set-tip'),text=tip?actionTips.has(id)?title:tip.textContent:'';
+ el.innerHTML=svg(k);el.title=title;el.setAttribute('aria-label',title);
+ if(text){const span=document.createElement('span');span.className='ux-set-tip';span.textContent=text;el.appendChild(span)}
+}
 document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=svg(el.dataset.icon)+el.textContent;el.setAttribute('aria-label',el.title||el.textContent)});
 let dirty=true,panel='',toastTimer=0,lastMinute=-1,lastMode=-1,showNames=false,tourHandle=0,destination=0,firstPaint=true;
 const sites=[
@@ -7692,10 +7747,15 @@ const sites=[
  ['校医院',1009,544,2.48,1007,542],
  ...addedSites.map(a=>a.slice(0,6))
 ];
-const practiceIndex=sites.length-centralSites.length,clinicStepsIndex=practiceIndex+1;
+const northUpperStart=sites.length-northUpperSites.length;
+const isNorthUpper=i=>i>=northUpperStart&&i<sites.length;
+// 地图上保留短标签，选地点时说明待核实的具体内容。
+function northStatus(i){return northNumberPending(northUpperRows[i-northUpperStart][0])?'楼号及位置暂定':'位置暂定'}
+function siteTitle(i){return sites[i][0]+(isNorthUpper(i)?'（暂定）':'')}
+const practiceIndex=northUpperStart-centralSites.length,clinicStepsIndex=practiceIndex+1;
 const annexStart=practiceIndex-annexSites.length,stairStart=annexStart-stairSites.length,tourTotal=stairStart-residentialSites.length;
 const stairSite=i=>i>=stairStart&&i<annexStart||i===clinicStepsIndex;
-// 这里的说明只列出能由校图、现场指路牌或校方照片辨认的特征。
+// 校图未标明的北苑楼号位置在名称和说明中单独标记。
 // 用正式名称作为索引。游览顺序和旧存档中的出发地点编号相互兼容。
 const placeNotes={
  '东8楼':['教学','弧廊朝向东八舞池，正中门廊上开圆形天窗，背侧四翼围着橙色圆厅。'],
@@ -7738,7 +7798,7 @@ function siteInfo(i){
 function siteHint(i){return siteInfo(i).join(' · ')}
 function showPlace(i,arrived=false){
  hideTip();
- const name=roam.active?walkLabel(i):sites[i][0], [type,note]=siteInfo(i);
+ const name=roam.active?walkLabel(i):siteTitle(i), [type,note]=siteInfo(i);
  const title=(arrived?'已到达 ':'')+name;
  toast(title,arrived?3600:4850);
  const node=$('toast'),header=document.createElement('strong'),badge=document.createElement('small'),desc=document.createElement('span');
@@ -7780,9 +7840,10 @@ function displayUi(t,l){
   const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,orbit.active,orbit.yaw,orbit.pitch,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
   if(chartView!==key){chart();chartView=key}
  }else chartView=null;
- const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
+ const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn,panel,cam.overall,!!overview].join(','):'';
  if(showNames&&labelKey!==labelsView){
   let used=[],cw=view.clientWidth,ch=view.clientHeight;
+  const inset=miniMedia.matches&&overview&&!cam.overall&&panel!=='tour'&&panel!=='info'?$('inset').getBoundingClientRect():null;
   const [selfX,selfY]=roam.active?mapPoint(roam.x,roam.y,surfaceHeight(roam.x,roam.y)):[0,0];
   [...$('labels').children].forEach((label,i)=>{
    let [name,x,y,z,u,v]=sites[i];
@@ -7790,13 +7851,17 @@ function displayUi(t,l){
    let [a,b]=orbitSpot(i,u,v);
    a*=cw/view.width;b*=ch/view.height;
    let nearMe=roam.active&&abs(a-selfX*cw/view.width)<95&&abs(b-selfY*ch/view.height+36)<70;
-   let available=!nearMe&&(i<tourTotal||stairSite(i)||i===practiceIndex||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
+   const upper=isNorthUpper(i),gap=upper&&cw<=500?28:32,edge=upper?(cw<=500?52:64):48;
+   const detailed=cw/worldWidth>2.8||upper&&cw/worldWidth>=1.8;
+   const behindInset=inset&&inset.width&&a-edge<inset.right+5&&b>inset.top-5&&b-32<inset.bottom+5;
+   const topLimit=upper&&cw<=820&&ch<=500&&a>248+edge&&a<cw-90-edge?36:104;
+   const available=!nearMe&&!behindInset&&(i<tourTotal||stairSite(i)||i===practiceIndex||detailed)&&(i!==8||cw/worldWidth<=2.8)&&a>edge&&a<cw-edge&&b>topLimit&&b<ch-69&&!used.some(([k,j])=>abs(k-a)<(upper&&cw>500?124:106)&&abs(j-b)<gap);
    if(label.hidden===available)label.hidden=!available;
    if(available){label.style.left=round(a)+'px';label.style.top=round(b)+'px';used.push([a,b])}
   })
  }
  
- labelsView=labelKey;updateInset();
+ labelsView=labelKey;updateInset();updateMapScale();
  if(firstPaint){$('loading').hidden=true;firstPaint=false}
 }
 // 导览只在当前画面加载完成后计时，切到后台时停止推进。
@@ -7988,7 +8053,11 @@ $('chart').onpointerdown=e=>{
 };
 sites.forEach(([name],i)=>{
  let btn=document.createElement('button');btn.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i>'+name;btn.onclick=()=>{stopTour();jump(i)};
- let marker=document.createElement('button');marker.textContent=name;marker.onclick=btn.onclick;
+ let marker=document.createElement('button');marker.textContent=siteTitle(i);marker.onclick=btn.onclick;
+ if(isNorthUpper(i)){
+  btn.classList.add('pendingLocation');btn.lastChild.textContent=name+' · '+northStatus(i);
+  marker.classList.add('pendingLocation')
+ }
  btn.title=marker.title=placeNotes[name].join(' · ');
  $('labels').append(marker);$('places').append(btn)
 });
@@ -8052,6 +8121,11 @@ function filterPlaces(){
  });
  $('placeCount').textContent=q||kindFilter!=='全部'?total+' / '+sites.length:sites.length+' 处';
  $('placeNone').hidden=total!==0;
+ // 楼群地形入口只在搜索结果确实落在北苑上层楼号时出现：既要求查询指向北苑，
+ // 也要求有可见的北苑 4 至 8 号楼命中，避免「宿舍」这类泛词或北苑 1 至 3 号楼误开入口。
+ const northQuery=/北苑|北区/.test(q);
+ const northHit=[...$('places').children].some((button,i)=>!button.hidden&&isNorthUpper(i));
+ $('northOverview').hidden=!northQuery||!northHit||document.body.classList.contains('walking');
  const hint=$('placeHint');hint.hidden=total!==1;$('places').classList.toggle('single',total===1);
  hint.textContent=total===1?siteHint(match):'';
  const launch=total===1&&!document.body.classList.contains('walking');
@@ -8124,6 +8198,11 @@ document.addEventListener('keydown',e=>{
  if(closet.open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(orbit.reel){stopOrbitReel();return}if(!$('buildingCard').hidden){closeBuilding();return}if(panel)toggle();else{stopTour();clearUi(false)}return}
  if(e.target.id==='placeQuery'||e.target.id==='sceneCode'||(e.target.type==='range'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key))||(e.target.tagName==='BUTTON'&&e.key===' '))return;
+ if(tourHandle&&!room.open&&e.target.id!=='placeQuery'&&e.target.id!=='sceneCode'){
+  const tk=e.key.toLowerCase();
+  if(tk==='arrowright'||tk==='arrowleft'){e.preventDefault();chooseChapter(destination+(tk==='arrowright'?1:-1));return}
+  if(e.key===' '||e.key==='Spacebar'){e.preventDefault();tourPaused=!tourPaused;refreshTour();return}
+ }
  if(!room.open&&mapKeys(e))return;
  let k=e.key.toLowerCase(),dx=(k==='arrowright')-(k==='arrowleft'),dy=(k==='arrowdown')-(k==='arrowup');
  if(dx||dy){e.preventDefault();interact();const [u,v]=panDelta(dx*worldWidth*.1,dy*worldHeight*.1);cam.x+=u;cam.y+=v;redrawAt=performance.now()+90;return}
@@ -8746,10 +8825,13 @@ function inspectSite(a,b){
  if(i<0){closeBuilding();return}
  const [name]=sites[i],[type,note]=siteInfo(i),card=$('buildingCard'),mark=$('buildingMark');
  clearTimeout(toastTimer);$('toast').hidden=true;
- $('buildingName').textContent=name;$('buildingKind').textContent=type;$('buildingNote').textContent=note;
+ const north=name.startsWith('北苑');
+ const base=north?buildings.find(b=>b.badge===name&&b.volume)?.volume:null;
+ $('buildingName').textContent=siteTitle(i);$('buildingKind').textContent=type;
+ $('buildingNote').textContent=note+(base?' 模型楼基海拔约 '+round(altitude(base.x,base.y))+' 米。':'');
  $('walkFrom').textContent=i===1?'从湖岸出发':'从这里出发';
  const central=new Map([[4,[338,31,3.35]],[5,[43,51,2.5]],[29,[322,28,3.51]],[practiceIndex,[40,62,3.3]],[clinicStepsIndex,[32,34,3.7]]]);
- const angle=central.get(i);
+ const angle=central.get(i)??(north?[332,43,3.35]:null);
  $('showFront').hidden=!angle&&!studyPlaces.has(i);
  $('showFront').textContent=angle?'看地势':i===15||stairSite(i)?'看台阶':'看正面';
  $('showFront').onclick=()=>{
@@ -8798,10 +8880,10 @@ function insetCaption(){
   if(roam.follow&&roam.nearest>=0)return $('walkerPlace').textContent
  }
  if(!transit&&!roam.active&&cam.zoom>=1){
-  if(insetFocus>=0)return sites[insetFocus][0];
+  if(insetFocus>=0)return siteTitle(insetFocus);
   if(cam.zoom>=1.6){
    const i=orbit.active?pickSite(view.clientWidth*.5,view.clientHeight*.5):buildingAt(cam.x,cam.y);
-   if(i>=0)return sites[i][0]
+   if(i>=0)return siteTitle(i)
   }
  }
  return areaName(cam.x,cam.y)
@@ -8885,7 +8967,7 @@ document.addEventListener('keydown',e=>{
 function hideTip(){if(!$('toolTip').hidden)$('toolTip').hidden=true}
 function pointTip(i,x,y){
  const tip=$('toolTip');if(i<0||innerWidth<=590||!$('buildingCard').hidden){hideTip();return}
- const title=sites[i][0];if(tip.textContent!==title)tip.textContent=title;
+ const title=siteTitle(i);if(tip.textContent!==title)tip.textContent=title;
  tip.style.left=(x>innerWidth-163?x-140:x+15)+'px';tip.style.top=(y<97?y+24:y-42)+'px';tip.hidden=false
 }
 view.addEventListener('pointerdown',hideTip);
@@ -10383,7 +10465,8 @@ function pinTitle(code){
    if(d<dist){dist=d;spot=j}
   }
  }
- const title=scene?sites[spot][0]:pos.o?'全校鸟瞰':dist<190**2?sites[spot][0]:'校园一角';
+ // 收藏卡标题与地点列表、出发提示共用 siteTitle，北苑上层楼号会带「（暂定）」。
+ const title=scene?siteTitle(spot):pos.o?'全校鸟瞰':dist<190**2?siteTitle(spot):'校园一角';
  const s=(pos.f===2?'第一人称':pos.f?'自由视角':pos.g===2?'等高线':pos.g?'地形':'春夏秋冬'[pos.s])+' · ';
  return [title,s+(scene?(pos.h===undefined?'近看':timesOfDay[pos.h][0]+'近看'):stamp(round(pos.t*60)))]
 }
@@ -10418,7 +10501,7 @@ function pinScene(model){
  const item={code,thumb:sceneThumb(model?roomCanvas:view)};
  removedPin=null;savedPins.unshift(item);writePins();
  if(model)refreshStudyPin();else{viewField();renderPins()}
- notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回地图点左下角书签查看':'已收藏当前视角')
+ notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回地图后打开“收藏”查看':'已收藏当前视角')
 }
 function renderPins(){
  const root=$('pinGrid');root.replaceChildren();
@@ -10605,7 +10688,7 @@ function avatarTile(o,dir=0,step=0,blink=false,running=false,wave=0){
 let bridgeOn=false;
 const shoreStart=[1218,893],islandStart=[1235,926];
 function onIsland(x,y){return hitCtx.isPointInPath(path(islet),x,y,'evenodd')}
-function walkLabel(i){return i===1&&!bridgeOn?'四海湖观景台':sites[i][0]}
+function walkLabel(i){return i===1&&!bridgeOn?'四海湖观景台':siteTitle(i)}
 // 每处落脚点同时检查脚下可通行性与站立角色在画面里的投影，避免小人落在屋顶。
 const startingSpots=[
  [1151,844],shoreStart,[1581,1009],[1938,1072],[1169,670],[858,578],
@@ -10882,6 +10965,8 @@ function startTrail(x,y,title=''){
  stopInputs();stopTrail();
  roam.remaining=roam.distance=0;showTrailProgress(0);
  roam.goal=end;roam.goalTitle=title;
+ // 已经选好路线时，迟到的位置不能把本次寻路取消。
+ if(pendingImplicitSpot){pendingImplicitSpot=false;takeRoamPoint()}
  roam.search=planSteps([roam.x,roam.y],end);
  if(!roam.follow||cam.overall)centerWalker();
  dirty=true;syncWalkerUI()
@@ -10907,14 +10992,53 @@ function stopTrail(){
  if(old){dirty=true;syncWalkerUI()}
 }
 
-const closet=$('closet'),walkStorage='swust.qingyi.walk.v1';
-// 旧文件在同一浏览器中升级时可以沿用造型。两版同站托管时各自独立，不写回原版。
-function localProfile(){
- const saved=localStorage.getItem(walkStorage);
- const earlier=saved===null&&location.protocol==='file:'?localStorage.getItem('swust.miniature.walk.v1'):null;
- adoptProfile(JSON.parse(saved??earlier??'null'))
+const closet=$('closet'),walkStorage='swust.qingyi.walk.v1',legacyWalkStorage='swust.miniature.walk.v1';
+// 读档未归位前先收着：迟到的读只填草稿，不把用户已经做过的选择收回去，也不拿默认值抢着写回。
+let loadState='pending',loadRev=0,baseLook=null,deferredProfile=null,draftTouched=false,draftBase=null,queuedSave=false,pointTouched=false,submitBase=null,saveEpoch=0,staleToastTimer=0;
+// 云端回读失败时把记录当成“未知”，不是空档：此后只写本机，绝不拿默认值覆盖云端。
+let readFailed=false,readWarned=false;
+// 起点是否由用户明确指定：只有明确选过（下拉，或从建筑出发）才在提交时接管位置。
+let spawnPicked=false,pendingImplicitSpot=false,spawnDefault='';
+// 用户是否亲手点过“固定屏幕大小 / 与路人等比例”：点过就守住，没点过才采用读档里的定格值。
+let draftLockPicked=false,submittedLockPicked=false;
+// null 表示还没有选过身高。只有明确保存的等比例模式才使用 0。
+function savedAvatarLook(data){
+ const look=checkLook(data.look);
+ if(look.lockPx===0&&data.sizeMode!=='world')look.lockPx=null;
+ return look
 }
-let walkStore=null,storedPoint=null,profileReady=false,saveTimer=0,studioAngle=0,studioGreeting=0,profileChange=0,previewActive=0,previewFrame=0;
+// 旧文件在同一浏览器中升级时可以沿用造型。两版同站托管时各自独立，不写回原版。
+function readLocalRaw(){try{return JSON.parse(localStorage.getItem(walkStorage)??(location.protocol==='file:'?localStorage.getItem(legacyWalkStorage):null)??'null')}catch(e){return null}}
+function revOf(data){return data&&Number.isInteger(data.rev)&&data.rev>=0?data.rev:0}
+function sameLook(a,b){return !!a&&!!b&&['nick','hair','hairDye','skin','cut','shirt','lower','addon'].every(k=>a[k]===b[k])}
+function mergeLookFields(target,base,loaded){
+ for(let k of ['hair','hairDye','skin','cut','shirt','lower','addon'])if(target[k]===base[k])target[k]=loaded[k];
+}
+// 位置统一校验：越界丢弃，退休的西侧点位退回固定起点，与正常读档同一套规则。
+function safePoint(p){
+ if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))return null;
+ const [x,y]=p;
+ if(retiredWestPoint(x,y))return startingSpots[16].slice();
+ if(x>leftEdge&&x<rightEdge&&y>0&&y<H)return [x,y];
+ return null
+}
+// 采纳别页位置后把漫游点一起挪过去；否则本页下一次被动保存又会把旧坐标写回去。
+function syncRoamPoint(){
+ if(!roam.active||!storedPoint)return false;
+ // 采纳别页点位前先停掉本页旧路线，否则下一帧又沿原路线走回去。
+ stopTrail();stopInputs();
+ roam.x=storedPoint[0];roam.y=storedPoint[1];roam.moving=false;roam.phase=0;roam.nearest=-1;roam.blockedHint=-8;roam.prints.length=0;
+ if(roam.follow)centerWalker(true);
+ return true
+}
+// 与普通读档同一套校验：越界丢弃，退休的西侧点位退回固定起点。
+function mergeLoadedPoint(data){
+ if(pointTouched||!data)return false;
+ const p=safePoint(data.point);if(!p)return false;
+ storedPoint=p;syncRoamPoint();return true
+}
+function localProfile(){adoptProfile(readLocalRaw())}
+let walkStore=null,storeLockName='',storeLockState='unknown',storedPoint=null,profileReady=false,saveTimer=0,studioAngle=0,studioGreeting=0,profileChange=0,previewActive=0,previewFrame=0;
 function renderProfileFaces(){
  for(let el of [$('portrait'),$('walkerFace')]){
   const g=use(el);g.clearRect(0,0,el.width,el.height);g.imageSmoothingEnabled=false;
@@ -10922,17 +11046,58 @@ function renderProfileFaces(){
  }
  $('walkerName').textContent=myLook.nick
 }
-function adoptProfile(data){
- if(!data||typeof data!=='object'||!data.look||profileChange||closet.open)return;
- myLook=checkLook(data.look);
- // 早期存档没有明确选择过随地图缩放，首次进入时按路人的身高定格。
- if(myLook.lockPx===0&&data.sizeMode!=='world')myLook.lockPx=null;
- if(Array.isArray(data.point)&&data.point.length===2&&data.point.every(Number.isFinite)){
-  const [x,y]=data.point;
-  if(retiredWestPoint(x,y))storedPoint=startingSpots[16].slice();
-  else if(x>leftEdge&&x<rightEdge&&y>0&&y<H)storedPoint=data.point
+function applyStoredProfile(data){
+ // 缺 look 的旧记录只接管 rev 与位置：拿 checkLook(undefined) 的默认值覆盖会抹掉已读到的造型。
+ if(data.look&&typeof data.look==='object'){
+  myLook=savedAvatarLook(data);
+  baseLook={...myLook}
+ }else if(baseLook===null)baseLook={...myLook};
+ if(!pointTouched){
+  const p=safePoint(data.point);
+  if(p){storedPoint=p;syncRoamPoint()}
  }
+ loadRev=revOf(data);
  renderProfileFaces()
+}
+function refreshSavedSpawn(){
+ const spawn=$('spawn');if(!spawn||roam.active)return;
+ const cur=spawn.value,opt=[...spawn.options].find(o=>o.value==='saved');
+ if(!storedPoint){if(opt)opt.remove();return}
+ const label=onIsland(...storedPoint)?'上次停留处（虚构栈桥）':'上次停留处';
+ if(opt){opt.textContent=label;return}
+ spawn.prepend(new Option(label,'saved'));if(cur)spawn.value=cur
+}
+function fillDraftFromProfile(){
+ if(!closet.open||!draftLook)return;
+ draftLook={...myLook,lockPx:myLook.lockPx??currentHeightPx()};draftBase={...draftLook};draftLockPicked=false;
+ $('nick').value=myLook.nick;refreshLook();refreshSavedSpawn()
+}
+// 提交回填与晚读回填共用：没动过的字段采用云端值，动过的保留用户选择。
+function mergeProfileFields(target,base,loaded){
+ mergeLookFields(target,base,loaded);
+ if(target.nick===base.nick)target.nick=loaded.nick
+}
+function rebaseSubmitted(data){
+ if(!submitBase)return;
+ if(data.look&&typeof data.look==='object'){
+  const loaded=savedAvatarLook(data);
+  mergeProfileFields(myLook,submitBase,loaded);
+  if(!submittedLockPicked&&loaded.lockPx!==null)myLook.lockPx=loaded.lockPx;
+  baseLook={...loaded}
+ }else if(baseLook===null)baseLook={...myLook};
+ mergeLoadedPoint(data);
+ loadRev=revOf(data);renderProfileFaces()
+}
+function adoptProfile(data){
+ if(!data||typeof data!=='object')return false;
+ if(revOf(data)<loadRev)return false;
+ // 旧记录可能整段没有 look：只接管 rev 与位置，不拿默认造型冒充读到的档。
+ if(!data.look){applyStoredProfile(data);return true}
+ if(closet.open&&draftTouched){deferredProfile=data;return true}
+ if(profileChange){rebaseSubmitted(data);return true}
+ applyStoredProfile(data);
+ if(closet.open)fillDraftFromProfile();
+ return true
 }
 async function loadPlayer(){
  try{
@@ -10940,31 +11105,112 @@ async function loadPlayer(){
    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
    let id=await user?.id();
    if(db&&id){
-    walkStore=db.doc('data/users/'+id+'/walker');
-    const entry=await walkStore.get();if(entry.exists)adoptProfile(entry.data());
-    return
+    const docPath='data/users/'+id+'/walker';
+    walkStore=db.doc(docPath);storeLockName='swust-walker-save:'+docPath;
+    const entry=await walkStore.get();
+    if(entry.exists)adoptProfile(entry.data());
+    loadState='ready';return
    }
   }
-  localProfile()
- }catch(e){walkStore=null;try{localProfile()}catch{}}
- finally{profileReady=true}
+  loadState='local';localProfile()
+ }catch(e){walkStore=null;readFailed=true;loadState='local';try{localProfile()}catch{}}
+ finally{
+  profileReady=true;
+  if(loadState==='pending')loadState='ready';
+  if(queuedSave&&!deferredProfile){queuedSave=false;savePlayer(true)}
+ }
 }
 let savePending=Promise.resolve(),saveWarned=false;
+function closetNotice(msg){
+ if(!closet.open)return;
+ let n=$('closetNotice');
+ if(!n){n=document.createElement('p');n.id='closetNotice';n.setAttribute('role','alert');n.hidden=true;const top=closet.querySelector('.closetTop');if(top)top.after(n);else closet.prepend(n)}
+ n.textContent=msg;n.hidden=false
+}
+function clearClosetNotice(){const n=$('closetNotice');if(n)n.hidden=true}
+function noteStale(){
+ const msg='存档已被其他页面更新，本次修改未写回';
+ closetNotice(msg);
+ clearTimeout(staleToastTimer);
+ // leaveWalk() 保存后马上会清掉 toast；排到下一轮事件再提示，保证冲突可见。
+ staleToastTimer=setTimeout(()=>toast(msg,3600),0)
+}
+function staleData(data){
+ if(!data||typeof data!=='object')return false;
+ if(revOf(data)!==loadRev)return true;
+ return loadState==='ready'&&baseLook!==null&&!sameLook(checkLook(data.look),baseLook)
+}
+function staleEntry(entry){return !!entry&&!!entry.exists&&staleData(entry.data())}
+// 固定身高按归一后的值比较：只改身高、尺寸模式没变时也算改动。
+function samePx(v){return Number.isFinite(v)&&v>0?short(clamp(v,5,180)):0}
+function sameSnapshot(data,snap){
+ if(!data||typeof data!=='object'||!snap)return false;
+ // 旧记录可能没有 look：先归一，避免直接读 data.look.lockPx 抛异常把整笔保存吞掉。
+ const a=checkLook(data.look),b=checkLook(snap.look);
+ if(!sameLook(a,b))return false;
+ if((data.sizeMode||'world')!==(snap.sizeMode||'world'))return false;
+ if(samePx(a.lockPx)!==samePx(b.lockPx))return false;
+ const p=data.point,q=snap.point;
+ return Array.isArray(p)&&Array.isArray(q)&&p[0]===q[0]&&p[1]===q[1]
+}
+// 两个标签页各自“先读再写”仍会互相覆盖：把宿主写入整段放进同源共享的 Web Locks 独占段，
+// 段内重新读取最新版本、判断冲突、必要时才写回。锁不可用或被策略禁用时退回原来的版本检查路径，
+// 而且只在“根本没进入临界区”时回退——绝不为了回退重跑已经执行过的写操作。
+async function withStoreLock(fn){
+ const locks=typeof navigator!=='undefined'?navigator.locks:null;
+ if(!locks||typeof locks.request!=='function'){storeLockState='none';return fn()}
+ let entered=false;
+ try{
+  return await locks.request(storeLockName||'swust-walker-save',async()=>{entered=true;storeLockState='locked';return fn()})
+ }catch(e){
+  // 已经进过临界区：异常原样上抛，写操作绝不重跑。
+  if(entered)throw e;
+  storeLockState='fallback';
+  return fn()
+ }
+}
+async function hostSave(snap,epoch){
+ if(epoch!==saveEpoch)return;
+ const cur=await walkStore.get();
+ if(staleEntry(cur)){saveEpoch++;pointTouched=false;applyStoredProfile(cur.data());noteStale();return}
+ // 空档没有 data()：只有确实存在的记录才谈“快照相同”，否则第一笔会漏存。
+ if(cur&&cur.exists&&sameSnapshot(cur.data(),snap)){pointTouched=false;return}
+ const data={...snap,rev:loadRev+1};
+ await walkStore.set(data);
+ loadRev=data.rev;baseLook=checkLook(data.look)
+}
+function saveNow(){
+ const snap={look:{...myLook},sizeMode:myLook.lockPx?'fixed':'world',point:storedPoint&&storedPoint.slice()};
+ const epoch=saveEpoch;
+ const warn=()=>{if(!saveWarned){saveWarned=true;toast('当前环境仅在本次打开期间保留小人',3000)}};
+ // 云端读不到时只写本机：既不覆盖未知记录，也要让用户知道这次没上云。
+ const warnLocal=()=>{if(readFailed&&!readWarned){readWarned=true;toast('云端存档暂时读不到，本次修改只留在本机',3200)}};
+ if(walkStore){
+  savePending=savePending.then(async()=>{
+   try{await withStoreLock(()=>hostSave(snap,epoch))}catch(e){warn()}
+  })
+ }else{
+  warnLocal();
+  let cur=null;try{cur=JSON.parse(localStorage.getItem(walkStorage)??'null')}catch(e){}
+  if(staleData(cur)){saveEpoch++;pointTouched=false;applyStoredProfile(cur);noteStale();return}
+  if(sameSnapshot(cur,snap)){pointTouched=false;return}
+  const data={...snap,rev:loadRev+1};
+  try{localStorage.setItem(walkStorage,JSON.stringify(data));loadRev=data.rev;baseLook=checkLook(data.look)}catch(e){warn()}
+ }
+}
+// 把脚下坐标当成用户明确的位置：只有真的走了一步或原地换装才调用。
+function takeRoamPoint(){storedPoint=[short(roam.x),short(roam.y)];pointTouched=true}
 function savePlayer(instant=false){
- if(!profileChange)return;
- if(roam.active)storedPoint=[short(roam.x),short(roam.y)];
+ if(!profileChange&&!roam.active)return;
+ if(roam.active){
+  // 没指定起点：这一次只写造型，位置沿用存档里的“上次停留处”，
+  // 不把脚下坐标冒充成用户的选择，也不在半路把人拽到别处。
+  if(!pendingImplicitSpot)takeRoamPoint();
+  else if(loadState!=='pending'){pendingImplicitSpot=false;if(!storedPoint)takeRoamPoint()}
+ }
+ if(loadState==='pending'){queuedSave=true;return}
  clearTimeout(saveTimer);
- const persist=()=>{
-  saveTimer=0;
-  let data={look:{...myLook},sizeMode:myLook.lockPx?'fixed':'world',point:storedPoint&&storedPoint.slice()};
-  const warn=()=>{if(!saveWarned){saveWarned=true;toast('当前环境仅在本次打开期间保留小人',3000)}};
-  if(walkStore){
-   savePending=savePending.then(()=>walkStore.set(data)).catch(warn)
-  }else{
-   try{localStorage.setItem(walkStorage,JSON.stringify(data))}catch(e){warn()}
-  }
- };
- if(instant)persist();else saveTimer=setTimeout(persist,600)
+ if(instant)saveNow();else saveTimer=setTimeout(saveNow,600)
 }
 function currentHeightPx(){
  const k=view.clientWidth/max(1,view.width);
@@ -11007,8 +11253,8 @@ function wearChoices(){
  const field=document.createElement('fieldset');field.id='bodyScale';
  field.innerHTML='<legend>地图上的人物大小</legend><div class="options"><button type="button" id="sizeScreen" title="锁定屏幕上的身高，缩放地图时保持不变">固定屏幕大小</button><button type="button" id="sizeWorld" title="与路人保持相同的身高比例">与路人等比例</button></div>';
  box.append(field);
- $('sizeWorld').onclick=()=>{draftLook.lockPx=0;refreshLook()};
- $('sizeScreen').onclick=()=>{if(!draftLook.lockPx)draftLook.lockPx=currentHeightPx();refreshLook()};
+ $('sizeWorld').onclick=()=>{draftLockPicked=true;draftLook.lockPx=0;refreshLook()};
+ $('sizeScreen').onclick=()=>{draftLockPicked=true;if(!draftLook.lockPx)draftLook.lockPx=currentHeightPx();refreshLook()};
 }
 function refreshLook(){
  $('sizeWorld').setAttribute('aria-pressed',String(!draftLook.lockPx));
@@ -11065,19 +11311,21 @@ function openCloset(){
  if(panel)toggle();
  stopTour();stopInputs();transit=null;dirty=true;
  if(document.body.classList.contains('clean'))clearUi(false);
- draftLook={...myLook,lockPx:myLook.lockPx??currentHeightPx()};studioAngle=0;studioGreeting=0;$('nick').value=myLook.nick;
+ draftLook={...myLook,lockPx:myLook.lockPx??currentHeightPx()};draftTouched=false;draftBase={...draftLook};draftLockPicked=false;clearClosetNotice();studioAngle=0;studioGreeting=0;$('nick').value=myLook.nick;
  const spawn=$('spawn');spawn.replaceChildren();
  if(roam.active)spawn.add(new Option('原地换装','here'));
  else if(storedPoint)spawn.add(new Option(onIsland(...storedPoint)?'上次停留处（虚构栈桥）':'上次停留处','saved'));
  spawn.add(new Option('当前画面附近','center'));
  let group;
  for(const [i,[name]] of sites.entries()){
-  const title=i<tourTotal?'校园地标':stairSite(i)?'校园台阶':i===practiceIndex?'中区场地':i>=annexStart?'东区附楼':name.slice(0,2)+'宿舍';
+  const title=i<tourTotal?'校园地标':stairSite(i)?'校园台阶':i===practiceIndex?'中区场地':i>=annexStart&&i<practiceIndex?'东区附楼':isNorthUpper(i)?'北苑宿舍（待核实）':name.slice(0,2)+'宿舍';
   if(group?.label!==title){group=document.createElement('optgroup');group.label=title;spawn.append(group)}
-  group.append(new Option(walkLabel(i),String(i)));
+  const label=isNorthUpper(i)?`${name}（${northStatus(i)}）`:walkLabel(i);
+  group.append(new Option(label,String(i)));
   if(i===1&&!bridgeOn)group.append(new Option('四海湖心岛（虚构栈桥）','islet'))
  }
  if(!roam.active&&!storedPoint)spawn.value=!cam.overall&&hypot(cam.x-1194,cam.y-866)<26?'15':'center';
+ spawnPicked=false;spawnDefault=spawn.value;
  $('beginWalk').firstElementChild.textContent=roam.active?'继续漫游':'开始漫游';
  closet.showModal();closet.querySelector('.closetBody').scrollTop=0;$('wardrobe').scrollTop=0;
  refreshLook();cancelAnimationFrame(previewActive);previewActive=requestAnimationFrame(studioTick)
@@ -11085,12 +11333,16 @@ function openCloset(){
 function finishCloset(){
  if(closet.open)closet.close();
  draftLook=null;cancelAnimationFrame(previewActive);dirty=true;
+ if(deferredProfile){const d=deferredProfile;deferredProfile=null;applyStoredProfile(d);if(queuedSave){queuedSave=false;savePlayer(true)}}
  if(roam.active)view.focus({preventScroll:true})
 }
 function prepareCloset(){
  wearChoices();renderProfileFaces();loadPlayer();
  $('avatarLaunch').onclick=$('styleWalker').onclick=openCloset;
  $('cancelLook').onclick=finishCloset;
+ closet.addEventListener('input',()=>{if(closet.open){draftTouched=true;clearClosetNotice()}});
+ closet.addEventListener('change',e=>{if(closet.open){draftTouched=true;clearClosetNotice();if(e.target.id==='spawn')spawnPicked=true}});
+ closet.addEventListener('click',e=>{if(closet.open&&e.target.closest('button[data-kind],#sizeWorld,#sizeScreen,#shuffle')){draftTouched=true;clearClosetNotice()}});
  closet.oncancel=e=>{e.preventDefault();finishCloset()};
  closet.onclick=e=>{if(e.target===closet){
   let r=closet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finishCloset()
@@ -11101,20 +11353,59 @@ function prepareCloset(){
  };
  for(let [id,d] of [['turnL',-1],['turnR',1]])$(id).onclick=()=>{studioAngle=mod(studioAngle+d,4);studioGreeting=0;refreshLook()};
  $('tryWave').onclick=()=>{studioAngle=0;studioGreeting=performance.now()+1600;refreshLook()};
- $('avatarForm').onsubmit=e=>{
-  e.preventDefault();if(!draftLook||e.isComposing)return;
-  if(myLook.lockPx===null&&draftLook.lockPx)draftLook.lockPx=currentHeightPx();
-  let value=$('spawn').value,spot;
-  if(value==='islet'||value==='saved'&&storedPoint&&onIsland(...storedPoint))switchBridge(true);
-  createWalkMap();
-  if(value==='here')spot=[roam.x,roam.y];
-  else if(value==='saved')spot=closestFloor(...storedPoint,50);
-  else if(value==='center')spot=closestFloor(cam.x,cam.y,72);
-  else spot=siteSpot(value==='islet'?1:+value);
-  if(!spot)spot=siteSpot(15);
-  myLook=checkLook({...draftLook,nick:$('nick').value});profileChange++;
-  renderProfileFaces();finishCloset();enterWalk(spot,value==='here');savePlayer(true)
- }
+ $('avatarForm').onsubmit=submitAvatarForm
+}
+function mergeDraftFromDeferred(){
+ if(!deferredProfile)return;
+ const d=deferredProfile;deferredProfile=null;
+ const base=draftBase||{},hasLook=!!(d.look&&typeof d.look==='object'),loaded=hasLook?savedAvatarLook(d):null;
+ if(hasLook){
+  mergeProfileFields(draftLook,base,loaded);
+  // 亲手点过大小按钮就守住这一票（含“与路人等比例”的 0）；没点过才采用读档里的定格值。
+  if(!submittedLockPicked&&loaded.lockPx!==null)draftLook.lockPx=loaded.lockPx;
+  if($('nick').value===base.nick)$('nick').value=loaded.nick;
+  baseLook={...loaded}
+ }else if(baseLook===null)baseLook={...myLook};
+ loadRev=revOf(d);
+ mergeLoadedPoint(d)
+}
+function spawnSpot(value){
+ if(value==='islet'||value==='saved'&&storedPoint&&onIsland(...storedPoint))switchBridge(true);
+ createWalkMap();
+ let spot;
+ if(value==='here')spot=[roam.x,roam.y];
+ else if(value==='saved')spot=closestFloor(...storedPoint,50);
+ else if(value==='center')spot=closestFloor(cam.x,cam.y,72);
+ else spot=siteSpot(value==='islet'?1:+value);
+ return spot||siteSpot(15)
+}
+// 提交时的起点：用户明确选过（下拉 change，或从建筑出发）才算接管位置。
+function resolveSpawnChoice(){
+ const value=$('spawn').value;
+ const picked=spawnPicked||value!==spawnDefault;
+ // 迟到读档里已经有位置，也算“有存档位置可让”。
+ const saved=storedPoint||(deferredProfile&&safePoint(deferredProfile.point));
+ // 读档还没回来时也不知道有没有存档位置，同样先按“未指定起点”处理，等读档落定再定。
+ // “原地换装”就是明确站在脚下，不能被存档位置挪走。
+ return {value,picked,pending:value!=='here'&&!picked&&(loadState==='pending'||!!saved)}
+}
+function submitAvatarForm(e){
+ e.preventDefault();if(!draftLook||e.isComposing)return;
+ // 首次确认按面板默认值锁定身高。读档尚未完成时，分别记住预览值和用户主动选择。
+ if(!draftLockPicked)draftLook.lockPx=myLook.lockPx??currentHeightPx();
+ else if(myLook.lockPx===null&&draftLook.lockPx)draftLook.lockPx=currentHeightPx();
+ const choice=resolveSpawnChoice();
+ if(!submitBase||loadState!=='pending')submitBase={...myLook};
+ submittedLockPicked=draftLockPicked||(loadState==='pending'&&submittedLockPicked);
+ pendingImplicitSpot=choice.pending;
+ mergeDraftFromDeferred();
+ myLook=checkLook({...draftLook,nick:$('nick').value});
+ const spot=spawnSpot(choice.value);
+ profileChange++;
+ renderProfileFaces();
+ finishCloset();
+ enterWalk(spot,choice.value==='here');
+ savePlayer(true)
 }
 
 const roam={
@@ -11151,7 +11442,7 @@ function syncWalkerUI(){
  $('walkRoute').hidden=!on||!roam.goal;
  if(on&&roam.goal)$('routeLabel').textContent=(roam.search?'规划路线…':(roam.goalTitle?'前往 '+roam.goalTitle:'正在前往所选位置'));
  $('myPin').hidden=!on||freeCam.mode===2;
- $('home').title=on?'回到小人身边':'回到四海湖畔';$('home').setAttribute('aria-label',$('home').title);
+ syncViewActions();
  $('tourHeading').textContent=on?'小人去哪里':'校园导览';
  $('chooseMode').hidden=!on;
  $('bridgeMode').hidden=!on;
@@ -11185,7 +11476,7 @@ function enterWalk(spot,keep=false){
  syncWalkerUI();
  view.focus({preventScroll:true});
  if(freeCam.mode){freeCam.face={dir:roam.face,yaw:orbit.yaw};freeStatus()}
- if(starting)toast(innerWidth<600?'左手摇杆移动 · 右手滑动转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
+ if(starting)toast(matchMedia('(pointer: coarse), (max-width:820px), (max-width:1024px) and (max-height:540px)').matches?'按住摇杆移动，同时滑动画面转头':'WASD 移动 · 右键拖动转头 · C 切换镜头',3500)
 }
 function leaveWalk(quiet=false){
  if(freeCam.mode)closeFree();
@@ -11221,7 +11512,7 @@ function chooseWalkTarget(pos,label=''){
  let spot=closestFloor(...pos,42);
  if(!spot){toast('请选择校园内的路面或空地');return}
  if(roam.mode==='jump'){
-  enterWalk(spot);savePlayer(true);announceArrival(label)
+  enterWalk(spot);pendingImplicitSpot=false;savePlayer(true);announceArrival(label)
  }else startTrail(...spot,label)
 }
 $('bridgeMode').onclick=()=>{
@@ -11307,6 +11598,8 @@ function moveSteps(dt){
  }
  const sx=roam.x-beforeX,sy=roam.y-beforeY,d=groundDistance(sx,sy),moved=d>.0001;
  if(moved){
+  // 等档时的默认出生点只保留到第一次真正迈步，原地等候仍可接回上次位置。
+  if(pendingImplicitSpot){pendingImplicitSpot=false;takeRoamPoint()}
   roam.stall=0;roam.steps+=d;
   roam.vx=sx/max(dt,.001);roam.vy=sy/max(dt,.001);
   roam.phase=mod(roam.phase+d*(fast?1.04:1.49),8);roam.fast=fast;rememberFeet(sx,sy,d);
@@ -11723,19 +12016,34 @@ function orbitView(){
  return {a,b,s,c,cx,cy,z,mx,my,bias,zoom,project,ground,flat,depth}
 }
 let borderSamples=null;
+function scaleBarLimit(width){return width<590?85:124}
 // 全校鸟瞰按控件之间的实际空隙构图。仅在视口或工具栏改变时测量一次。
 function orbitWindow(){
  const w=view.clientWidth,h=view.clientHeight,edge=w<660||h<505?7:13;
  const clean=document.body.classList.contains('clean');
- const key=[w,h,roam.active,!!roam.goal,clean,tourHandle,$('snap').hidden].join(',');
+ const key=[w,h,roam.active,!!roam.goal,clean,tourHandle,$('snap').hidden,document.documentElement.classList.contains('ux-host-embed')].join(',');
  if(orbit.fitArea?.key===key)return orbit.fitArea;
  document.body.classList.add('aerial');
  const rows=[];
  let left=edge,right=w-edge;
- const selector='header,#avatarLaunch,#controls,#orbitPad,#walkerBar,#walkRoute,#route,#tools,#utility,#dock,#stick,#actionPair,#show';
+ // 只给地图上实际显示的工具留空。新版主导航在桌面居上，在手机靠下。
+ const selector='body>header,#uxNav,#uxHelpBtn,#uxHintBar,#uxContext,#mapScale,#avatarLaunch,#controls,#orbitPad,#walkerBar,#walkRoute,#route,#tools,#utility,#dock,#stick,#actionPair,#show';
  for(const el of document.querySelectorAll(selector)){
+  // 设置面板是临时遮罩。用它里面的按钮构图会让同一视角码在关闭后得到不同缩放。
+  if(el.closest('#uxSettings'))continue;
   const r=el.getBoundingClientRect();
+  // 转场时标尺会暂时隐藏，旋转后刻度还会变长。预留单行标尺的最大宽度，避免拿上一帧反算缩放。
+  if(el.id==='mapScale'&&!clean&&!roam.active&&!tourHandle){
+   const style=getComputedStyle(el),px=k=>parseFloat(style[k])||0;
+   const x=w-px('right'),y=h-px('bottom');
+   const width=scaleBarLimit(w)+px('paddingLeft')+px('paddingRight')+px('borderLeftWidth')+px('borderRightWidth');
+   const height=px('lineHeight')+px('paddingTop')+px('paddingBottom')+px('borderTopWidth')+px('borderBottomWidth')+4;
+   rows.push({l:x-width-edge,r:x+edge,y:y-height-edge,top:false});
+   continue
+  }
+  // 漫游时打开设置只临时隐藏操作区，关闭后仍需给同一组控件留位置。
   if(!r.width||!r.height)continue;
+  if(getComputedStyle(el).visibility==='hidden'&&!(roam.active&&document.body.classList.contains('ux-settings-open')&&el.closest('#walkerBar,#walkRoute,#walkPad')))continue;
   const side=r.height>max(78,h*.19)&&r.width<w*.25;
   if(side&&r.left<=edge*3){left=max(left,r.right+edge);continue}
   if(side&&r.right>=w-edge*3){right=min(right,r.left-edge);continue}
@@ -12261,7 +12569,14 @@ A+/+9+9+9+9++++++/+//A/AAABBBCJKMNQQQQOMKH420zxxwyy0238A/BAAABAA/AAAA/AAAAAA/A/A
 // 网格取自用户所给等高距 10 米的青义校区参考图，不能作为校方测绘、路线坡度或无障碍依据。
 const relief={on:false,lines:false,grid:null,unit:zPerMetre,cols:241,rows:321,base:470,cache:null};
 function reliefGrid(){
- if(relief.grid)return relief.grid;
+ if(!relief.grid){
+  const grid=districtGrid();
+  levelNorthDorms(grid);
+  relief.grid=grid
+ }
+ return relief.grid
+}
+function districtGrid(){
  const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
  const first=atob(reliefFirst),deltas=reliefSteps.replace(/\s/g,'');
  const {cols,rows}=relief,grid=new Float32Array(cols*rows);
@@ -12275,7 +12590,34 @@ function reliefGrid(){
   }
  }
  levelDistrict(grid,cols,rows);
- return relief.grid=grid
+ return grid
+}
+// 北苑沿山坡分栋落地。先在未整平的地形上为每栋取九个样点，保留楼间的自然高差。
+function levelNorthDorms(grid){
+ const {cols,rows}=relief,dx=W/(cols-1),dy=H/(rows-1);
+ const beds=northRows.map(([,,x,y,w,d])=>[x,y,w,d,.682]);
+ for(const [,x,y,w,d,r] of northUpperRows)beds.push([x,y,w,d,r]);
+ const apron=4,fade=17,changes=new Map();
+ for(const [x,y,w,d,r] of beds){
+  const p=project(x,y,r);
+  let level=0;
+  for(const u of [-w/3,0,w/3])for(const v of [-d/3,0,d/3])level+=sampleAltitude(grid,...p(u,v));
+  level/=9;
+  // 仅遍历楼外过渡带可触及的格点。两处坡脚相接时按权重混合，结果与楼栋顺序无关。
+  const radius=hypot(w,d)/2+apron+fade;
+  const i0=ceil((x-leftEdge-radius)/dx),i1=floor((x-leftEdge+radius)/dx);
+  const j0=ceil((y-radius*AXIS_Y)/dy),j1=floor((y+radius*AXIS_Y)/dy);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const [u,v]=localXY(leftEdge+i*dx,j*dy,x,y,r);
+   const distance=hypot(max(0,abs(u)-w/2),max(0,abs(v)-d/2));
+   if(distance>=apron+fade)continue;
+   const k=j*cols+i,t=slopeBlend(1-(distance-apron)/fade);
+   const q=changes.get(k)||{sum:0,weight:0,blend:0};
+   q.sum+=level*t*t;q.weight+=t*t;q.blend=max(q.blend,t);
+   changes.set(k,q)
+  }
+ }
+ for(const [k,q] of changes)grid[k]=lerp(grid[k],q.sum/q.weight,q.blend)
 }
 // 在高程格网内一次性整平跑道、草坪及相邻平台。缓坡过渡保留在场外，
 // 不让原 DEM 的树冠起伏把一块球场掰成几段坡地。
@@ -12332,8 +12674,9 @@ function diningGround(x,y,h){
  const level=diningLow+(diningHigh-diningLow)*slopeBlend((19-r)/9);
  return lerp(h,level,slopeBlend(1-apron/13))
 }
-function altitude(x,y){
- const g=reliefGrid(),w=relief.cols,h=relief.rows;
+function altitude(x,y){return sampleAltitude(reliefGrid(),x,y)}
+function sampleAltitude(g,x,y){
+ const w=relief.cols,h=relief.rows;
  const u=clamp((x-leftEdge)*(w-1)/W,0,w-1),v=clamp(y*(h-1)/H,0,h-1);
  const a=min(w-2,floor(u)),b=min(h-2,floor(v)),i=b*w+a,tx=u-a,ty=v-b;
  // 依照 WebGL 中同一条对角线做三角插值。人物脚底与路面使用完全相同的高程。
@@ -14901,19 +15244,30 @@ function groundSite(x,y){
 }
 
 // C 切换环绕、第一人称和原地图。镜头与路线、摇杆各自保存输入状态。
-function freeStatus(){
+function syncViewActions(){
  const mode=freeCam.mode;
- const el=$('freeLook'),label=$('freeLabel');
  const name=mode===2?'第一人称':mode?roam.active?'第三人称':'环绕视角':'自由视角';
- if(label.textContent!==name)label.textContent=name;
- el.setAttribute('aria-pressed',String(!!mode));
- el.title=mode===2?'第一人称 · 点按返回地图 · C':mode?'自由环绕 · 点按切到第一人称 · C':'自由视角 · 拖动画面看四周 · C';
- el.setAttribute('aria-label',el.title);
+ const action=mode===2?'返回地图':mode?'切换到第一人称':roam.active?'切换到第三人称':'进入环绕视角';
+ const homeAction=mode?'重置镜头俯仰':roam.active?'回到小人身边':'回到四海湖畔';
+ if($('freeLabel').textContent!==name)$('freeLabel').textContent=name;
+ for(const [btn,title,text] of [[$('home'),homeAction,homeAction],[$('freeLook'),name+' · '+action+' · C',action]]){
+  const hint=btn.querySelector('.ux-set-tip');
+  if(btn.title!==title)btn.title=title;
+  if(btn.getAttribute('aria-label')!==title)btn.setAttribute('aria-label',title);
+  if(hint&&hint.textContent!==text)hint.textContent=text
+ }
+}
+function freeStatus(){
+ syncViewActions();
+ const mode=freeCam.mode;
+ $('freeLook').setAttribute('aria-pressed',String(!!mode));
  document.body.classList.toggle('freeView',!!mode);
  document.body.classList.toggle('eyeView',mode===2);
  const back=$('orbitReset');
- back.textContent=mode?'地图':'回正';
+ $('orbitResetLabel').textContent=mode?'地图':'回正';
  back.title=mode?'回到原地图 · 0 / Esc':'恢复原始方向与俯仰 · 0';
+ const tip=back.querySelector('.ux-set-tip');
+ if(tip)tip.textContent=back.title;
  $('freeCapture').hidden=!mode||!view.requestPointerLock||matchMedia('(pointer: coarse)').matches;
  if(mode===2)$('myPin').hidden=true
 }
@@ -15015,7 +15369,7 @@ function enterFree(mode=1,silent=false,restoring=false){
  freeCam.mode=mode;orbit.controlKey='';
  freeStatus();freeMotion();view.focus({preventScroll:true});
  if(!silent){
-  const phone=matchMedia('(pointer: coarse)').matches;
+  const phone=matchMedia('(pointer: coarse), (max-width:820px), (max-width:1024px) and (max-height:540px)').matches;
   const tip=phone?(roam.active?'左手摇杆走路 · 右手滑动看四周':'单指转视角 · 双指缩放'):(roam.active?'WASD 走路 · 拖动转头':'WASD 移动 · 拖动环绕');
   toast((mode===2?'第一人称':'自由视角')+' · '+tip+(phone?'':mode===2?' · 0 返回':' · C 第一人称'),3050)
  }
@@ -15135,6 +15489,24 @@ function setRelief(on,lines=false){
  orbit.imageKey='';orbit.controlKey='';dirty=true;redrawAt=0;
  updateRelief()
 }
+// 正交镜头的屏幕横向对应平面等距，透视镜头随景深变化，不能共用一根标尺。
+let mapScaleKey='';
+function updateMapScale(){
+ const box=$('mapScale'),hide=!!(freeCam.mode||roam.active||room.open||panel||tourHandle||transit);
+ if(box.hidden!==hide)box.hidden=hide;
+ if(hide||!worldWidth)return;
+ const px=view.clientWidth/worldWidth/metresPerUnit;
+ const limit=scaleBarLimit(view.clientWidth)/px,unit=10**floor(Math.log10(limit));
+ const metres=unit*(limit>=5*unit?5:limit>=2*unit?2:1),width=round(metres*px*10)/10;
+ // 与地形按钮同口径：都取可行走面 floorZ（含台阶、平台、舞池下沉），
+ // 否则同一视角下按钮报 466 米而标尺报 474 米。水平比例仍按平面距离算。
+ const height=relief.on&&!cam.overall&&hitCtx.isPointInPath(path(campus),cam.x,cam.y,'evenodd')?round(relief.base+floorZ(cam.x,cam.y)/relief.unit):0;
+ const key=[metres,width,height].join('/');
+ if(key===mapScaleKey)return;
+ mapScaleKey=key;
+ $('scaleLength').style.width=width+'px';$('scaleLength').textContent=metres+' 米';
+ $('scaleHeight').hidden=!height;$('scaleHeight').textContent=height?'中心海拔约 '+height+' 米':''
+}
 function updateRelief(){
  const on=relief.on,button=$('terrainToggle'),label=$('terrainLabel'),stat=$('terrainStat');
  const x=roam.active?roam.x:cam.x,y=roam.active?roam.y:cam.y;
@@ -15153,6 +15525,19 @@ function updateRelief(){
  document.body.classList.toggle('relief',on);
  document.body.classList.toggle('contours',relief.lines)
 }
+// 搜索结果里的楼群视角沿用当前季节与时间，按可用宽高保留五栋楼和梧桐苑。
+$('northOverview').onclick=()=>{
+ if(roam.active||room.open||closet.open||firstPaint)return;
+ if(freeCam.mode)closeFree();
+ stopOrbitReel(true);prepareTurn();orbit.planBack=null;orbit.ease=null;
+ const w=view.clientWidth,h=view.clientHeight;
+ const pixels=min(w/174,max(1.82,(h/2-113)/66));
+ const zoom=min(max(1.8,1.82*view.width/w/baseScale),pixels*view.width/w/baseScale);
+ if(!showNames)$('tags').click();
+ if(orbit.software){configureOrbit(null);toast('当前设备显示平面图，立体地形需要 WebGL 2')}
+ else{setRelief(true);configureOrbit(350,43)}
+ travel(855,313,zoom);view.focus({preventScroll:true})
+};
 function nextRelief(){
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
@@ -15161,8 +15546,12 @@ function nextRelief(){
  setRelief(mode>0,mode===2);
  // 第一次从原地图进入时展示全校。人物所在区域和已经调整好的取景保留。
  if(!orbit.active&&!roam.active){
-  cam.overall=true;cam.x=middleX;cam.y=723;
-  configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+  if(insetFocus>=0&&sites[insetFocus][0].startsWith('北苑')){
+   configureOrbit(332,43)
+  }else{
+   cam.overall=true;cam.x=middleX;cam.y=723;
+   configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+  }
  }else if(!orbit.active)configureOrbit(0,defaultPitch);
  else viewport();
  if(freeCam.saved){freeCam.saved.relief=relief.on;freeCam.saved.lines=relief.lines}
@@ -15297,6 +15686,7 @@ const bodyFaces=[
   const LS = {welcome: 'swust-ux-welcome-seen-v1', primary: 'swust-ux-primary-mode-v1'};
   let welcomeStep = 0;
   let welcome = null, settings = null, scrim = null;
+  let uxSettingsOpener = null;
   let stateFrame = 0;
 
   /* ---------- 操作指南：校园探索者任务书（游戏化指引） ---------- */
@@ -15308,35 +15698,35 @@ const bodyFaces=[
     {name:'初到校园', sub:'序章 · 教学关', kicker:'序章 · 教学关', title:'先学会在校园里走', lead:'欢迎，探索者！完成下面的任务，就能在地图上行动自如。',
       tasks:[
         {id:'g-drag', title:'拖动地图', desc:'按住画面拖动，就能平移整张校园地图。', keys:['拖动']},
-        {id:'g-zoom', title:'缩放地图', desc:'滚轮或双指缩放；双击也能放大。放大后拖动，看清楼和路。', keys:['滚轮 / 双指','双击']},
-        {id:'g-building', title:'点一栋楼', desc:'轻点楼体看简介；点「看近景」看代表立面，或「从这里出发」走到楼外。', keys:['点楼体']},
-        {id:'g-search', title:'搜一个地点', desc:'按 / 或点左上角放大镜，搜楼号、用途或旧称：试试「东苑二十五」「西苑7A」「二食堂」。', keys:['/'], go:'search'}
+        {id:'g-zoom', title:'缩放地图', desc:'双指捏合缩小，张开放大。也可以滚动鼠标滚轮或双击放大。', keys:['双指','滚轮','双击']},
+        {id:'g-building', title:'点一栋楼', desc:'轻点楼体看简介。选「从这里出发」，就能在楼外开始漫游。', keys:['点楼体']},
+        {id:'g-search', title:'搜一个地点', desc:'点放大镜找楼，或按 / 搜索。试试「东苑二十五」「西苑7A」或「二食堂」。', keys:['找楼','/'], go:'search'}
       ]},
-    {name:'校园导览', sub:'第一关 · 路线探索', kicker:'第一关 · 路线探索', title:'跟着 49 站，逛遍校园', lead:'点校名或按 M 进入导览；照着任务走，一圈就看完整座校园。',
+    {name:'校园导览', sub:'第一关 · 路线探索', kicker:'第一关 · 路线探索', title:'跟着 49 站，逛遍校园', lead:'点手机底栏的「导览」，或在电脑上点「开始导览」。',
       tasks:[
-        {id:'g-tour', title:'打开校园导览', desc:'点校名，或按 M 打开校园导览。里面有 49 个地标和「自动巡游」。', keys:['M'], go:'tour'},
-        {id:'g-next', title:'上一站 / 下一站', desc:'导览中按 ← / → 翻站，空格 暂停或继续；屏幕上的进度会告诉你第几站。', keys:['←','→','空格']},
-        {id:'g-bird', title:'全校鸟瞰', desc:'点导览面板里的「全校鸟瞰」看全图；点选一个位置再看近景。', keys:['全校鸟瞰']},
-        {id:'g-steps', title:'看台阶', desc:'点校名 →「看台阶」，可切换台阶路口、东门叠水、东八舞池。', keys:['看台阶']},
-        {id:'g-season', title:'四季漫游', desc:'按 R 开始或结束四季漫游。', keys:['R']}
+        {id:'g-tour', title:'打开校园导览', desc:'在列表里选一个地点，或点「自动巡游」依次游览 49 个地标。', keys:['导览','M'], go:'tour'},
+        {id:'g-next', title:'换站和暂停', desc:'巡游时用进度条旁的箭头换站，点暂停键停留。再点一次继续。', keys:['←','→','空格']},
+        {id:'g-bird', title:'全校鸟瞰', desc:'点「全校鸟瞰」看全图，再点地图上的任意位置看近景。', keys:['全校鸟瞰']},
+        {id:'g-steps', title:'看台阶', desc:'在导览里点「看台阶」，可切换台阶路口、东门叠水和东八舞池。', keys:['看台阶']},
+        {id:'g-season', title:'四季漫游', desc:'点「四季漫游」看八幕校园风景。电脑上也可以按 R 开始或结束。', keys:['R']}
       ]},
-    {name:'我的角色', sub:'第二关 · 角色养成', kicker:'第二关 · 角色养成', title:'创建你的校园分身', lead:'你的角色就是你：挑外观、取昵称、选一个出发地点，然后开始漫游。',
+    {name:'我的角色', sub:'第二关 · 角色养成', kicker:'第二关 · 角色养成', title:'创建你的校园分身', lead:'点手机底栏的「角色」，或在电脑上点「我的角色」。',
       tasks:[
-        {id:'g-role', title:'打开「我的角色」', desc:'点顶部「我的角色」：挑外观、取昵称、选出发地点，点「开始漫游」。', keys:['我的角色'], go:'role'},
-        {id:'g-walk', title:'用 WASD 走起来', desc:'小人漫游：WASD、方向键或手机左手摇杆移动；点空地会自动绕路，点旗帜可搜 100 个地点。', keys:['W','A','S','D']},
-        {id:'g-run', title:'跑、挥手、跟随', desc:'按住 Shift 跑步，E 挥手，F 跟随，X 停止自动步行。', keys:['Shift','E','F','X']},
-        {id:'g-wear', title:'换一套造型', desc:'漫游中按 P 换装；弹层底部可在「固定屏幕大小」和「与路人等比例」间切换。', keys:['P'], go:'role'},
-        {id:'g-leave', title:'退出漫游', desc:'Esc 先停止自动步行，再按一次退出，回到普通地图。', keys:['Esc']}
+        {id:'g-role', title:'选一个出发地点', desc:'挑外观、取昵称、选起点，再点「开始漫游」。', keys:['角色','P'], go:'role'},
+        {id:'g-walk', title:'移动和转头', desc:`左手按住摇杆移动，右手滑动画面转头。点空地可自动绕路，点小旗能搜 ${sites.length} 个地点。`, keys:['摇杆','WASD','方向键']},
+        {id:'g-run', title:'跑步和挥手', desc:'按住摇杆时，另一只手也能点「跑步」或「挥手」。点顶部调节图标切换天气和视角。', keys:['Shift 跑步','E 挥手','F 跟随','X 停步']},
+        {id:'g-wear', title:'换一套造型', desc:'漫游时点头像或按 P 换装。在衣柜底部可选「固定屏幕大小」或「与路人等比例」。', keys:['头像','P'], go:'role'},
+        {id:'g-leave', title:'退出漫游', desc:'点工具栏的「退出」回到地图。自动步行时，按 Esc 停步，再按一次退出。', keys:['退出','Esc']}
       ]},
-    {name:'显示设置', sub:'第三关 · 场景魔术', kicker:'第三关 · 场景魔术', title:'把校园调成你喜欢的样子', lead:'四季、天气、时间、地形、视角和收藏，都收在这一关的「显示设置」里。',
+    {name:'显示设置', sub:'第三关 · 场景魔术', kicker:'第三关 · 场景魔术', title:'把校园调成你喜欢的样子', lead:'点手机底栏的「设置」，或在电脑上点「显示设置」。',
       tasks:[
-        {id:'g-seasonw', title:'四季与天气', desc:'打开「显示设置 → 季节与天气」，切换四季、查看天气变化。', keys:['显示设置'], go:'settings'},
-        {id:'g-time', title:'时间与光影', desc:'拖时间条看一天的光影；空格 播放一天，点太阳或月亮切换昼夜。', keys:['空格']},
-        {id:'g-terrain', title:'地形与等高线', desc:'按 Y 或点「地形」：地形 → 10 米等高线 → 关闭，循环切换。', keys:['Y']},
-        {id:'g-free', title:'自由视角', desc:'按 C 在环绕、第一人称和地图间切换；WASD 移动，方向键转头，G 锁定鼠标，0 返回地图。', keys:['C','G','0']},
-        {id:'g-rotate', title:'旋转与俯仰', desc:'按 [ / ] 转 15°，, / . 调俯仰；V 正俯视，N 北向上，0 回正，O 环看。', keys:['[',']',',','.','V','N','O']},
-        {id:'g-hide', title:'隐藏界面', desc:'按 H 隐藏或恢复界面；T 移轴景深，L 地名标注。', keys:['H','T','L']},
-        {id:'g-favorite', title:'收藏一个视角', desc:'按 B 打开「我的视角」。点书签收藏当前视角，点复制图标得视角码。', keys:['B'], go:'favorites'}
+        {id:'g-seasonw', title:'四季与天气', desc:'在「季节与天气」里选一个季节，再点天气按钮，试试雨天或雪天。', keys:['设置'], go:'settings'},
+        {id:'g-time', title:'时间与光影', desc:'拖动时间条看光影变化，点太阳或月亮切换昼夜。普通地图下按空格可播放或暂停一天。', keys:['空格']},
+        {id:'g-terrain', title:'地形与等高线', desc:'点「地形」或按 Y 查看起伏，再点一次显示 10 米等高线，第三次关闭地形。', keys:['Y']},
+        {id:'g-free', title:'自由视角', desc:'点「自由视角」或按 C，在环绕、第一人称和地图间切换。拖动画面看四周，按 0 返回地图。', keys:['C','0']},
+        {id:'g-rotate', title:'旋转与俯仰', desc:'双指转动地图，或按住鼠标右键拖动。横向调整方位，纵向调整俯仰。', keys:['双指','右键拖动']},
+        {id:'g-hide', title:'隐藏界面', desc:'点「隐藏界面」看完整画面，点左下角按钮恢复。电脑上按 H 切换。', keys:['H']},
+        {id:'g-favorite', title:'收藏一个视角', desc:'点手机底栏的「收藏」或按 B，再点「收藏」保存当前视角。点「复制视角码」可在另一个页面打开同一机位。', keys:['收藏','B'], go:'favorites'}
       ]},
     {name:'键位图鉴', sub:'隐藏关 · 高手速查', kicker:'隐藏关 · 键位图鉴', title:'全部快捷键，一图收好', lead:'把这张键位图收进口袋。', keys:true},
     {name:'地图图鉴', sub:'设定集 · 地图来源', kicker:'设定集 · 地图来源', title:'这座校园是怎么画出来的', lead:'地图由代码绘制，楼高、线路和班次均为示意。', lore:true}
@@ -15358,6 +15748,28 @@ const bodyFaces=[
 #uxContext{position:fixed;left:50%;top:calc(var(--top) + 58px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 13px;background:#183c34;color:#fff8df;border-radius:999px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #uxContext button{border:0;border-radius:999px;background:#fff8df;color:#183c34;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
 body.walking #uxNav,body.walking #uxHelpBtn,body.walking #uxHintBar{display:none!important}
+body:has(#route:not([hidden])) :is(#uxNav,#uxContext){display:none!important}
+#uxContext button{flex:none;white-space:nowrap}
+@media(max-width:820px){
+  #uxContext{width:max-content;max-width:calc(100vw - 28px)}
+  body:has(#tour:not([hidden])) #uxContext{display:none!important}
+}
+@media(max-width:820px) and (max-height:600px){
+  body:has(#tour:not([hidden])) #uxNav{display:none!important}
+  #tour{max-height:calc(100dvh - var(--top) - var(--bottom) - 68px);overflow-y:auto}
+}
+@media (min-width:821px){
+  body.ux-opt #quickFind span{display:inline}
+  body.ux-opt :is(#quickFind,#uxHelpBtn){min-width:44px;min-height:44px}
+}
+/* 单排时为左侧校徽和搜索保留 274px，另留间隙及半排导航的宽度。 */
+@media (min-width:1025px){
+  #uxNav{left:max(50%,calc(var(--space) + 532px))}
+}
+@media (min-width:821px) and (max-width:1024px){
+  #uxNav{top:calc(var(--top) + 70px)}
+  #uxContext{top:calc(var(--top) + 136px)}
+}
 body.ux-opt #avatarLaunch{display:none!important}
 body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#tools,body.ux-opt>#dock{display:none!important}
 #uxScrim{position:fixed;inset:0;z-index:59;background:rgba(18,42,34,.34)}
@@ -15376,7 +15788,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 #uxSettings h3{margin:0 0 6px;font-size:14px}
 #uxSettings .ux-set-note{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:#3f5647}
 .ux-set-btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.ux-softbtn{border:1px solid var(--rim);border-radius:999px;background:#fffdf0;padding:4px 11px;cursor:pointer;font:inherit;font-size:12px}
+.ux-softbtn{border:1px solid var(--rim);border-radius:999px;background:#fffdf0;padding:4px 11px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;color:#1c3d33}
 .ux-softbtn:hover{background:#e1ecd5}
 .ux-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,38,31,.64);backdrop-filter:blur(3px)}
 .ux-welcome-card{width:min(680px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--paper);border:3px solid var(--rim);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:22px 28px 20px;color:var(--ink)}
@@ -15515,12 +15927,38 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 #uxSettings #seasons,#uxSettings #weatherBox,#uxSettings #utility .box,#uxSettings #tools .box{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;width:100%!important}
 #uxSettings .ux-set-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:42px!important;padding:6px 11px!important;text-align:left!important}
 #uxSettings .ux-set-row[hidden]{display:none!important}
-#uxSettings .ux-set-row .ux-set-tip{margin-left:auto;flex:none;font-size:11.5px;line-height:1.3;font-weight:500;color:inherit;opacity:.7;white-space:nowrap}
+#uxSettings .ux-set-row .ux-set-tip{margin-left:auto;flex:0 1 auto;min-width:0;font-size:13px;line-height:1.4;font-weight:600;color:inherit;opacity:1;white-space:normal;text-align:right}
+#uxSettings #controls #weatherChoices[hidden]{display:none!important}
+#uxSettings #controls #weatherChoices:not([hidden]){position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;padding:0;box-shadow:none;border:none}
+#uxSettings #controls #weatherChoices button{justify-content:center!important;min-height:44px!important;border:1px solid #c0cfc2}
+#uxSettings #clockBtn.active{color:var(--ink);background:#e8efe3}
+@media (min-width:1025px), (min-width:821px) and (min-height:541px){
+  #uxSettings{align-items:stretch;scroll-padding-top:56px;padding-top:0}
+  #uxSettings>*{flex:none}
+  #uxSettings .ux-set-head{align-items:center;position:sticky;top:0;z-index:5;min-height:52px;background:var(--paper);padding:5px 0;border-bottom:1px solid #a9b9a4}
+  #uxSettings .ux-set-head h2{font-size:19px;margin:0}
+  #uxSettings #uxSettingsClose{background:var(--rim);color:var(--paper);border-radius:11px;min-height:44px;font-size:14px;padding-inline:12px}
+  #uxSettings #controls #seasons{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));background:#e8efe3;border:0;box-shadow:none}
+  #uxSettings #controls #seasons button{justify-content:center!important;min-height:44px!important}
+  #uxSettings #controls #seasons .ux-set-tip{display:none}
+  #uxSettings #weatherBox{box-shadow:none;border:1px solid #c0cfc2}
+  #uxSettings #dock #play{border-radius:11px}
+}
 #uxSettings #dock #hour{width:100%!important;min-width:0!important}
 #uxSettings #orbitPad #orbitDial{flex:none}
 @media (max-width:820px){
   #uxSettings #controls,#uxSettings #orbitPad,#uxSettings #utility,#uxSettings #tools,#uxSettings #dock{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
   #uxSettings #utility .box{flex-direction:column!important;width:100%!important}
+}
+/* 仅嵌入带右下角悬浮工具栏的宿主（window.claude.use 可用）时避让；离线版保持原布局。 */
+@media (max-width:820px){
+  html.ux-host-embed #uxNav{bottom:calc(var(--bottom) + 67px)}
+  html.ux-host-embed #uxContext{bottom:calc(var(--bottom) + 132px)}
+  html.ux-host-embed #uxSettings{bottom:calc(var(--bottom) + 134px)}
+  html.ux-host-embed #mapScale{bottom:calc(var(--bottom) + 136px)}
+}
+@media (min-width:901px) and (min-height:601px){
+  html.ux-host-embed #mapScale{bottom:calc(var(--bottom) + 64px)}
 }
 `;
   const style = document.createElement('style');
@@ -15528,6 +15966,11 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
   style.textContent = css;
   document.head.appendChild(style);
   document.body.classList.add('ux-opt');
+
+  const syncHostEmbed = () => {
+    if (window.claude?.use) document.documentElement.classList.add('ux-host-embed');
+  };
+  syncHostEmbed();
 
   const hasSeen = () => { try { return localStorage.getItem(LS.welcome) === '1'; } catch (e) { return false; } };
   const markSeen = () => { try { localStorage.setItem(LS.welcome, '1'); } catch (e) {} };
@@ -15582,7 +16025,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     byId('uxContextBack').addEventListener('click', uxBackToCampus);
   }
 
-  /* ---------- 角色中心 / 首次进入创建角色 ---------- */
+  /* ---------- 角色中心 / 手动创建角色 ---------- */
   let roleOnboarding = false;
   function buildRoleBoot() {
     if (byId('uxRoleBoot')) return;
@@ -15603,6 +16046,15 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       roleOnboarding = false;
       uxRoleChrome(false);
     });
+    byId('closet').addEventListener('close', () => {
+      if (!roleOnboarding) return;
+      roleOnboarding = false;
+      uxRoleChrome(false);
+    });
+    const clo = byId('closet');
+    if (clo) new MutationObserver(() => {
+      if (!clo.open && roleOnboarding) { roleOnboarding = false; uxRoleChrome(false); }
+    }).observe(clo, {attributes: true, attributeFilter: ['open']});
   }
   function uxRoleChrome(on) {
     const boot = byId('uxRoleBoot');
@@ -15713,8 +16165,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
           <tr><td><span class="uxg-key">/</span></td><td>搜地点</td></tr>
           <tr><td><span class="uxg-key">M</span> <span class="uxg-key">L</span> <span class="uxg-key">R</span> <span class="uxg-key">T</span></td><td>导览 · 标注 · 四季漫游 · 景深</td></tr>
           <tr><td><span class="uxg-key">B</span> <span class="uxg-key">P</span> <span class="uxg-key">H</span> <span class="uxg-key">?</span></td><td>收藏 · 我的角色 · 隐藏界面 · 本指南</td></tr>
-          <tr><td><span class="uxg-key">Esc</span> <span class="uxg-key">Home</span> <span class="uxg-key">空格</span></td><td>返回 · 回到四海湖畔 · 播放一天</td></tr>
-          <tr><td><span class="uxg-key">+</span> <span class="uxg-key">-</span> <span class="uxg-key">方向键</span></td><td>缩放 · 平移</td></tr>
+          <tr><td><span class="uxg-key">Esc</span> <span class="uxg-key">Home</span></td><td>返回 · 地图回到四海湖畔</td></tr>
+          <tr><td><span class="uxg-key">+</span> <span class="uxg-key">-</span> <span class="uxg-key">方向键</span> <span class="uxg-key">空格</span></td><td>普通地图下缩放、平移、播放或暂停一天</td></tr>
+          <tr><td><span class="uxg-key">←</span> <span class="uxg-key">→</span> <span class="uxg-key">空格</span></td><td>巡游时换站、暂停或继续</td></tr>
+          <tr><td><span class="uxg-key">WASD</span> <span class="uxg-key">方向键</span> <span class="uxg-key">G</span></td><td>自由视角下移动、转头、锁定鼠标</td></tr>
           <tr><td><span class="uxg-key">[</span> <span class="uxg-key">]</span> <span class="uxg-key">,</span> <span class="uxg-key">.</span></td><td>旋转 15° · 俯仰 5°</td></tr>
           <tr><td><span class="uxg-key">0</span> <span class="uxg-key">Y</span> <span class="uxg-key">V</span> <span class="uxg-key">N</span> <span class="uxg-key">O</span> <span class="uxg-key">C</span></td><td>回正 · 地形 · 正俯视 · 北向上 · 环看 · 自由视角</td></tr>
         </tbody></table></div>
@@ -15724,7 +16178,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
           <tr><td><span class="uxg-key">Home</span> <span class="uxg-key">Esc</span></td><td>返回正面 · 关闭近看</td></tr>
         </tbody></table>
         <h3>小人漫游</h3><table class="uxg-keytable"><tbody>
-          <tr><td><span class="uxg-key">WASD</span></td><td>移动（普通地图也可用方向键）</td></tr>
+          <tr><td><span class="uxg-key">WASD</span> <span class="uxg-key">方向键</span></td><td>移动角色</td></tr>
           <tr><td><span class="uxg-key">Shift</span> <span class="uxg-key">E</span> <span class="uxg-key">F</span> <span class="uxg-key">X</span></td><td>跑步 · 挥手 · 跟随 · 停止自动步行</td></tr>
           <tr><td><span class="uxg-key">P</span> <span class="uxg-key">Esc</span></td><td>原地换装 · 退出漫游</td></tr>
         </tbody></table></div>
@@ -15748,8 +16202,12 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     if (document.body.classList.contains('walking')) { byId('quitWalk').click(); return; }
     if (typeof tourHandle !== 'undefined' && tourHandle) { try { stopTour(); } catch (e) {} }
     else if (typeof panel !== 'undefined' && panel) { try { toggle(); } catch (e) {} return; }
-    if (document.body.classList.contains('freeView')) { const fl = byId('freeLook'); if (fl && fl.getAttribute('aria-pressed') === 'true') fl.click(); }
-    try { if (typeof orbit !== 'undefined' && orbit && orbit.active) byId('orbitToggle').click(); } catch (e) {}
+    if (document.body.classList.contains('freeView') || (typeof freeCam !== 'undefined' && freeCam && freeCam.mode)) {
+      try { if (typeof closeFree === 'function') { closeFree(); return; } } catch (e) {}
+    }
+    if (typeof orbit !== 'undefined' && orbit && orbit.active) {
+      try { byId('orbitToggle').click(); return; } catch (e) {}
+    }
     byId('home').click();
   }
 
@@ -15767,9 +16225,8 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     settings.hidden = true;
     settings.setAttribute('aria-label', '显示设置');
     settings.innerHTML = `
-      <div class="ux-set-head"><div><span class="ux-kicker">显示设置</span><h2>按你的方式看校园</h2></div><button type="button" id="uxSettingsClose" class="ux-set-close">关闭</button></div>
-      <p class="ux-set-note">常用显示项在这里，其余浏览类设置在「校园导览」或「收藏与分享」。点击遮罩或按 Esc 关闭。</p>
-      <section class="ux-set"><h3>季节与天气</h3><div id="uxSetWeather"></div><p class="ux-set-note">切换四季、查看天气变化；数值即时生效。</p></section>
+      <div class="ux-set-head"><h2>显示设置</h2><button type="button" id="uxSettingsClose" class="ux-set-close">关闭</button></div>
+      <section class="ux-set"><h3>季节与天气</h3><div id="uxSetWeather"></div></section>
       <section class="ux-set"><h3>地图工具与视角</h3><div id="uxSetView"></div><p class="ux-set-note">旋转、地形与自由视角都在这里。</p></section>
       <section class="ux-set"><h3>时间与光影</h3><div id="uxSetPlay"></div><p class="ux-set-note">拖动时间条看一天的光影。</p></section>
       <section class="ux-set"><h3>更多</h3>
@@ -15831,16 +16288,30 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 
   function uxOpenSettings() {
     if (!settings) return;
+    try { if (typeof panel !== 'undefined' && (panel === 'info' || panel === 'tour')) toggle(panel); } catch (e) {}
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && !(settings && settings.contains(ae))) uxSettingsOpener = ae;
     settings.hidden = false;
     scrim.hidden = false;
     document.body.classList.add('ux-settings-open');
+    try { byId('uxSettingsClose').focus({preventScroll: true}); } catch (e) {}
   }
   function uxCloseSettings() {
     if (!settings) return;
+    const wasOpen = !settings.hidden;
     settings.hidden = true;
     scrim.hidden = true;
     document.body.classList.remove('ux-settings-open');
-    try { if (typeof panel !== 'undefined' && panel) toggle(); } catch (e) {}
+    try { if (typeof panel !== 'undefined' && (panel === 'weatherChoices' || panel === 'lightPicker')) toggle(); } catch (e) {}
+    if (wasOpen) {
+      const op = uxSettingsOpener;
+      uxSettingsOpener = null;
+      if (op && op.focus && document.contains(op) && op.offsetParent !== null) { try { op.focus({preventScroll: true}); } catch (e) {} }
+      else {
+        const navBtn = document.querySelector('#uxNav [data-uxact="settings"]');
+        if (navBtn && navBtn.offsetParent !== null) { try { navBtn.focus({preventScroll: true}); } catch (e) {} }
+      }
+    }
   }
 
   /* ---------- welcome / onboarding ---------- */
@@ -15931,7 +16402,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
   }
 
   /* ---------- state strip ---------- */
+  let uxStateKey = null, uxStateMsg = null, uxStateActive = null;
   function uxSetActive(key) {
+    if (uxStateActive === key) return;
+    uxStateActive = key;
     document.querySelectorAll('.ux-navbtn').forEach(b => {
       const active = b.dataset.uxact === key;
       b.classList.toggle('ux-active', active);
@@ -15942,9 +16416,12 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     const ctx = byId('uxContext');
     const text = byId('uxContextText');
     if (!ctx || !text) return;
+    if (document.body.classList.contains('clean') && settings && !settings.hidden) uxCloseSettings();
+    if (settings && !settings.hidden && ((byId('info') && !byId('info').hidden) || (byId('tour') && !byId('tour').hidden))) uxCloseSettings();
     let key = 'browse', msg = '';
     const room = byId('modelRoom');
-    if (room && room.open) { key = 'browse'; msg = '建筑近看中 · 拖动看立面 · 按 Esc 返回'; }
+    if (settings && !settings.hidden) { key = 'settings'; }
+    else if (room && room.open) { key = 'browse'; msg = '建筑近看中 · 拖动看立面 · 按 Esc 返回'; }
     else if (document.body.classList.contains('walking')) { key = 'walk'; msg = '小人漫游中 · WASD 移动 · P 换装 · Esc 退出'; }
     else if (typeof tourHandle !== 'undefined' && tourHandle) {
       key = 'tour';
@@ -15952,8 +16429,11 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       msg = (tourHandle === 2 ? '四季漫游' : '校园导览') + (t ? ' · ' + t : '');
     } else if (byId('tour') && !byId('tour').hidden) {
       key = 'tour'; msg = '校园导览已打开 · 选一个地点开始';
-    } else if (document.body.classList.contains('freeView')) { key = 'browse'; msg = '自由视角中 · 按 0 返回地图'; }
+    } else if (byId('info') && !byId('info').hidden) { key = 'favorites'; }
+    else if (document.body.classList.contains('freeView')) { key = 'browse'; msg = '自由视角中 · 按 0 返回地图'; }
     else if (document.body.classList.contains('clean')) { msg = ''; }
+    if (key === uxStateKey && msg === uxStateMsg) return;
+    uxStateKey = key; uxStateMsg = msg;
     ctx.hidden = !msg;
     if (msg) text.textContent = '正在：' + msg;
     uxSetActive(key);
@@ -15996,22 +16476,531 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       e.stopImmediatePropagation();
       return;
     }
-    if (e.key === '?') { e.preventDefault(); e.stopImmediatePropagation(); uxOpenGuide(); }
+    if (e.key === '?') {
+      if (e.isComposing || e.keyCode === 229) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || (t.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+      e.preventDefault(); e.stopImmediatePropagation(); uxOpenGuide();
+    }
   }, true);
 
   window.addEventListener('load', () => setTimeout(uxAfterLoad, 150), {once: true});
   if (document.readyState === 'complete') setTimeout(uxAfterLoad, 150);
 
   function uxAfterLoad() {
-    let hasProfile = false;
-    try { hasProfile = !!localStorage.getItem('swust.qingyi.walk.v1'); } catch (e) {}
-    if (!hasSeen() && !hasProfile) uxBeginRoleOnboarding();
-    else if (!hasSeen()) markSeen();
+    // 首次打开、刷新或打开视角链接时只显示可操作地图；角色与欢迎页都由用户主动进入。
+    syncHostEmbed();
     uxSyncState();
     uxTick();
   }
 
   window.__uxOpt = { showWelcome: () => uxShowWelcome(true), beginRole: uxBeginRoleOnboarding, roleCenter: uxOpenRoleCenter, openSettings: uxOpenSettings, closeSettings: uxCloseSettings, replay: () => uxShowWelcome(true), sync: uxSyncState, openGuide: uxOpenGuide, closeGuide: uxCloseGuide };
+})();
+
+// Phone layout uses the existing buttons so their events, state and focus order survive rotation.
+;(() => {
+  const query = '(max-width:820px), (max-width:1024px) and (max-height:540px) and (orientation:landscape)';
+  const phone = matchMedia(query);
+  const nav = document.getElementById('uxNav');
+  if (!nav) return;
+  const actions = {
+    browse: ['地图', '<path d="m2.5 5 6-2.3 7 2.4 6-2.3v16l-6 2.4-7-2.4-6 2.4zM8.5 3v15.5m7-13.2v15.4"/>'],
+    tour: ['导览', '<circle cx="5.5" cy="18.5" r="2.6"/><path d="M8.2 18.5h9.5a3 3 0 0 0 0-6H6a3 3 0 1 1 0-6h2M20 6.4c0 2.9-4.2 6-4.2 6s-4.1-3.1-4.1-6a4.15 4.15 0 1 1 8.3 0Z"/><circle cx="15.85" cy="6.4" r="1.25" fill="currentColor" stroke="none"/>'],
+    walk: ['角色', '<circle cx="12" cy="7.3" r="4.4"/><path d="M4.1 21v-2.1c0-3.1 3.6-5.2 7.9-5.2s7.9 2.1 7.9 5.2V21zM8.6 14.4l3.4 3.1 3.4-3.1"/>'],
+    favorites: ['收藏', '<path d="M6.4 2.8h11.2a1.8 1.8 0 0 1 1.8 1.8v16.6L12 17l-7.4 4.2V4.6a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M9.4 8.8h5.2"/>'],
+    settings: ['设置', '<path d="M3 6.5h2.5m5.5 0h10M3 17.5h10m5.5 0H21"/><circle cx="8.2" cy="6.5" r="2.7"/><circle cx="15.8" cy="17.5" r="2.7"/>']
+  };
+  const icon = path => `<svg class="mobile-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const labels = [];
+  for (const button of nav.querySelectorAll('[data-uxact]')) {
+    const [title, path] = actions[button.dataset.uxact] || [];
+    const span = button.querySelector('span');
+    if (!title || !span) continue;
+    const long = span.textContent;
+    button.insertAdjacentHTML('afterbegin', icon(path));
+    labels.push(() => {
+      span.textContent = phone.matches ? title : long;
+      if (phone.matches) button.setAttribute('aria-label', title === '地图' ? '地图，返回校园' : long);
+      else button.removeAttribute('aria-label');
+    });
+  }
+  // The main navigation is hidden while walking. Reuse the same sheet without ending the walk.
+  const walkSettings = document.createElement('button');
+  walkSettings.type = 'button';
+  walkSettings.id = 'walkSettings';
+  walkSettings.title = '显示设置';
+  walkSettings.setAttribute('aria-label', '显示设置');
+  walkSettings.setAttribute('aria-controls', 'uxSettings');
+  walkSettings.innerHTML = icon(actions.settings[1]);
+  document.getElementById('quitWalk').before(walkSettings);
+  // Chromium never synthesizes a click for a second finger while the first one still holds the
+  // joystick, so these buttons would look dead mid-walk. Run them from pointerdown in exactly that
+  // gesture and swallow the single click that gesture may still deliver; a later tap, a mouse
+  // press and a keyboard activation are never touched.
+  const secondFinger = button => {
+    let arm = null; // the pointerId whose leftover click may still arrive
+    const disarm = () => {
+      if (arm === null) return;
+      arm = null;
+      button.removeEventListener('click', stop, true);
+    };
+    const stop = click => {
+      if (click.detail === 0) return; // keyboard activation stays intact
+      click.stopImmediatePropagation();
+      disarm();
+    };
+    button.addEventListener('pointerdown', event => {
+      // A fresh press is a fresh gesture: whatever the last finger still owed is moot by now.
+      if (event.pointerId !== arm) disarm();
+      if (event.pointerType !== 'touch' || !roam.active || roam.stickId === null) return;
+      if (event.pointerId === roam.stickId) return;
+      const id = arm = event.pointerId;
+      button.addEventListener('click', stop, true);
+      button.click(); // reuse the button's own handler instead of repeating the work
+      // Listen on the window: leaving the walk hides this button, so a pointerup may land elsewhere.
+      const release = up => {
+        if (up.pointerId !== id) return;
+        for (const type of ['pointerup', 'pointercancel']) window.removeEventListener(type, release, true);
+        setTimeout(() => { if (arm === id) disarm(); }, 0); // this gesture's click lands first
+      };
+      for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, release, true);
+    });
+  };
+  const openSettings = () => {
+    stopInputs();
+    walkSettings.focus({preventScroll:true});
+    window.__uxOpt.openSettings();
+  };
+  walkSettings.addEventListener('click', openSettings);
+  // Leaving, running and waving must work with the other hand too; running keeps the joystick and
+  // leaving releases it through leaveWalk() itself.
+  for (const id of ['walkSettings', 'quitWalk', 'goRun', 'sayHello']) secondFinger(document.getElementById(id));
+  const help = document.getElementById('uxHelpBtn');
+  help.insertAdjacentHTML('afterbegin', icon('<circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.8 2.8 0 1 1 4.6 2.1c-1 .8-1.9 1.1-1.9 2.7M12 17h.01"/>'));
+  const search = document.querySelector('#quickFind span');
+  const original = search.textContent;
+  const places = document.getElementById('tour');
+  const input = document.getElementById('placeQuery');
+  // Keep the list in place through blur. A finger tapping a result must not hit a newly inserted row.
+  const beginSearch = () => {
+    if (!phone.matches || places.hidden) return;
+    places.classList.add('phone-search');
+    places.scrollTop = 0;
+  };
+  input.addEventListener('focus', beginSearch);
+  new MutationObserver(() => {
+    if (places.hidden) places.classList.remove('phone-search');
+  }).observe(places, {attributes:true, attributeFilter:['hidden']});
+  // The native picker stays on top. Its collapsed label cannot wrap on small screens.
+  const spawn = document.getElementById('spawn');
+  const field = document.createElement('div');
+  field.className = 'phone-spawn';
+  const selected = document.createElement('span');
+  selected.setAttribute('aria-hidden', 'true');
+  spawn.before(field);
+  field.append(spawn, selected);
+  const syncSpawn = () => {
+    const name = spawn.selectedOptions[0]?.label || '';
+    if (selected.textContent !== name) selected.textContent = name;
+  };
+  spawn.addEventListener('input', syncSpawn);
+  spawn.addEventListener('change', syncSpawn);
+  // The building card selects the starting point just after rebuilding the options.
+  new MutationObserver(syncSpawn).observe(spawn, {childList:true, subtree:true});
+  const sync = () => {
+    labels.forEach(update => update());
+    syncSpawn();
+    search.textContent = phone.matches ? '找楼' : original;
+    if (!phone.matches) places.classList.remove('phone-search');
+    else if (document.activeElement === input) beginSearch();
+  };
+  sync();
+  phone.addEventListener('change', sync);
+  const style = document.createElement('style');
+  style.id = 'phone-layout';
+  style.textContent = `
+.mobile-symbol{display:none;pointer-events:none}
+#walkSettings .mobile-symbol{display:block;width:21px;height:21px}
+#walkerBar #walkSettings{background:#e9f0e5}
+@media(max-width:355px), (min-width:556px) and (max-width:610px) and (orientation:landscape){
+  body.ux-opt.walking #walkerBar #styleWalker{gap:4px;padding-inline:1px}
+  body.ux-opt.walking #walkerBar #styleWalker #tinyPencil{display:none}
+  body.ux-opt.walking #walkerBar #walkerFace{width:26px;height:30px}
+  body.ux-opt.walking #walkerBar #quitWalk{gap:2px;padding-inline:4px}
+}
+.phone-spawn{min-width:0}.phone-spawn>span{display:none}
+@media ${query}{
+  body.ux-opt{--phone-host:0px;--phone-edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--phone-gap:76px;--phone-head:58px;--phone-shadow:0 2px 3px #0a302732,0 5px 16px #132c2a34;--phone-base:calc(var(--bottom) + var(--phone-host));--phone-shelf:calc(var(--phone-base) + var(--phone-gap))}
+  html.ux-host-embed body.ux-opt{--phone-host:64px}
+  body.ux-opt{--space:10px;--top:max(10px,env(safe-area-inset-top));--bottom:max(9px,env(safe-area-inset-bottom))}
+  /* Make the first row a pair of aligned tools, leaving the map visible between them. */
+  body.ux-opt header.box{left:var(--phone-edge);top:var(--top);height:48px;width:auto;gap:2px;padding:1px 2px 1px 4px;border-radius:15px;background:#123f38fa;box-shadow:var(--phone-shadow)}
+  body.ux-opt #brand{display:flex;min-height:44px;padding:0 6px 0 3px;gap:6px}
+  body.ux-opt #brand #crest{width:32px;height:32px;display:block}
+  body.ux-opt #brand b{font-size:16px;letter-spacing:1.1px}
+  body.ux-opt #brand small{font-size:9px;line-height:1.15;letter-spacing:.23px;margin-top:2px;color:#d1ead8}
+  body.ux-opt #brand .caret,body.ux-opt #uxHintBar{display:none}
+  body.ux-opt #quickFind{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;height:44px;width:auto;padding:0 10px;gap:5px;margin:0;border:0;border-radius:12px;color:#fffbec;background:#ffffff18;font-size:14px;font-weight:600;line-height:1.2}
+  body.ux-opt #quickFind span{display:inline;font-size:14px}
+  body.ux-opt #quickFind svg{width:19px;height:19px}
+  body.ux-opt #uxHelpBtn{top:var(--top);right:var(--phone-edge);border-radius:15px;min-width:44px;height:48px;min-height:44px;padding:0 11px;gap:5px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:700;box-shadow:var(--phone-shadow)}
+  body.ux-opt #uxHelpBtn .mobile-symbol{display:block;width:18px;height:18px}
+  /* A five-column dock. Keep it clear of the host toolbar and leave the scale above it. */
+  html body.ux-opt #uxNav{top:auto;bottom:calc(var(--phone-base) + 3px);width:min(520px,calc(100vw - 2 * var(--phone-edge)));padding:4px;gap:2px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #10473b38;border-radius:18px;background:var(--paper);box-shadow:var(--phone-shadow)}
+  body.ux-opt #uxNav .ux-navbtn{min-width:0;min-height:52px;width:100%;margin:0;padding:4px 1px;gap:3px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;color:#254f45;font-weight:650;font-size:13px;line-height:16px;letter-spacing:.05em}
+  #uxNav .ux-navbtn small{display:none}
+  body.ux-opt #uxNav .mobile-symbol{display:block;width:22px;height:22px;flex:none}
+  body.ux-opt #uxNav .ux-navbtn[aria-current=true]{color:#fffdf3;background:#125849;font-weight:750}
+  #uxNav .ux-navbtn[aria-current=true] .mobile-symbol{color:#ffda84}
+  body.ux-opt #uxNav .ux-navbtn:active,body.ux-opt #quickFind:active{background:#e1ebd8;color:var(--ink)}
+  body.ux-opt #uxNav .ux-navbtn:active .mobile-symbol{color:inherit}
+  body.ux-opt #uxNav .ux-navbtn:focus-visible{outline:2px solid #d17a18;outline-offset:0}
+  html body.ux-opt #mapScale{bottom:calc(var(--phone-base) + 72px);right:var(--phone-edge);font-size:12px;padding:4px 8px 6px;border-radius:9px}
+  body.ux-opt:has(#tour:not([hidden]),#info:not([hidden])) :is(#mapScale,#uxContext,#toast){display:none!important}
+  body.ux-opt.freeView:not(.walking) #toast:not([hidden]){bottom:calc(var(--phone-shelf) + 66px);pointer-events:none}
+  body.ux-opt.freeView:not(.walking) #uxContextText{text-wrap:balance}
+  html body.ux-opt #uxContext{top:auto;bottom:var(--phone-shelf);max-width:calc(100vw - var(--phone-edge) * 2);gap:8px;padding:4px 4px 4px 13px;border-radius:15px;line-height:1.4}
+  #uxContext #uxContextBack{min-height:42px;padding-inline:13px;border-radius:11px;font-size:14px}
+  body.ux-opt:not(.walking) #toast{bottom:var(--phone-shelf);width:max-content;max-width:calc(100vw - 32px);white-space:normal;text-align:center;font-size:13px}
+  /* Browse and share have the same safe edges, baseline and control heights. */
+  html body.ux-opt :is(#tour,#info,#uxSettings){--phone-room:calc(100dvh - var(--top) - var(--phone-head) - var(--phone-shelf));top:calc(var(--top) + var(--phone-head));bottom:auto;left:50%;right:auto;transform:translateX(-50%);max-height:var(--phone-room);width:min(460px,calc(100vw - var(--phone-edge) * 2));max-width:none;align-items:stretch;gap:9px;padding:11px 13px 14px;border-radius:18px;border:1px solid #12463c36;box-shadow:var(--phone-shadow);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b7cdbd transparent}
+  body.ux-opt #tour>.line:first-child,body.ux-opt #info>.line:first-child{min-height:40px;gap:5px;align-items:center}
+  #tour #tourHeading,#info #viewsTitle{font-size:17px;letter-spacing:0;line-height:1.25}
+  #tour #exploreModels,#tour #viewSteps{padding:4px 8px;min-width:0;min-height:40px;margin:0;font-size:13px;border-radius:10px;gap:4px}
+  #tour #exploreModels{margin-left:auto}#tour #exploreModels svg{display:none}
+  body.ux-opt :is(#tour,#info) [data-close],body.ux-opt #closet #cancelLook{min-width:40px;min-height:40px;padding:6px;background:#eef1e5;border-radius:11px}
+  #tour #seasonTour,#tour #tourBar button,#tour #northOverview,#tour #startFound,#chooseMode button,#info .views button,#info #cameraPrefs button{min-height:42px;font-size:14px;border-radius:10px}
+  #tour #tourBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(77px,1fr));gap:6px;flex-shrink:0}
+  #tour #tourBar button{min-width:0;padding:5px 2px;gap:4px;background:#e7efe2;color:#174c40;font-size:13px;white-space:normal}
+  #tour #tourBar button[aria-pressed=true]{background:#ffdf9b}
+  #tour #tourBar #walkTour{background:var(--green);color:white}
+  #tour #placeFind{gap:6px;top:-6px;box-shadow:0 -5px var(--paper),0 4px var(--paper)}
+  #tour #placeQuery,#info #sceneCode{min-height:44px;font-size:16px;border-color:#91ac9e;border-radius:11px;background:white}
+  #tour #placeCount{font-size:13px;min-width:4.6em;color:#34594e;font-variant-numeric:tabular-nums}
+  #tour:is(.phone-search,.querying) #chart{display:none}
+  #tour:is(.phone-search,.querying) :is(#seasonTour,#tourBar){order:4}
+  #tour.phone-search #placeFind{position:sticky;top:-6px}
+  #tour.phone-search #placeNone{order:2}
+  #tour.phone-search #placeResults{order:2}
+  #tour.phone-search #northOverview{scroll-margin-block:108px 6px}
+  #tour #placeResults.oneStart{grid-template-columns:minmax(0,1fr) auto}
+  #tour #placeResults.oneStart #startFound{text-align:center;justify-content:center}
+  #tour #places button.pendingLocation{justify-content:flex-start}
+  #tour #kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  #tour #kinds button{min-height:38px;font-size:13px;border-radius:9px}
+  #tour #places{gap:6px}
+  #tour #places button,#tour #startFound{scroll-margin-block:108px 6px;min-height:42px;font-size:13px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:6px 7px;text-align:left;gap:6px}
+  #tour #places i{font:600 11px/1.25 Consolas,monospace;color:#46685d}
+  #tour #places .pendingLocation{grid-column:1/-1}
+  #tour #northOverview{flex-wrap:wrap;line-height:1.5;white-space:normal;text-align:left}
+  #info .views>div{display:grid;grid-template-columns:1.4fr .85fr 1.1fr}
+  #info .views>div button{padding-inline:4px;min-width:0}
+  #info .sceneDrop{min-width:36px;min-height:36px}
+  #info .sceneGo b{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  #info #howto summary{padding-block:10px}#info #tilt::after{content:'关闭'}#info #tilt[aria-pressed=true]::after{content:'开启'}
+  /* Top actions stay with the avatar. Movement and gestures occupy opposite corners. */
+  html body.ux-opt.walking #uxContext{display:none!important}
+  body.ux-opt.walking #walkerBar{top:calc(var(--top) + var(--phone-head));left:50%;transform:translateX(-50%);min-width:0;width:min(380px,calc(100vw - 2 * var(--phone-edge)));max-width:none;padding:4px;gap:4px;justify-content:space-between;border-radius:15px;box-shadow:var(--phone-shadow)}
+  body.ux-opt.walking #walkerBar #styleWalker{flex:1;min-width:0;max-width:none;padding:0 4px;justify-content:flex-start;gap:6px}
+  #walkerBar #styleWalker b{font-size:14px}#walkerBar #styleWalker small{font-size:12px;color:#405f52}
+  body.ux-opt.walking #walkerBar button{min-width:44px;min-height:44px;padding:6px;border-radius:11px}
+  body.ux-opt.walking #walkerBar :is(#chooseGoal,#quitWalk){background:#e9f0e5}
+  body.ux-opt.walking #walkRoute{top:calc(var(--top) + var(--phone-head) + 61px);max-width:calc(100vw - 2 * var(--phone-edge));left:50%;transform:translateX(-50%);font-size:13px}
+  #walkRoute #cancelTrail{min-width:40px;min-height:40px}
+  html body.ux-opt.walking #walkPad{top:auto;bottom:calc(var(--phone-base) + 8px);left:calc(var(--phone-edge) + 7px);right:calc(var(--phone-edge) + 7px);transform:none;width:auto;padding:0;flex-direction:row;justify-content:space-between;align-items:center;pointer-events:none;z-index:8}
+  #walkPad #stick,#walkPad #actionPair button{pointer-events:auto}
+  body.ux-opt #stick{width:clamp(96px,28vw,116px);height:clamp(96px,28vw,116px);background:#143f37e0;box-shadow:0 0 0 1px #10372fa8,0 3px 10px #0d312c66}
+  body.ux-opt #stick.engaged{background:#155847f5}
+  body.ux-opt #actionPair{flex-direction:column-reverse;gap:9px;pointer-events:none}
+  body.ux-opt #actionPair button{display:flex;gap:6px;min-height:46px;min-width:84px;width:auto;padding:0 10px;color:var(--ink);background:var(--paper);box-shadow:0 2px 0 #103e34a6,0 3px 9px #0e27284d;border:1px solid #143e347a;border-radius:14px;font-size:14px}
+  body.ux-opt #actionPair #goRun[aria-pressed=true]{background:#ffd171;border-color:#74430d}
+  html body.ux-opt.walking #toast{left:50%;top:auto;bottom:calc(var(--phone-base) + 139px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);font-size:13px;overflow-wrap:anywhere;white-space:normal;text-align:center;text-wrap:balance}
+  #walkRoute #routeLabel{white-space:normal;overflow-wrap:anywhere}
+  #walkerBar #styleWalker>span:not(#tinyPencil){flex:0 1 auto;min-width:0;overflow:hidden}
+  #walkerBar #styleWalker #tinyPencil{flex:none}
+  #walkerBar #quitWalk::after{content:'退出';font-size:13px}
+  #walkerBar #quitWalk svg{width:17px;height:17px}
+  body.ux-opt.walking #mapScale{display:none}
+  html body.ux-opt.walking :is(#tour,#info){--phone-room:calc(100dvh - var(--top) - var(--phone-head) - var(--phone-base))}
+  html body.ux-opt.walking #uxSettings{bottom:var(--phone-base)}
+  html body.ux-opt.walking #uxSettings #dock{max-width:100%}
+  body.ux-opt.walking.ux-settings-open :is(#walkerBar,#walkPad,#walkRoute,#toast){visibility:hidden}
+  body.ux-opt #route{min-width:0;width:min(420px,calc(100vw - 2 * var(--phone-edge)));top:auto;bottom:var(--phone-base);gap:3px;padding:5px 5px 7px 11px;box-shadow:var(--phone-shadow)}
+  body.ux-opt #route button{min-width:44px;min-height:44px;padding:4px;width:44px;border-radius:11px}
+  #route #chapter{min-width:0;white-space:pre-line;line-height:1.4;font-size:13px;overflow-wrap:anywhere;text-wrap:balance}
+  #tour #seasonTour small{color:#344b39;opacity:1}
+  #tour #placeHint{font-size:13px;line-height:1.6;padding:5px 9px;margin:0;border:0;border-radius:9px;color:#284e42;background:#ecf1e7}
+  #tour.querying #placeHint{order:3}
+  #modelRoom #roomNote{font-size:13px;line-height:1.55;text-wrap:pretty}
+  #modelRoom .roomLinks{gap:5px}
+  #modelRoom .roomLinks button{min-height:40px;border-radius:10px}
+  #modelRoom #studioBar button{min-height:36px;min-width:37px;padding-inline:5px}
+  #modelRoom #roomTools button{min-height:36px;min-width:36px;padding-inline:4px}
+  #modelRoom #roomTools{left:8px;right:8px}
+  #modelRoom .roomTop button{min-height:36px;min-width:36px;padding-inline:4px}
+  #modelRoom .roomTop #roomSelect{min-height:36px}
+  body.ux-opt #buildingCard{width:min(365px,calc(100vw - var(--phone-edge) * 2));max-height:calc(100dvh - var(--top) - var(--phone-head) - var(--phone-shelf));overflow:auto}
+  body.ux-opt #buildingCard:not(.high){bottom:var(--phone-shelf)}
+  #buildingCard #buildingActions button,#buildingCard #buildingTitle button{min-height:40px;min-width:40px;margin-block:0}
+  body.ux-opt #show{bottom:var(--phone-base);left:var(--phone-edge);min-height:46px;min-width:46px;opacity:.92;border-radius:14px;box-shadow:var(--phone-shadow)}
+  /* Shared paper, headings and rhythm across settings and character creation. */
+  html body.ux-opt #uxSettings{bottom:var(--phone-shelf);max-height:none;gap:8px}
+  #uxSettings .ux-set-head{align-items:center;gap:8px;flex:none}
+  #uxSettings .ux-set-head h2{font-size:19px;line-height:1.28}
+  #uxSettings #uxSettingsClose{border-radius:11px;padding:0 12px;min-height:42px;font-size:14px;color:var(--ink);font-weight:650;border:0;background:#e5eee1}
+  #uxSettings .ux-set-note{color:#3b5e51;font-size:13px}
+  #uxSettings>.ux-set-note{display:none}
+  #uxSettings .ux-set,#uxSettings details{flex:none;margin:0}
+  #uxSettings summary{min-height:44px;padding-block:10px;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+  #uxSettings #controls #seasons{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important;padding:4px;background:#e8efe3;border:0;box-shadow:none;border-radius:13px}
+  #uxSettings #controls #seasons button{justify-content:center!important;min-height:44px!important;font-size:15px!important;padding:4px!important}
+  #uxSettings #seasons .ux-set-tip{display:none}
+  #uxSettings #controls #weatherBox{padding:0;border:0;background:transparent;box-shadow:none}
+  #uxSettings #controls #weather{padding:6px 12px!important;background:#eaf0e8;color:#173f39;min-height:44px!important}
+  #uxSettings #weather :is(#weatherName,.caret){display:inline-flex;align-items:center}
+  #uxSettings #weather .caret{width:16px;height:16px}
+  #uxSettings .ux-set-btnrow button{min-height:42px;white-space:normal;border-radius:11px;font-size:13px}
+  /* Native dialogs sit outside the map panels. Keep their bottom actions above the host bar too. */
+  html.ux-host-embed body.ux-opt :is(#closet,#modelRoom){bottom:var(--phone-host);max-height:calc(100dvh - var(--phone-host) - 14px)}
+  html.ux-host-embed #closet #avatarForm{max-height:calc(100dvh - var(--phone-host) - 20px)}
+  html.ux-host-embed #uxGuide{padding-block:5px calc(5px + var(--phone-host))}
+  html.ux-host-embed #uxGuide .uxg-card{max-height:calc(100dvh - var(--phone-host) - 10px)}
+  #closet #shuffle,#closet #beginWalk{min-height:42px;font-size:14px;border-radius:11px}
+  #closet #identity :is(input,select){min-height:42px;font-size:16px}
+  #closet .phone-spawn{position:relative;display:grid;align-items:center;min-height:42px;border:1.5px solid #859779;border-radius:9px;background:#fffef6}
+  #closet .phone-spawn:focus-within{outline:3px solid #c9761c;outline-offset:1px}
+  #closet .phone-spawn>span{display:block;pointer-events:none;padding:5px 22px 5px 7px;font-weight:500;font-size:14px;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
+  #closet .phone-spawn::after{content:'';position:absolute;top:calc(50% - 5px);right:9px;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  #closet #identity .phone-spawn #spawn{position:absolute;inset:0;opacity:0;min-height:0;height:100%;margin:0;cursor:pointer}
+  #closet #characterCard{min-width:0}
+  #closet #studio :is(#turnL,#turnR){min-width:32px;min-height:34px;padding:2px}
+  #closet #studio #tryWave{min-height:28px;padding:2px 10px;font-size:12px}
+  #closet .options:not(.colors) button{min-height:39px;border-radius:10px}
+  #closet #wardrobe .palette{gap:7px}#closet #wardrobe .palette legend{width:36px}
+  #closet #wardrobe .palette .colors{gap:6px}
+  #closet .closetBottom{background:#eff2e5}
+  #closet.ux-role-onboard #uxRoleBoot{display:block;flex:none;padding:11px 13px 9px;background:#e9f1df}
+  #closet.ux-role-onboard #uxRoleBoot :is(.ux-role-badge,#uxRoleFlow),#closet.ux-role-onboard :is(.walkIntro,.closetTop h2){display:none}
+  #closet.ux-role-onboard #uxRoleBoot h1{font-size:18px;letter-spacing:0;line-height:1.35}
+  #closet.ux-role-onboard #uxRoleBoot p{font-size:13px;line-height:1.5;text-wrap:pretty}
+  #closet.ux-role-onboard .closetTop{justify-content:space-between;gap:8px}
+  #closet.ux-role-onboard #cancelLook{padding-inline:10px;min-width:44px;font-size:13px;border:0}
+  #closet.ux-role-onboard #beginWalk{flex:1;justify-content:center;min-width:0;gap:8px;min-height:44px}
+  #uxGuide .uxg-top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
+  #uxGuide :is(.uxg-kicker,.uxg-eyebrow,.uxg-title small){display:none}
+  #uxGuide .uxg-title{font-size:17px;letter-spacing:0}
+  #uxGuide #uxGuideClose{flex:none;margin-left:auto;padding:0 11px;background:#fffced;color:#164638;font-weight:700;border-radius:11px}
+  #uxGuide :is(.uxg-topclose,.uxg-tab,.uxg-navbtn,.uxg-check,.uxg-go){min-height:40px;font-size:13px}
+  #uxGuide .uxg-tab{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px}
+  #uxGuide .uxg-tab :is(small,i){display:none}
+  #uxGuide .uxg-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 10px}
+  #uxGuide .uxg-foot .uxg-where{display:none}
+  #uxGuide .uxg-navbtn{border-radius:10px}
+  #uxGuide .uxg-navbtn:not(:disabled){background:#175744;color:#fffcef}
+  #uxGuide .uxg-navbtn:disabled{color:#5a685a;opacity:1;background:transparent;border-color:#bfbda9}
+  #uxGuide .uxg-task p,#uxGuide .uxg-lore,#uxGuide .uxg-keytable{font-size:13px;line-height:1.6}
+  #uxGuide .uxg-check.on,#uxGuide .uxg-task.done .uxg-num{background:#185841;color:#fffef3}
+  #uxGuide .uxg-taskbtns{gap:5px}
+  #uxGuide .uxg-taskbtns button{min-width:44px;border-radius:10px}
+  #uxGuide .uxg-page h2{font-size:19px;line-height:1.4}
+  #uxGuide .uxg-page{overscroll-behavior:contain}
+  #uxGuide .uxg-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+}
+@media(max-width:510px){
+  #modelRoom .roomTop{display:grid;grid-template-columns:36px minmax(0,1fr) 36px 36px;gap:4px}
+  #modelRoom .roomTop nav{position:static;transform:none;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:2px}
+  #modelRoom .roomTop nav #roomSelect{width:100%;min-width:0;padding-inline:3px}
+  #modelRoom .roomTop button{width:36px}
+}
+@media(max-width:360px){
+  body.ux-opt #quickFind span{display:none}
+  body.ux-opt #uxHelpBtn{padding-inline:9px}
+  html body.ux-opt :is(#tour,#uxSettings,#info){padding:9px 10px 12px;gap:7px}
+  #tour #tourHeading{font-size:15px}#tour #exploreModels,#tour #viewSteps{padding-inline:6px;font-size:12px}
+  #tour #tourBar svg,#tour #seasonTour svg{display:none}
+  #tour #places button{padding-inline:4px;gap:4px}
+  #closet .closetBottom{gap:6px}#closet #beginWalk{padding-inline:10px}
+}
+@media(max-width:1024px) and (orientation:landscape) and (max-height:540px){
+  body.ux-opt{--phone-gap:62px;--phone-head:54px;--top:max(7px,env(safe-area-inset-top));--bottom:max(6px,env(safe-area-inset-bottom))}
+  html body.ux-opt #uxNav{width:min(510px,calc(100vw - 2 * var(--phone-edge)));padding:3px;gap:3px;border-radius:16px}
+  body.ux-opt #uxNav .ux-navbtn{min-height:44px;flex-direction:row;gap:6px;border-radius:12px;font-size:14px}
+  body.ux-opt #uxNav .mobile-symbol{width:20px;height:20px}
+  html body.ux-opt #mapScale{bottom:calc(var(--phone-base) + 61px)}
+  html body.ux-opt :is(#tour,#info){width:min(390px,calc(100vw - 2 * var(--phone-edge)));left:var(--phone-edge);transform:none}
+  body.ux-opt:has(#tour:not([hidden])){--phone-shelf:var(--phone-base)}
+  body.ux-opt:has(#tour:not([hidden])) #uxNav{display:none!important}
+  html body.ux-opt #uxSettings{top:var(--top);width:min(600px,calc(100vw - 2 * var(--phone-edge)));padding-block:8px}
+  body.ux-opt #tour #placeFind{position:static}
+  body.ux-opt #tour #chart{display:none}
+  #uxGuide{padding:5px var(--phone-edge)}
+  #uxGuide .uxg-card{height:calc(100dvh - 10px);border-radius:16px}
+  #uxGuide .uxg-body{flex-direction:row}
+  #uxGuide .uxg-tabs{flex:0 0 105px;grid-template-columns:1fr;align-content:start;overflow:auto;border:0;border-right:1px solid #b2bda2;padding:6px}
+  #uxGuide .uxg-page{padding:10px 12px}
+  #uxGuide .uxg-quests{grid-template-columns:1fr}
+  #uxGuide .uxg-foot{grid-template-columns:repeat(2,minmax(0,165px));justify-content:center}
+  #uxGuide .uxg-progress{display:none}
+  body.ux-opt.walking #walkerBar{top:var(--top);left:auto;right:var(--phone-edge);transform:none;width:min(340px,calc(100vw - 245px - 2 * var(--phone-edge)))}
+  body.ux-opt.walking #walkRoute{top:calc(var(--top) + 62px)}
+  body.ux-opt #stick{width:92px;height:92px}
+  body.ux-opt #actionPair button{min-height:44px}
+  body.ux-opt.walking #walkPad{bottom:calc(var(--phone-base) + 3px)}
+  html body.ux-opt.walking #toast:not([hidden]){display:block;bottom:calc(var(--phone-base) + 12px);max-width:calc(100vw - 260px);padding:7px 10px;pointer-events:none}
+  #closet .closetTop,#closet .closetBottom{padding-block:5px}
+  #closet.ux-role-onboard #uxRoleBoot p{display:none}
+  @media(min-width:480px){
+    #closet.ux-role-onboard #uxRoleBoot{position:absolute;inset:0 auto auto 0;max-width:calc(100% - 210px);height:52px;display:flex;align-items:center;padding:0 0 0 12px;background:none;border:0;pointer-events:none}
+    #closet.ux-role-onboard #uxRoleBoot h1{font-size:17px;margin:0}
+    #closet.ux-role-onboard .closetTop{justify-content:flex-end}
+  }
+  #closet #characterCard{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #closet #identity{flex:none}
+  #closet #studio{flex:1 0 86px}
+  #closet #wardrobe{gap:6px;padding-top:0}
+  #closet #wardrobe .options:not(.colors) button{min-height:36px}
+  #closet #wardrobe .palette{min-height:32px}
+}
+@media(min-width:480px) and (max-width:1024px) and (orientation:landscape) and (max-height:355px){
+  #closet .closetBody{padding-block:2px 5px}
+  #closet #characterCard{gap:6px;padding:0 1px 2px}
+  #closet #identity{gap:4px;grid-template-columns:48px minmax(0,1fr)}
+  #closet #identity label{white-space:nowrap;font-size:12px}
+  #closet #studio{flex:1 0 74px}
+  #closet #identity input,#closet .phone-spawn{min-height:40px}
+  #closet .phone-spawn>span{font-size:13px;padding:3px 18px 3px 5px;line-height:1.28;text-wrap:pretty}
+  #closet .phone-spawn::after{right:7px}
+}
+/* With a host toolbar and little height, the two fields get the top row alongside the preview.
+   Keep one scroller for the whole form so a swipe on either side reveals the outfit options. */
+@media(min-width:480px) and (max-width:1024px) and (orientation:landscape) and (max-height:400px){
+  html.ux-host-embed #closet .closetBody{display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow-y:auto;overflow-x:hidden;padding-block:4px 12px}
+  html.ux-host-embed #closet #characterCard{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;align-items:center;flex:none;overflow:visible;padding:0}
+  html.ux-host-embed #closet #identity{grid-template-columns:56px minmax(0,1fr);gap:7px;min-width:0}
+  html.ux-host-embed #closet #identity label{font-size:13px;white-space:nowrap}
+  html.ux-host-embed #closet #identity input,html.ux-host-embed #closet .phone-spawn{min-height:44px}
+  html.ux-host-embed #closet .phone-spawn>span{font-size:14px;line-height:1.35;padding:4px 22px 4px 7px}
+  html.ux-host-embed #closet #studio{height:clamp(104px,calc(100dvh - 218px),138px)}
+  html.ux-host-embed #closet #wardrobe{flex:none;overflow:visible;padding:2px 4px 6px}
+}
+@media(max-width:555px) and (orientation:landscape) and (max-height:540px){
+  body.ux-opt #quickFind span{display:none}
+  body.ux-opt.walking #walkerBar{width:calc(100vw - 2 * var(--phone-edge));max-width:345px}
+  body.ux-opt.walking header.box{display:none}
+  body.ux-opt #uxNav .ux-navbtn{gap:3px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @media ${query}{
+    @keyframes phone-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+    #uxNav .ux-navbtn,#uxHelpBtn,#quickFind,#actionPair button,#walkerBar button{transition:background-color .14s,color .14s,scale .1s}
+    :is(#uxNav,#actionPair,#walkerBar) button:active,#quickFind:active,#uxHelpBtn:active{scale:.95}
+    :is(#tour,#info,#uxSettings,#walkerBar):not([hidden]){animation:phone-enter .15s ease-out}
+    #uxNav.phone-first{animation:phone-enter .22s ease-out}
+  }
+}`;
+  document.head.appendChild(style);
+  if (phone.matches && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+    nav.classList.add('phone-first');
+    nav.addEventListener('animationend', () => nav.classList.remove('phone-first'), {once:true});
+  }
+})();
+
+// The touch sheet keeps the original controls and reading order. Use the same media query as the phone navigation.
+;(() => {
+  const sheet = document.getElementById('uxSettings');
+  if (!sheet) return;
+  // Use the same action at first paint and after a toggle, including reduced-motion mode.
+  for (const button of sheet.querySelectorAll('#motion,#sound,#play')) {
+    const tip = button.querySelector('.ux-set-tip');
+    if (tip && button.title) tip.textContent = button.title;
+  }
+  // Reveal the new choices inside the sheet even when the clock sits at the bottom edge.
+  sheet.querySelector('#clockBtn')?.addEventListener('click', () => {
+    const picker = sheet.querySelector('#lightPicker');
+    if (picker && !picker.hidden) picker.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  });
+  const style = document.createElement('style');
+  style.id = 'phone-settings';
+  style.textContent = `
+/* A second row of controls or the active route occupies the space used by the desktop shortcut hint. */
+body.ux-opt.walking:has(#walkRoute:not([hidden])) #uxContext{display:none!important}
+@media (max-width:984px){
+  html body.ux-opt.walking #uxContext{display:none!important}
+}
+@media (min-width:821px) and (max-width:1024px) and (min-height:541px){
+  body.ux-opt.walking #walkerBar{gap:5px;border-radius:16px}
+  body.ux-opt.walking #walkerBar button,body.ux-opt.walking #actionPair button{min-width:44px;min-height:44px;border-radius:11px}
+  body.ux-opt.walking #walkerBar #quitWalk::after{content:'退出';font-size:13px}
+}
+@media (max-width:820px), (max-width:1024px) and (max-height:540px) and (orientation:landscape){
+  html body.ux-opt #uxSettings{--tile:#edf2e9;--divider:#c9d8ca;--pad:6px;scroll-padding-block:58px 10px;gap:5px;padding-top:0}
+  #uxSettings .ux-set-head{position:sticky;top:0;z-index:5;min-height:56px;background:var(--paper);border-bottom:1px solid var(--divider);padding-block:6px}
+  #uxSettings .ux-set-head h2{font-size:18px;margin:0}
+  #uxSettings #uxSettingsClose{min-height:44px;background:#194f42;color:#fffdf1}
+  #uxSettings .ux-set{border:0;padding:0;min-width:0}
+  #uxSettings .ux-set>.ux-set-note{display:none}
+  #uxSettings :is(#uxSetView,#uxSetPlay,#uxSetWeather){min-width:0;padding:0 0 6px}
+  #uxSettings #uxSetView{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pad)}
+  #uxSettings #uxSetView :is(#orbitPad,#tools,#utility),#uxSettings #uxSetView :is(#utility,#tools) .box,#uxSettings #uxSetPlay #dock{position:static!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pad)!important;padding:0!important;margin:0!important;min-width:0!important;max-width:100%!important;width:100%!important;align-items:stretch!important;background:none;border:0;box-shadow:none;transform:none!important}
+  #uxSettings #uxSetView :is(#utility,#tools){grid-template-columns:minmax(0,1fr)}
+  #uxSettings #uxSetView #tools .box{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #uxSettings #uxSetView #orbitPad{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #uxSettings #uxSetView #orbitPad button{grid-column:span 2}
+  #uxSettings #uxSetView #orbitPad :is(#terrainToggle,#freeLook){grid-column:span 3}
+  #uxSettings #uxSetView #orbitPad :is(#freeCapture,#orbitToggle[aria-pressed=false]){grid-column:1/-1}
+  #uxSettings #uxSetView :is(#orbitPad,#utility,#tools) button[hidden],#uxSettings #uxSetPlay [hidden]{display:none!important}
+  #uxSettings #uxSetView :is(#orbitPad,#utility,#tools) button:not([hidden]),#uxSettings #uxSetPlay #dock button:not([hidden]){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:52px!important;height:auto!important;min-width:0!important;width:100%!important;max-width:none!important;gap:3px!important;padding:7px 3px!important;border:0!important;border-radius:11px!important;white-space:normal;line-height:1.3;text-align:center!important;font-size:14px!important;touch-action:manipulation}
+  #uxSettings #uxSetView :is(#orbitPad,#tools,#utility) button:not([aria-pressed=true]):not(.active),#uxSettings #uxSetPlay #dock :is(#timeIcon,#clockBtn):not(.active){background:var(--tile);color:#173f36}
+  #uxSettings #uxSetView #orbitPad #orbitToggle{touch-action:none}
+  #uxSettings #uxSetView #orbitPad #orbitToggle[aria-pressed=false] .ux-set-tip{display:none}
+  #uxSettings #uxSetView #orbitPad #orbitToggle[aria-pressed=false]::after{content:'双指转动地图';font-size:13px;font-weight:550}
+  #uxSettings #uxSetView #tools .box:has(#snap[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #uxSettings #uxSetView #orbitPad #orbitToggle[aria-pressed=true]{background:#d6e9dc;color:#194a40}
+  #uxSettings #uxSetView #orbitPad #freeLook[aria-pressed=true]{background:#194f42;color:#fffdf1}
+  #uxSettings #uxSetView #orbitPad #freeLook #freeLabel{font-size:14px}
+  #uxSettings #uxSetView #orbitPad #freeLook .ux-set-tip{font-size:13px}
+  #uxSettings #uxSetView #orbitPad #orbitReset{background:#e3ebdd}
+  #uxSettings #uxSetView :is(#snap,#clean,#about,#tags,#overview,#plus,#minus) .ux-set-tip{display:none}
+  #uxSettings #uxSetView :is(#snap,#clean,#about,#tags,#overview,#plus,#minus)::after{font-size:13px;font-weight:600;line-height:1.35}
+  #uxSettings #snap::after{content:'保存截图'}#uxSettings #clean::after{content:'隐藏界面'}
+  #uxSettings #about::after{content:'收藏与分享'}#uxSettings #overview::after{content:'全校全景'}
+  #uxSettings #tags::after{content:'显示地名'}#uxSettings #tags[aria-pressed=true]::after{content:'隐藏地名'}
+  #uxSettings #plus::after{content:'放大'}#uxSettings #minus::after{content:'缩小'}
+  #uxSettings #uxSetView #orbitPad #orbitToggle:not([aria-pressed=true]),#uxSettings #uxSetView #orbitPad #freeCapture,#uxSettings #uxSetPlay #dock #clockBtn{flex-direction:row!important;gap:8px!important}
+  #uxSettings #uxSetView #orbitPad #orbitToggle[aria-pressed=true] .ux-set-tip,#uxSettings #uxSetView #orbitPad #terrainToggle .ux-set-tip,#uxSettings #uxSetView #orbitPad #orbitReset .ux-set-tip{display:none}
+  #uxSettings #uxSetView #orbitPad #terrainToggle svg{display:block}
+  #uxSettings #uxSetView #orbitPad #orbitDial{display:block;width:22px;height:22px}
+  #uxSettings :is(#uxSetView,#uxSetPlay) .ux-set-row .ux-set-tip{font-size:13px;font-weight:550;letter-spacing:0;line-height:1.35;margin:0;white-space:normal;text-align:center;opacity:1;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+  #uxSettings #uxSetView #orbitPad :is(#orbitLeft,#orbitRight,#orbitUp,#orbitDown) .ux-set-tip{display:none}
+  #uxSettings #uxSetView #orbitPad :is(#orbitLeft,#orbitRight,#orbitUp,#orbitDown)::after{font-size:13px;font-weight:550}
+  #uxSettings #orbitLeft::after{content:'左转 15°'}#uxSettings #orbitRight::after{content:'右转 15°'}
+  #uxSettings #orbitUp::after{content:'升高视点'}#uxSettings #orbitDown::after{content:'降低视点'}
+  #uxSettings #uxSetPlay #dock :is(#clockBtn,#hour){grid-column:1/-1}
+  #uxSettings #uxSetPlay #dock #hour{max-width:none;height:44px;min-height:44px;margin:0}
+  #uxSettings #uxSetPlay #lightPicker{padding:5px;border:none;background:transparent}
+  #uxSettings #uxSetPlay #lightPicker button,#uxSettings #controls #weatherChoices button,#uxSettings .ux-set-btnrow button{min-height:44px!important}
+  #uxSettings .ux-set-btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:var(--pad)}
+  #uxSettings .ux-set-btnrow button{padding:6px;line-height:1.45;text-wrap:balance;white-space:normal}
+  #uxSettings button:active{filter:brightness(.94)}
+}
+@media (min-width:480px) and (max-width:1024px) and (orientation:landscape) and (max-height:540px){
+  html body.ux-opt #uxSettings{bottom:var(--phone-base);gap:2px;scroll-padding-top:54px}
+  #uxSettings .ux-set-head{min-height:50px;padding:3px 0}
+  #uxSettings #uxSetWeather #controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;align-items:start!important}
+  #uxSettings #uxSetWeather #controls #seasons{padding:2px;gap:2px!important}
+  #uxSettings #uxSetWeather #controls #weatherBox{min-height:48px;padding:2px 0}
+  #uxSettings #uxSetWeather #controls #weather{justify-content:center!important;gap:5px!important;padding-inline:5px!important}
+  #uxSettings #weather .ux-set-tip{display:none}
+  #uxSettings #uxSetView{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:10px}
+  #uxSettings #uxSetView #orbitPad{grid-row:span 2}
+  #uxSettings #uxSetView :is(#tools,#utility){grid-column:2}
+  #uxSettings #uxSetView #orbitPad:not(:has(#orbitToggle[aria-pressed=true])){grid-row:1}
+  #uxSettings #uxSetView:has(#orbitToggle[aria-pressed=false]) #tools{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+  #uxSettings #uxSetPlay #dock{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr)}
+  #uxSettings #uxSetPlay #dock #clockBtn{grid-column:auto}
+}
+`;
+  document.head.appendChild(style);
 })();
 
 setupRelief();

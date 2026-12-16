@@ -4,6 +4,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  try{
   const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1310,height:823}})
   const pageErrors=[];p.on('pageerror',e=>{console.log(e.message);pageErrors.push(e.message)})
+  await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
   await p.goto(pathToFileURL('index.html').href)
   await p.waitForFunction(()=>overview&&!dirty&&!busy&&activeLayer&&!firstPaint)
   const points=await p.evaluate(async()=>{
@@ -40,7 +41,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     return {i,site:sites[i][0],x,y,roof,width,shade,cover,walkable:canStep(x,y),cost:stepCost(x,y)}
    })
   })
-  assert.equal(points.length,100)
+  assert.equal(points.length,105)
   const errors=points.filter(a=>a.roof>0||a.width>0||a.shade>=2||!a.walkable)
   if(errors.length)console.log(JSON.stringify(errors))
   assert.deepEqual(errors,[])
@@ -49,7 +50,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   // 验证已有近景缓存切换为漫游时会补上地面层。
   await p.evaluate(()=>{jump(11,false)})
   await p.waitForFunction(()=>!transit&&activeLayer&&!activeLayer.mini&&canDraw(activeLayer)&&!busy&&!dirty)
-  await p.click('#avatarLaunch')
+  await p.click('#uxNav [data-uxact="walk"]')
   await p.selectOption('#spawn','11');await p.click('#beginWalk')
   await p.waitForFunction(()=>roam.active&&!transit&&activeLayer?.soil&&canDraw(activeLayer)&&!busy)
   await p.evaluate(()=>{

@@ -1,5 +1,5 @@
 // 从曾经的西侧占位区、交接处、保留的西苑道路分别取样。使用新建的离线临时会话。
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),fs=require('node:fs')
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const b=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    assert(r.chart.every(v=>v>0)&&r.inset.every(v=>v>0));assert.deepEqual(r.here,r.keep)
    for(const row of r.fallback)assert.deepEqual(row,['河畔',r.west,true])
    assert(Math.hypot(r.oldHash[0]-r.dst[0],r.oldHash[1]-r.dst[1])<4)
-   await p.click('#overview');await ready()
+   await ui.setting(p,'#overview');await ui.closeSettings(p);await ready()
    const map=await p.evaluate(()=>[...[[312,952],[424,463],[1426,111],[2156,1031],[1430,1341]]].map(([x,y])=>[(x-worldLeft)/worldWidth,(y-worldTop)/worldHeight]))
    assert(map.flat().every(k=>k>.001&&k<.999),JSON.stringify(map))
    fs.mkdirSync('work/tests',{recursive:true})

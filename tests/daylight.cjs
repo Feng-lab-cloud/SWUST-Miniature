@@ -1,4 +1,5 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -20,14 +21,14 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    return z
   })
   assert(metrics.flat().every(Boolean),JSON.stringify(metrics))
-  await click('#clockBtn');assert.equal(await p.locator('#momentList button').count(),6)
+  await ui.openSettings(p);await ui.tap(p,'#clockBtn');assert.equal(await p.locator('#momentList button').count(),6)
   await p.screenshot({path:'work/tests/lighting-picker-'+width+'.png',scale:'css'})
   assert(!await ev(()=>$('lightPicker').scrollWidth>$('lightPicker').clientWidth+1))
   let points=await ev(()=>phaseMinutes())
   let light=[],centers=[],directions=[]
   for(let i of [0,1,2,3,4,5]){
-   if(i)await click('#clockBtn')
-   await click('#momentList button:nth-child('+(i+1)+')')
+   if(i)await ui.tap(p,'#clockBtn')
+   await ui.tap(p,'#momentList button:nth-child('+(i+1)+')')
    await ready();assert.equal(await ev(()=>floor(minutes)),points[i])
    let [value,camera,angle]=await ev(()=>{
     const img=screenCtx.getImageData(0,0,view.width,view.height).data;let sum=0,n=0;
@@ -39,18 +40,19 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   assert(centers.every(a=>a.join()==centers[0].join()))
   assert(light[1]>light[5]+46,light.join(' '))
   console.log('lighting',width,compat,light.join('/'),directions.join('/'))
-  await click('#seasons button:nth-child(2)');await ready();assert(await ev(()=>minutes===phaseMinutes()[5]))
-  await click('#clockBtn');await p.keyboard.press('Escape');assert(await ev(()=>!panel))
-  await click('#avatarLaunch');await p.selectOption('#spawn','19');await click('#beginWalk');await ready()
+  await ui.tap(p,'#seasons button:nth-child(2)');await ready();assert(await ev(()=>minutes===phaseMinutes()[5]))
+  await ui.tap(p,'#clockBtn');await p.keyboard.press('Escape');assert(await ev(()=>!panel))
+  await ui.nav(p,'walk');await p.selectOption('#spawn','19');await click('#beginWalk');await ready()
   const snapshot=()=>ev(()=>[roam.x,roam.y,myLook.lockPx,playerPixelSize(view.width/view.clientWidth)])
   let values=await snapshot()
+  await ui.openSettings(p)
   for(let i of [3,4,0]){
-   await click('#clockBtn');await click('#momentList button:nth-child('+(i+1)+')');await ready()
+   await ui.tap(p,'#clockBtn');await ui.tap(p,'#momentList button:nth-child('+(i+1)+')');await ready()
    assert.deepEqual(await snapshot(),values)
   }
   await ev(()=>{changeWeather(1);dirty=true});await ready()
   assert(await ev(()=>frameLight.sun<=.095))
-  await click('#play');await p.waitForTimeout(610);await click('#play')
+  await ui.tap(p,'#play');await p.waitForTimeout(610);await ui.tap(p,'#play')
   assert(await ev(()=>minutes>phaseMinutes()[0]))
   if(!compat){
    const timing=await ev(async()=>{

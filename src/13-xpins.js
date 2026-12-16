@@ -34,7 +34,8 @@ function pinTitle(code){
    if(d<dist){dist=d;spot=j}
   }
  }
- const title=scene?sites[spot][0]:pos.o?'全校鸟瞰':dist<190**2?sites[spot][0]:'校园一角';
+ // 收藏卡标题与地点列表、出发提示共用 siteTitle，北苑上层楼号会带「（暂定）」。
+ const title=scene?siteTitle(spot):pos.o?'全校鸟瞰':dist<190**2?siteTitle(spot):'校园一角';
  const s=(pos.f===2?'第一人称':pos.f?'自由视角':pos.g===2?'等高线':pos.g?'地形':'春夏秋冬'[pos.s])+' · ';
  return [title,s+(scene?(pos.h===undefined?'近看':timesOfDay[pos.h][0]+'近看'):stamp(round(pos.t*60)))]
 }
@@ -69,7 +70,7 @@ function pinScene(model){
  const item={code,thumb:sceneThumb(model?roomCanvas:view)};
  removedPin=null;savedPins.unshift(item);writePins();
  if(model)refreshStudyPin();else{viewField();renderPins()}
- notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回地图点左下角书签查看':'已收藏当前视角')
+ notify(temporaryPins?'仅在本次打开期间保留':model?'已收藏，回地图后打开“收藏”查看':'已收藏当前视角')
 }
 function renderPins(){
  const root=$('pinGrid');root.replaceChildren();

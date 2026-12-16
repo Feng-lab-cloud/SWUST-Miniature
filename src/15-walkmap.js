@@ -2,7 +2,7 @@
 let bridgeOn=false;
 const shoreStart=[1218,893],islandStart=[1235,926];
 function onIsland(x,y){return hitCtx.isPointInPath(path(islet),x,y,'evenodd')}
-function walkLabel(i){return i===1&&!bridgeOn?'四海湖观景台':sites[i][0]}
+function walkLabel(i){return i===1&&!bridgeOn?'四海湖观景台':siteTitle(i)}
 // 每处落脚点同时检查脚下可通行性与站立角色在画面里的投影，避免小人落在屋顶。
 const startingSpots=[
  [1151,844],shoreStart,[1581,1009],[1938,1072],[1169,670],[858,578],

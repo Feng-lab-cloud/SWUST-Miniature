@@ -29,7 +29,14 @@ const icons={
  cloud:'M5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 16 9a4.5 4.5 0 1 1 .5 9Z'
 };
 const svg=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="'+(k==='sun'?'#c97726':k==='moon'?'#44516e':'currentColor')+'" stroke-width="'+(k==='pause'?3.3:2)+'" stroke-linecap="round" stroke-linejoin="round" fill="'+(k==='play'?'currentColor':k==='moon'?'#f9cf70':'none')+'"><path d="'+icons[k]+'"/>'+(k==='sun'?'<circle cx="12" cy="12" r="5" fill="#ffc548" stroke-width="1.7"/>':'')+'</svg>';
-function setIcon(id,k,title){let el=$(id);el.innerHTML=svg(k);el.title=title;el.setAttribute('aria-label',title)}
+// 图标会随状态重绘，重绘后要把设置面板里的中文说明补回去，否则按钮只剩图标。
+// 开关类按钮的说明改成当前动作（暂停/继续、打开/关闭），读屏与低视力用户才知道按下会发生什么。
+const actionTips=new Set(['play','motion','sound','routePause']);
+function setIcon(id,k,title){
+ let el=$(id),tip=el.querySelector('.ux-set-tip'),text=tip?actionTips.has(id)?title:tip.textContent:'';
+ el.innerHTML=svg(k);el.title=title;el.setAttribute('aria-label',title);
+ if(text){const span=document.createElement('span');span.className='ux-set-tip';span.textContent=text;el.appendChild(span)}
+}
 document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=svg(el.dataset.icon)+el.textContent;el.setAttribute('aria-label',el.title||el.textContent)});
 let dirty=true,panel='',toastTimer=0,lastMinute=-1,lastMode=-1,showNames=false,tourHandle=0,destination=0,firstPaint=true;
 const sites=[
@@ -65,10 +72,15 @@ const sites=[
  ['校医院',1009,544,2.48,1007,542],
  ...addedSites.map(a=>a.slice(0,6))
 ];
-const practiceIndex=sites.length-centralSites.length,clinicStepsIndex=practiceIndex+1;
+const northUpperStart=sites.length-northUpperSites.length;
+const isNorthUpper=i=>i>=northUpperStart&&i<sites.length;
+// 地图上保留短标签，选地点时说明待核实的具体内容。
+function northStatus(i){return northNumberPending(northUpperRows[i-northUpperStart][0])?'楼号及位置暂定':'位置暂定'}
+function siteTitle(i){return sites[i][0]+(isNorthUpper(i)?'（暂定）':'')}
+const practiceIndex=northUpperStart-centralSites.length,clinicStepsIndex=practiceIndex+1;
 const annexStart=practiceIndex-annexSites.length,stairStart=annexStart-stairSites.length,tourTotal=stairStart-residentialSites.length;
 const stairSite=i=>i>=stairStart&&i<annexStart||i===clinicStepsIndex;
-// 这里的说明只列出能由校图、现场指路牌或校方照片辨认的特征。
+// 校图未标明的北苑楼号位置在名称和说明中单独标记。
 // 用正式名称作为索引。游览顺序和旧存档中的出发地点编号相互兼容。
 const placeNotes={
  '东8楼':['教学','弧廊朝向东八舞池，正中门廊上开圆形天窗，背侧四翼围着橙色圆厅。'],
@@ -111,7 +123,7 @@ function siteInfo(i){
 function siteHint(i){return siteInfo(i).join(' · ')}
 function showPlace(i,arrived=false){
  hideTip();
- const name=roam.active?walkLabel(i):sites[i][0], [type,note]=siteInfo(i);
+ const name=roam.active?walkLabel(i):siteTitle(i), [type,note]=siteInfo(i);
  const title=(arrived?'已到达 ':'')+name;
  toast(title,arrived?3600:4850);
  const node=$('toast'),header=document.createElement('strong'),badge=document.createElement('small'),desc=document.createElement('span');
@@ -153,9 +165,10 @@ function displayUi(t,l){
   const key=[overview?.ticket,overview?.season,cam.x,cam.y,scale,orbit.active,orbit.yaw,orbit.pitch,view.width,view.height,roam.x,roam.y,roam.next,roam.route.length,roam.active].join(',');
   if(chartView!==key){chart();chartView=key}
  }else chartView=null;
- const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn].join(','):'';
+ const labelKey=showNames?[worldLeft,worldTop,worldWidth,worldHeight,orbit.active,orbit.yaw,orbit.pitch,freeCam.tilt,freeCam.mode,view.clientWidth,view.clientHeight,roam.active,roam.x,roam.y,bridgeOn,panel,cam.overall,!!overview].join(','):'';
  if(showNames&&labelKey!==labelsView){
   let used=[],cw=view.clientWidth,ch=view.clientHeight;
+  const inset=miniMedia.matches&&overview&&!cam.overall&&panel!=='tour'&&panel!=='info'?$('inset').getBoundingClientRect():null;
   const [selfX,selfY]=roam.active?mapPoint(roam.x,roam.y,surfaceHeight(roam.x,roam.y)):[0,0];
   [...$('labels').children].forEach((label,i)=>{
    let [name,x,y,z,u,v]=sites[i];
@@ -163,13 +176,17 @@ function displayUi(t,l){
    let [a,b]=orbitSpot(i,u,v);
    a*=cw/view.width;b*=ch/view.height;
    let nearMe=roam.active&&abs(a-selfX*cw/view.width)<95&&abs(b-selfY*ch/view.height+36)<70;
-   let available=!nearMe&&(i<tourTotal||stairSite(i)||i===practiceIndex||cw/worldWidth>2.8)&&(i!==8||cw/worldWidth<=2.8)&&a>48&&a<innerWidth-48&&b>104&&b<innerHeight-69&&!used.some(([k,j])=>abs(k-a)<106&&abs(j-b)<32);
+   const upper=isNorthUpper(i),gap=upper&&cw<=500?28:32,edge=upper?(cw<=500?52:64):48;
+   const detailed=cw/worldWidth>2.8||upper&&cw/worldWidth>=1.8;
+   const behindInset=inset&&inset.width&&a-edge<inset.right+5&&b>inset.top-5&&b-32<inset.bottom+5;
+   const topLimit=upper&&cw<=820&&ch<=500&&a>248+edge&&a<cw-90-edge?36:104;
+   const available=!nearMe&&!behindInset&&(i<tourTotal||stairSite(i)||i===practiceIndex||detailed)&&(i!==8||cw/worldWidth<=2.8)&&a>edge&&a<cw-edge&&b>topLimit&&b<ch-69&&!used.some(([k,j])=>abs(k-a)<(upper&&cw>500?124:106)&&abs(j-b)<gap);
    if(label.hidden===available)label.hidden=!available;
    if(available){label.style.left=round(a)+'px';label.style.top=round(b)+'px';used.push([a,b])}
   })
  }
  
- labelsView=labelKey;updateInset();
+ labelsView=labelKey;updateInset();updateMapScale();
  if(firstPaint){$('loading').hidden=true;firstPaint=false}
 }
 // 导览只在当前画面加载完成后计时，切到后台时停止推进。
@@ -361,7 +378,11 @@ $('chart').onpointerdown=e=>{
 };
 sites.forEach(([name],i)=>{
  let btn=document.createElement('button');btn.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i>'+name;btn.onclick=()=>{stopTour();jump(i)};
- let marker=document.createElement('button');marker.textContent=name;marker.onclick=btn.onclick;
+ let marker=document.createElement('button');marker.textContent=siteTitle(i);marker.onclick=btn.onclick;
+ if(isNorthUpper(i)){
+  btn.classList.add('pendingLocation');btn.lastChild.textContent=name+' · '+northStatus(i);
+  marker.classList.add('pendingLocation')
+ }
  btn.title=marker.title=placeNotes[name].join(' · ');
  $('labels').append(marker);$('places').append(btn)
 });
@@ -425,6 +446,11 @@ function filterPlaces(){
  });
  $('placeCount').textContent=q||kindFilter!=='全部'?total+' / '+sites.length:sites.length+' 处';
  $('placeNone').hidden=total!==0;
+ // 楼群地形入口只在搜索结果确实落在北苑上层楼号时出现：既要求查询指向北苑，
+ // 也要求有可见的北苑 4 至 8 号楼命中，避免「宿舍」这类泛词或北苑 1 至 3 号楼误开入口。
+ const northQuery=/北苑|北区/.test(q);
+ const northHit=[...$('places').children].some((button,i)=>!button.hidden&&isNorthUpper(i));
+ $('northOverview').hidden=!northQuery||!northHit||document.body.classList.contains('walking');
  const hint=$('placeHint');hint.hidden=total!==1;$('places').classList.toggle('single',total===1);
  hint.textContent=total===1?siteHint(match):'';
  const launch=total===1&&!document.body.classList.contains('walking');
@@ -497,6 +523,11 @@ document.addEventListener('keydown',e=>{
  if(closet.open||e.isComposing||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'){if(orbit.reel){stopOrbitReel();return}if(!$('buildingCard').hidden){closeBuilding();return}if(panel)toggle();else{stopTour();clearUi(false)}return}
  if(e.target.id==='placeQuery'||e.target.id==='sceneCode'||(e.target.type==='range'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageDown','PageUp'].includes(e.key))||(e.target.tagName==='BUTTON'&&e.key===' '))return;
+ if(tourHandle&&!room.open&&e.target.id!=='placeQuery'&&e.target.id!=='sceneCode'){
+  const tk=e.key.toLowerCase();
+  if(tk==='arrowright'||tk==='arrowleft'){e.preventDefault();chooseChapter(destination+(tk==='arrowright'?1:-1));return}
+  if(e.key===' '||e.key==='Spacebar'){e.preventDefault();tourPaused=!tourPaused;refreshTour();return}
+ }
  if(!room.open&&mapKeys(e))return;
  let k=e.key.toLowerCase(),dx=(k==='arrowright')-(k==='arrowleft'),dy=(k==='arrowdown')-(k==='arrowup');
  if(dx||dy){e.preventDefault();interact();const [u,v]=panDelta(dx*worldWidth*.1,dy*worldHeight*.1);cam.x+=u;cam.y+=v;redrawAt=performance.now()+90;return}

@@ -16,10 +16,10 @@ function insetCaption(){
   if(roam.follow&&roam.nearest>=0)return $('walkerPlace').textContent
  }
  if(!transit&&!roam.active&&cam.zoom>=1){
-  if(insetFocus>=0)return sites[insetFocus][0];
+  if(insetFocus>=0)return siteTitle(insetFocus);
   if(cam.zoom>=1.6){
    const i=orbit.active?pickSite(view.clientWidth*.5,view.clientHeight*.5):buildingAt(cam.x,cam.y);
-   if(i>=0)return sites[i][0]
+   if(i>=0)return siteTitle(i)
   }
  }
  return areaName(cam.x,cam.y)
@@ -103,7 +103,7 @@ document.addEventListener('keydown',e=>{
 function hideTip(){if(!$('toolTip').hidden)$('toolTip').hidden=true}
 function pointTip(i,x,y){
  const tip=$('toolTip');if(i<0||innerWidth<=590||!$('buildingCard').hidden){hideTip();return}
- const title=sites[i][0];if(tip.textContent!==title)tip.textContent=title;
+ const title=siteTitle(i);if(tip.textContent!==title)tip.textContent=title;
  tip.style.left=(x>innerWidth-163?x-140:x+15)+'px';tip.style.top=(y<97?y+24:y-42)+'px';tip.hidden=false
 }
 view.addEventListener('pointerdown',hideTip);

@@ -1,10 +1,11 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
   for(let mobile of [false,true]){
    let context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1330,height:820},deviceScaleFactor:mobile?2:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
-   const p=await context.newPage(),ev=(f,a)=>p.evaluate(f,a),click=s=>mobile?p.tap(s):p.click(s)
+   const p=await context.newPage(),ev=(f,a)=>p.evaluate(f,a),click=s=>ui.tap(p,s)
    p.setDefaultTimeout(16500)
    let errors=[];p.on('pageerror',e=>errors.push(e.message))
    await p.addInitScript(()=>{
@@ -23,14 +24,14 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await p.goto(pathToFileURL(process.argv[2]||'index.html').href)
    const ready=()=>p.waitForFunction(()=>activeLayer&&!transit&&!dirty&&canDraw(activeLayer)&&!activeLayer.mini)
    await ready()
-   await click('#avatarLaunch')
+   await ui.nav(p,'walk')
    assert.equal(await p.getAttribute('#sizeScreen','aria-pressed'),'true')
    await p.selectOption('#spawn','15');await click('#beginWalk');await ready()
    const capture=()=>ev(()=>[actualHeight,scale*pedestrianHeight*view.clientWidth/view.width,actualWidth,cam.zoom,myLook.lockPx])
    const initial=await capture()
    assert(initial[4]>0&&Math.abs(initial[0]-initial[1])<.02,JSON.stringify(initial))
-   await click('#minus');await ready();const original=await capture();assert(Math.abs(original[0]-initial[0])<.02&&Math.abs(original[1]-initial[1])>2)
-   await click('#plus');await ready();await click('#styleWalker');await click('#sizeWorld');await click('#beginWalk');await ready()
+   await ui.pick(p,'#minus');await ready();const original=await capture();assert(Math.abs(original[0]-initial[0])<.02&&Math.abs(original[1]-initial[1])>2)
+   await ui.pick(p,'#plus');await ready();await click('#styleWalker');await click('#sizeWorld');await click('#beginWalk');await ready()
    console.log('default height, NPC and zoomed height',initial[0],initial[1],original[0])
    let values=[]
    for(let f of [1,.65,1.25,1.64,1.31,.58]){
@@ -42,7 +43,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    assert(baseline[4]>0&&Math.abs(baseline[0]-values.at(-1)[0])<.04)
    let locked=[]
    for(let id of ['#plus','#plus','#minus','#minus','#minus']){
-    await click(id);await ready();let v=await capture();locked.push(v)
+    await ui.pick(p,id);await ready();let v=await capture();locked.push(v)
     assert(Math.abs(v[0]-baseline[0])<.02&&Math.abs(v[2]-baseline[2])<.02)
    }
    if(mobile){
@@ -55,13 +56,13 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await ready()
    let zm=await capture()
    assert(Math.abs(zm[0]-baseline[0])<.02&&Math.abs(zm[3]-locked.at(-1)[3])>.12)
-   await click('#home');await ready();await click('#overview');await p.waitForFunction(()=>cam.overall&&!transit&&activeLayer?.mini)
+   await ui.pick(p,'#home');await ready();await ui.pick(p,'#overview');await p.waitForFunction(()=>cam.overall&&!transit&&activeLayer?.mini)
    assert(Math.abs((await capture())[0]-baseline[0])<.02)
-   await click('#home');await ready();await click('#quitWalk');await ready()
-   await p.reload();await ready();await click('#avatarLaunch')
+   await ui.pick(p,'#home');await ready();await click('#quitWalk');await ready()
+   await p.reload();await ready();await ui.nav(p,'walk')
    assert.equal(await p.getAttribute('#sizeScreen','aria-pressed'),'true')
    await click('#sizeWorld');await click('#beginWalk');await ready();assert.equal((await capture())[4],0)
-   await p.reload();await ready();await click('#avatarLaunch');assert.equal(await p.getAttribute('#sizeWorld','aria-pressed'),'true');await click('#cancelLook')
+   await p.reload();await ready();await ui.nav(p,'walk');assert.equal(await p.getAttribute('#sizeWorld','aria-pressed'),'true');await click('#cancelLook')
    console.log(mobile?'touch':'wheel','heights',values.map(v=>v[0].toFixed(1)).join(' '),'locked',locked.map(v=>v[0].toFixed(1)).join(' '),'gesture',zm[0].toFixed(1),'errors',errors.length)
    // 在东八舞池放一名同排路人，用模型顶点投影量身高，涵盖贴近墙面自动收短的镜头。
    await ev(lock=>{

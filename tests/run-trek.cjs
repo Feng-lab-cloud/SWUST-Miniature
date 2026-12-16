@@ -1,4 +1,5 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  let browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -7,7 +8,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
   const ev=(f,x)=>page.evaluate(f,x)
   await page.goto(pathToFileURL(process.argv[3]||'index.html').href)
   await page.waitForFunction(()=>activeLayer&&!activeLayer.mini&&overview)
-  await page.click('#avatarLaunch');await page.selectOption('#spawn','15');await page.click('#beginWalk')
+  await ui.nav(page,'walk');await page.selectOption('#spawn','15');await ui.tap(page,'#beginWalk')
   await page.waitForFunction(()=>roam.active&&activeLayer&&!transit&&!activeLayer.mini&&canDraw(activeLayer))
   await ev(()=>{roam.run=true;startTrail(...siteSpot(2),sites[2][0]);window.stat={frames:0,mini:0,hidden:0,out:0,longest:0,totalTime:0,last:performance.now(),maxDrift:0,pixel:0};window.fin=false;let run=t=>{
    if(!roam.active)return;

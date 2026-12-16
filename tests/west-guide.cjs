@@ -12,7 +12,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const snap=n=>page.screenshot({path:'work/tests/west-'+width+'-'+n+'.png'})
    const ready=()=>page.waitForFunction(()=>!busy&&activeLayer&&!transit&&!dirty&&overview&&layerReady(activeLayer,cameraPlan(cam.x,cam.y,cam.zoom)))
    const tap=sel=>page.locator(sel).click(),query=q=>page.fill('#placeQuery',q)
-   await page.goto(pathToFileURL('index.html').href);await ready()
+   await page.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
+    await page.goto(pathToFileURL('index.html').href);await ready()
    const survey=await page.evaluate(()=>{
     createWalkMap()
     return sites.slice(26,30).map(([name,x,y,z,u,v],j)=>{
@@ -26,9 +27,9 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     })
    })
    if(width>600)console.log(JSON.stringify(survey))
-   assert(await page.evaluate(()=>sites.length===100&&startingSpots.length===100&&sites.every(([name])=>placeNotes[name]?.length===2)))
+   assert(await page.evaluate(()=>sites.length===105&&startingSpots.length===sites.length&&sites.every(([name])=>placeNotes[name]?.length===2)))
    for(const [q,name] of [['二食堂','龙山苑'],['西二','西2教学楼'],['西４','西4楼'],['医院','校医院']]){
-    await tap('#brand');await query(q)
+    await tap('#uxNav [data-uxact="tour"]');await query(q)
     assert.equal(await page.locator('#places button:visible').count(),1)
     const hint=await page.locator('#placeHint').innerText();assert(hint.length>9)
     assert((await page.locator('#places button:visible').innerText()).includes(name))
@@ -45,7 +46,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     })
     assert(r[0].includes(name)&&r[0].includes(hint.split(' · ').pop())&&r[1]&&r[2],JSON.stringify(r))
    }
-   await tap('#avatarLaunch');await page.selectOption('#spawn','11');await tap('#beginWalk');await ready()
+   await tap('#uxNav [data-uxact="walk"]');await page.selectOption('#spawn','11');await tap('#beginWalk');await ready()
    await tap('#chooseGoal');await tap('#modeWalk');await query('龙山苑');await tap('#places button:visible')
    await page.waitForFunction(()=>roam.goalTitle==='龙山苑'&&roam.moving)
    await page.evaluate(()=>{roam.run=true})

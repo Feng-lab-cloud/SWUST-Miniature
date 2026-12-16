@@ -1,7 +1,7 @@
 // 验证实际点选和手动接管，并沿全周采样检查焦点和投影范围。
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const home=require('node:url').pathToFileURL('index.html').href
-const errors=[]
+const errors=[],ui=require('./ui-nav.cjs')
 async function check(browser,mobile){
  const opts=mobile?{width:390,height:844}:{width:1290,height:780}
  const p=await browser.newPage({offline:true,viewport:opts,hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?1.5:1,reducedMotion:mobile?'reduce':'no-preference'})
@@ -32,11 +32,11 @@ async function check(browser,mobile){
   assert.equal(await ev(()=>$('buildingCard').hidden?'':$('buildingName').textContent),'逸夫图书馆')
  }
  await tap()
- await click('#circleBuilding')
+ await ui.tap(p,'#circleBuilding')
  await live()
  assert.deepEqual(await ev(()=>[orbit.reel.i,$('buildingCard').hidden,$('orbitDegrees').textContent]),[2,true,'停止'])
  const z=await ev(()=>cam.zoom)
- await click('#orbitToggle');await ended()
+ await ui.setting(p,'#orbitToggle');await ui.closeSettings(p);await ended()
  assert.equal(await ev(()=>cam.zoom),z)
  await tap()
  await key('o');await live()

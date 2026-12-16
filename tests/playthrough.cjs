@@ -9,7 +9,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  const ev=(f,v)=>p.evaluate(f,v),btn=s=>p.locator(s).click(),ready=()=>p.waitForFunction(()=>!transit&&activeLayer&&activeLayer.season===season&&!dirty&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
  p.on('pageerror',e=>{fail.push(e.message);console.log(e.message.slice(0,120))})
  p.on('request',r=>{if(/^https?:/.test(r.url()))fail.push('network')})
- await p.goto(pathToFileURL(process.argv[2]||'index.html').href);await ready()
+ await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
+  await p.goto(pathToFileURL(process.argv[2]||'index.html').href);await ready()
  await p.keyboard.press('p');await p.fill('#nick','小乙')
  await btn('[data-kind=cut][data-value="3"]');await btn('[data-kind=hair][data-value="3"]')
  await btn('#turnR');assert.equal(await ev(()=>studioAngle),1)
@@ -36,7 +37,11 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  await btn('#chooseGoal');await btn('#modeWalk');await btn('#places button:nth-child(4)')
  await p.waitForFunction(()=>!!roam.goal);await p.keyboard.press('Escape');await ready()
  assert(await ev(()=>roam.active&&!roam.goal&&$('walkRoute').hidden))
- const [photo]=await Promise.all([p.waitForEvent('download'),btn('#snap')])
+ // 从漫游工具栏进入设置，实点截图按钮，确认返回后仍在漫游。
+ const ui=require('./ui-nav.cjs')
+ await ui.openSettings(p);await ready()
+ const [photo]=await Promise.all([p.waitForEvent('download'),ui.tap(p,'#snap')])
+ await ui.closeSettings(p);assert(await ev(()=>roam.active))
  const bytes=fs.readFileSync(await photo.path());assert.equal(bytes.toString('ascii',1,4),'PNG')
  assert.equal(bytes.readUInt32BE(16),1280);assert.equal(bytes.readUInt32BE(20),800)
  assert(await ev(()=>!encodeView().includes(myLook.nick)))
@@ -63,6 +68,6 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   return {steps,spawned,blocked,stalled,invalid}
  })
  console.log('👣',trial,'photo',bytes.length,'errors',fail.length)
- assert.equal(trial.spawned,100);assert(trial.blocked>500);assert.equal(trial.invalid,0);assert.equal(fail.length,0)
+ assert.equal(trial.spawned,105);assert(trial.blocked>500);assert.equal(trial.invalid,0);assert.equal(fail.length,0)
  }finally{await browser.close()}
 })()

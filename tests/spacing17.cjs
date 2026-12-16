@@ -148,6 +148,7 @@ function measureCampus(){
   p.on('pageerror',e=>errors.push(e.message))
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
   const url=pathToFileURL(process.argv[2]||'index.html').href
+  await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
   await p.goto(url+'#1194,866,1.235&t=17.18&s=0&w=0&d=1&l=0&o=0&r=35&p=31&g=1')
   await p.waitForFunction(()=>orbit.ready&&!busy&&!dirty&&!transit,null,{timeout:90000})
   const result=await p.evaluate(measureCampus)
@@ -163,7 +164,7 @@ function measureCampus(){
   assert.ok(result.passages>=6&&result.samples>500)
   assert.equal(result.trips,2*result.passages)
   assert.deepEqual(result.blocked,[])
-  assert.ok(result.arrivals>=100)
+  assert.equal(result.arrivals,105)
   assert.deepEqual(result.unreachable,[])
   assert.deepEqual(errors,[])
  }finally{await browser.close()}

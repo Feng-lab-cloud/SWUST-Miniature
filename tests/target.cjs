@@ -1,4 +1,4 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  let errors=[]
@@ -11,7 +11,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
    const ready=()=>page.waitForFunction(()=>!dirty&&!transit&&activeLayer?.season===season&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
    await ready()
    for(let pt of [[481,719],[347,907],[1185,854],[1609,958],[1226,335]]){
-    await page.click('#overview');await ready()
+    await ui.setting(page,'#overview');await ui.closeSettings(page);await ready()
     // 原西侧地块中的点现在是空白，点中保持全校视角。
     let blank=await ev(()=>[(310-worldLeft)/worldWidth*innerWidth,(716-worldTop)/worldHeight*innerHeight])
     assert(await ev(([x,y])=>x>0&&x<innerWidth&&y>0&&y<innerHeight&&document.elementFromPoint(x,y)===view,blank))

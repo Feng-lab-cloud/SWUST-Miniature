@@ -1,4 +1,4 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('url')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true});
  let err=[]
@@ -17,15 +17,17 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url')
  await touch('End',[])
  await ready()
  console.log('pinch',await ev(()=>[cam.zoom,cam.x,cam.y,pointers.size]))
- await page.tap('#home');await ready()
+ // #home/#timeIcon/#motion/#overview/#weather 都被搬进显示设置面板（#uxSettings），
+ // 统一经主导航「设置」打开面板再真实点击，点完关面板继续操作地图。
+ await ui.pick(page,'#home');await ready()
  await page.tap('#brand')
  await page.screenshot({path:'work/tests/'+name+'-nav.png'})
  await page.tap('#places button:nth-child(3)');await ready()
- await page.tap('#weather');await page.tap('#weatherChoices button:nth-child(2)')
- await page.tap('#timeIcon')
+ await ui.weather(page,1)
+ await ui.pick(page,'#timeIcon')
  await wait(300)
  await page.screenshot({path:'work/tests/'+name+'-rain.png'})
- await page.tap('#motion');await page.tap('#motion');await page.tap('#overview');await ready()
+ await ui.pick(page,'#motion');await ui.pick(page,'#motion');await ui.pick(page,'#overview');await ready()
  console.log('after tour',await ev(()=>[cam.zoom,cam.x,cam.y,showNames,weather,minutes]))
  for(let [width,height] of [[320,568],[360,800],[375,667],[390,844],[414,896],[480,320],[568,320],[640,360],[750,375],[812,375],[844,390],[932,430],[768,1024],[1024,600],[1366,768],[1920,1080],[2560,1440]]){
   await page.setViewportSize({width,height});await wait(130)

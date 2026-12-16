@@ -199,6 +199,11 @@ body:has(#tour:not([hidden])) #avatarLaunch{visibility:hidden}
 #avatarForm{display:flex;flex-direction:column;max-height:calc(100dvh - 32px)}
 .closetTop,.closetBottom{display:flex;align-items:center;gap:9px;flex:none;padding:15px 21px}
 .closetTop{padding-bottom:12px}
+#closetNotice{flex:none;margin:0 clamp(10px,3vw,22px) 6px;padding:6px 10px;border-left:3px solid #a8601c;border-radius:4px;background:#ffedc2;color:#61360d;font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+@media(max-height:540px) and (orientation:landscape){
+ #closetNotice{font-size:12px;padding:3px 8px;margin-bottom:3px}
+ #closet:has(#closetNotice:not([hidden])) #characterCard{overflow-y:auto;scrollbar-width:thin}
+}
 .closetTop h2{font-size:21px;line-height:1.25;letter-spacing:1.5px;margin:0 auto 0 0}
 #shuffle{font-size:13px;background:#e9ecd4;padding:6px 12px}
 #shuffle:hover{background:#d3dfb8}
@@ -249,7 +254,8 @@ body:has(#tour:not([hidden])) #avatarLaunch{visibility:hidden}
  .closetTop h2{font-size:17px;letter-spacing:.5px}
  #shuffle{font-size:12px;gap:4px;padding:4px 7px}
  .closetBody{grid-template-columns:1fr;gap:12px;padding:6px 13px 14px}
- #characterCard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center}
+ #characterCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(151px,1.12fr);gap:10px;align-items:center}
+ #identity #spawn{font-size:14px;padding-inline:4px}
  #identity{min-width:0;gap:4px}#identity input,#identity select{font-size:16px;min-height:36px;padding:6px 7px}
  #studio{height:151px}#studio #tryWave{bottom:5px;font-size:11px;min-height:21px;padding:1px 10px}#studio button{min-width:26px;min-height:29px;padding:1px}#turnL{left:5px}#turnR{right:5px}
  #wardrobe{gap:8px}.options button{padding:6px 4px;min-height:34px}
@@ -430,7 +436,7 @@ body:has(#tour:not([hidden]),#info:not([hidden])) #walkPad{visibility:hidden}
  #momentList canvas{grid-column:1/3;margin-bottom:1px}
  #clockBtn{padding:1px 3px;gap:2px}#clockBtn::after{width:4px;height:4px}
  #seasonCaption{font-size:11px}#lightPicker strong{font-size:14px}
- body:has(#lightPicker:not([hidden])) :is(#walkPad,#utility,#tools){visibility:hidden}
+ body:not(.ux-opt):has(#lightPicker:not([hidden])) :is(#walkPad,#utility,#tools){visibility:hidden}
 }
 @media(max-width:365px),(max-height:400px){#clockBtn::after{display:none}#clockBtn{padding:1px 2px}#seasonCaption{font-size:10px}#lightPicker{bottom:calc(var(--bottom) + 55px)}}
 #places.single{grid-template-columns:1fr}
@@ -570,7 +576,16 @@ header.box{gap:2px;padding:5px 6px 5px 4px;background:var(--sea);border-color:#f
 #places button:hover{background:#d9ebd8}
 #places i{color:#648175;font-size:10px}
 #places button:nth-child(n+50) i{color:#597570}
+#places button.pendingLocation,#labels button.pendingLocation{color:#734209;background:#fff0d2}
+#places button.pendingLocation:hover,#labels button.pendingLocation:hover{background:#ffe0a5}
+#places button.pendingLocation{grid-column:1/-1;font-size:13px;gap:6px;padding-inline:7px;white-space:normal;text-align:left;line-height:1.45}
+@media(max-width:380px){#places button.pendingLocation i{display:none}}
 #placeHint{color:#445d4f}
+#northOverview{order:1;flex:none;justify-content:space-between;gap:5px;min-height:37px;padding:6px 10px;background:#19594c;color:#fffdf4;font-size:13px;border-radius:9px}
+#northOverview span{color:#ffe0a5;font-size:12px}
+#northOverview:hover{background:#10473c}
+#labels .pendingLocation:after{background:#fff0d2}
+@media(max-width:500px){#labels button.pendingLocation{padding:3px 4px;font-size:10px;min-height:22px;white-space:nowrap}}
 #placeResults #startFound{background:#ffd683;color:#203d35}
 #walkFrom,#startFound,#beginWalk{font-weight:700}
 #toast.placeToast,#buildingCard,#toast{background:var(--sea);border:1px solid #ffffff3d;box-shadow:0 5px 20px #0c2e3038;border-radius:16px}
@@ -905,6 +920,12 @@ body.captured:after{content:"";width:5px;height:5px;background:#fff;border:1px s
 @media(max-width:590px) and (max-height:612px) and (orientation:portrait){
  body:not(.walking) #orbitPad :is(#orbitLeft,#orbitRight,#orbitDown,#orbitUp){display:none}
 }
+#mapScale{right:var(--space);bottom:var(--bottom);flex-direction:column;align-items:flex-end;gap:4px;padding:6px 10px 8px;border:1px solid #fbf5d987;border-radius:9px;background:#143831e6;color:#fffbe9;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 2px 8px #173e3528}
+#scaleLength{position:relative;display:block;text-align:center;padding-bottom:4px;white-space:nowrap}
+#scaleLength:after{content:'';position:absolute;bottom:0;left:0;width:100%;box-sizing:border-box;height:6px;border:2px solid currentColor;border-top:0}
+#scaleHeight{color:#ffe1a1}
+body:has(#buildingCard:not([hidden]),#uxSettings:not([hidden]),#uxGuide:not([hidden])) #mapScale{display:none}
+@media(max-width:900px),(max-height:600px){#mapScale{bottom:calc(var(--bottom) + 72px);font-size:11px;gap:2px;padding:4px 7px 6px}body:has(#uxContext:not([hidden])) #mapScale{display:none}}
 #orbitPad #terrainToggle{gap:5px;line-height:1.15;font-size:13px;padding:4px 8px}
 #terrainToggle b{display:block;font-weight:650}
 #terrainStat{display:block;font-size:10px;font-variant-numeric:tabular-nums;margin-top:2px;color:#dbecdf}
@@ -951,6 +972,7 @@ body.contours #terrainStat{color:#feecbe}
 <body>
 <canvas id="view" aria-label="西南科技大学青义校区像素微缩地图。环境音由本机实时合成，默认静音。轻点楼体查看简介，按 M 搜索地点。按 Y 切换地形，C 切换自由视角与第一人称，按左右方括号旋转，逗号和句号调俯仰，0 回正。方向键移动，加减键缩放，Home 回到四海湖畔。" tabindex="0"></canvas>
 <div id="labels" hidden></div>
+<div id="mapScale" class="ui" hidden title="模型水平距离，按青义校区参考图估算。斜视时纵向距离会缩短。"><span id="scaleHeight" hidden></span><span id="scaleLength"></span></div>
 <header class="ui box">
  <button id="brand" title="校园导览 · M" aria-label="校园导览" aria-expanded="false" aria-controls="tour">
   <svg id="crest" viewBox="0 0 48 42" fill="none" aria-hidden="true">
@@ -1053,10 +1075,10 @@ body.contours #terrainStat{color:#feecbe}
  <button id="orbitRight" title="向右旋转 15° · ]" aria-label="向右旋转 15 度" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6m5.8 0A9 9 0 1 0 18 19"/></svg></button>
  <button id="orbitUp" title="升高视点 · 俯看" aria-label="升高视点" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 7-7 7 7M5 18h14"/></svg></button>
  <button id="orbitDown" title="降低视点 · 看立面" aria-label="降低视点" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 7 7 7-7M5 6h14"/></svg></button>
- <button id="orbitReset" title="恢复原始方向与俯仰 · 0" hidden>回正</button>
+ <button id="orbitReset" title="恢复原始方向与俯仰 · 0" hidden><span id="orbitResetLabel">回正</span></button>
 </div>
 <div class="ui" id="utility"><div class="box">
-<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="我的视角与操作说明 · B" aria-controls="info" aria-expanded="false" data-icon="bookmark"></button>
+<button id="overview" title="查看全校" data-icon="atlas"></button><button id="tags" title="地名标注" data-icon="tag" aria-pressed="false"></button><button id="sound" title="打开环境音" aria-pressed="false" data-icon="silent"></button><button id="about" title="收藏与分享 · B" aria-controls="info" aria-expanded="false" data-icon="bookmark"></button>
 </div></div>
 <div class="ui" id="tools">
 <div class="box"><button id="motion" title="暂停场景动画" data-icon="pause"></button><button id="snap" title="保存无界面截图" data-icon="shot"></button><button id="clean" title="隐藏界面" data-icon="hide"></button></div>
@@ -1078,9 +1100,11 @@ body.contours #terrainStat{color:#feecbe}
 <div id="placeFind"><div id="placeTools"><input type="search" aria-controls="places" id="placeQuery" aria-label="搜索校园地点" placeholder="搜地点、楼号或旧称" autocomplete="off" enterkeyhint="search"><span id="placeCount" role="status"></span></div>
 <div id="kinds" role="group" aria-label="按类别筛选地点"></div></div>
 <p id="placeHint" role="status" hidden></p>
+<button id="northOverview" hidden aria-describedby="northOverviewNote">查看北苑 4 至 8 栋地形<span>楼位暂定</span></button>
+<span id="northOverviewNote" hidden>4、5、7 号楼的位置为推定，6、8 号楼的楼号和位置均待核实。</span>
 </section>
 <section id="info" class="panel box" aria-labelledby="viewsTitle" hidden>
-<div class="line"><strong id="viewsTitle">我的视角</strong><button data-close title="关闭" data-icon="close"></button></div>
+<div class="line"><strong id="viewsTitle">收藏与分享</strong><button data-close title="关闭" data-icon="close"></button></div>
 <div class="views">
 <label for="sceneCode">地图或近看视角码</label>
 <input type="text" id="sceneCode" placeholder="粘贴视角码" maxlength="240" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="视角码">
@@ -1091,15 +1115,20 @@ body.contours #terrainStat{color:#feecbe}
 <div id="cameraPrefs"><button id="northUp" title="将地图北方转向屏幕上方 · N"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 5 4 14-4-3-4 3Z" fill="#d46b4b"/></svg>北向上</button>
 <button id="tilt" aria-pressed="true">移轴景深</button></div>
 <details id="howto"><summary>操作说明与地图来源</summary>
-<p>按 B 打开「我的视角」。收藏保存在当前浏览器中。打开视角会退出漫游，造型和上次停留处仍会保留。</p>
-<p>T 切换景深，R 开始或结束四季漫游，方向键移动，＋ / － 缩放，Home 复位，空格播放时间，M 打开导览，L 切换标注，H 隐藏界面，Esc 返回。</p>
+<p>手机底栏有「地图」「导览」「角色」「收藏」「设置」。点左上角放大镜找楼，点「角色」选出发地点。漫游时用左手按住摇杆，右手滑动画面转头，也可以点「跑步」或「挥手」。点顶部的调节图标切换天气和视角，点「退出」回到地图。</p>
+<p>点「收藏」或按 B 打开「收藏与分享」。收藏保存在当前浏览器中。打开收藏的视角会退出漫游，保留造型和上次停留处。</p>
+<p>看地图时，方向键平移，＋ 和 － 缩放，Home 复位，空格播放或暂停一天。按 M 打开导览，R 切换四季漫游。巡游时按左右方向键换站，按空格暂停或继续。</p>
+<p>T 切换景深，L 切换标注，H 隐藏或恢复界面，Esc 返回。</p>
 <p>布局参照<a href="https://gis.swust.edu.cn/#/home?campus=78924" target="_blank" rel="noopener noreferrer">青义校区地图</a>。对照<a href="https://gis.swust.edu.cn/images/VR/swust2022vr/html/index.html" target="_blank" rel="noopener noreferrer">校园 VR</a>、<a href="https://english.swust.edu.cn/2024/0606/c11219a196919/page.htm" target="_blank" rel="noopener noreferrer">教学设施实景</a>和<a href="https://english.swust.edu.cn/2024/0606/c11219a196922/page.htm" target="_blank" rel="noopener noreferrer">学校航拍</a>调整地标。参考现场导览牌核对建筑布局。清华楼参照<a href="https://sichuan.scol.com.cn/ggxw/202109/58268720.html" target="_blank" rel="noopener noreferrer">楼前实景</a>。模型由代码绘制，楼高、线路和班次均为示意。<a href="https://www.swust.edu.cn/11131/list.htm" target="_blank" rel="noopener noreferrer">校图说明页</a>标注数据截至 2024 年 5 月，本版展示青义主校区。</p>
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
-<p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 100 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。小人造型和上次停留处会自动保存。</p>
-<p>点「地形」或按 Y 查看西高东低的校园，继续点按依次显示 10 米等高线、关闭地形。海拔由参考图估算，地形对水面、操场和楼基做了局部调整，不能作测量依据。</p>
+<p>按 / 搜「北苑」，点「查看北苑 4 至 8 栋地形」。右下角标尺表示画面横向的水平距离。北苑 4 至 8 号楼按校图楼群暂定位置，不能用于实地导航。<a href="https://ggzyjy.sc.gov.cn/jyxx/002003/002003002/20240904/cffe37de-7b37-4683-993d-3797f672be2c.html" target="_blank" rel="noopener noreferrer">四川省公共资源交易信息网公示</a>列有北苑 4、5、7 号楼，6、8 号楼的编号仍待核实。</p>
+<p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 105 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。浏览器会尝试保存造型和上次停留处。多个页面同时打开时，若提示存档已在其他页面更新，请在最新页面继续漫游。</p>
+<p>在「显示设置」中点「地形」或按 Y 查看西高东低的校园。再按一次显示 10 米等高线，第三次关闭地形。地图中心的海拔按当地地面估算，包含台阶和下沉广场的高差。漫游时，地形按钮显示小人脚下的海拔。模型对水面、操场和楼基做了局部调整，不能用作测量依据。</p>
 <p>点「自由视角」或按 C 切换环绕、第一人称和地图。拖动画面看四周、抬头或低头，滚轮或双指调整远近。WASD 移动，方向键转头。按 G 可锁定鼠标，Esc 释放。小人漫游时也能按右键拖动，手机左手摇杆、右手滑动。按 0 返回地图。</p>
-<p>点右上角「旋转」切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
-<p>轻点楼体查看简介或从楼外出发。点校名选「看台阶」，可切换台阶路口、东门叠水和东八舞池，再点「走上台阶」或「走下看台」。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。点书签收藏当前视角。点复制图标能得到一串可在离线版中载入的视角码。点左上角的放大镜，或按 / 聚焦搜索框。点校名进入校园导览，按楼号、用途或旧称查找地点，例如「东苑二十五」「西苑7A」「二食堂」。自动巡游包含 49 个地标。全校鸟瞰中，点选位置看近景。拖动平移，滚轮或双指缩放，双击放大。点底部时间数字选择六个光影时段。日照方向按校图朝向估算，日出日落按季节示意。点击太阳或月亮切换昼夜。时间条左侧播放一天，右侧工具栏可以暂停人物和天气动画。</p>
+<p>在「显示设置」中切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
+<p>点放大镜或按 / 搜地点。可以输入楼号、用途或旧称，如「东苑二十五」「西苑7A」「二食堂」。轻点楼体查看简介或从楼外出发。全校鸟瞰时，点地图看近景。拖动平移，滚轮或双指缩放，双击放大。</p>
+<p>点「开始导览」或按 M，再选「自动巡游」走访 49 个地标。选「看台阶」可切换台阶路口、东门叠水和东八舞池，点「走上台阶」或「走下看台」开始演示。「建筑近看」收录十五栋楼的代表性立面，拖动切换角度，放大后可拖动查看局部。在地图上点「收藏与分享」，选择「收藏」保存当前视角，或点「复制视角码」在离线版中载入同一机位。</p>
+<p>进入「显示设置」切换季节和天气。点时钟选择六个光影时段，点太阳或月亮切换昼夜。可以播放一天的光影，或暂停人物和天气动画。日照方向按校图朝向估算，日出日落按季节示意。</p>
 
 </details>
 </section>

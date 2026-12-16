@@ -1,4 +1,4 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -17,7 +17,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   localStorage.setItem(walkStorage,JSON.stringify({look:{nick:'小杉',cut:1,hair:0,lockPx:0},point:[1186,866.5]}))
  })
  await page.reload();await ready()
- await tap('#avatarLaunch')
+ // #avatarLaunch 已被 body.ux-opt 规则隐藏，改走主导航「角色」（同一 uxOpenRoleCenter 入口）。
+ await ui.nav(page,'walk')
  assert.equal(await ev(()=>draftLook.nick),'小杉')
  assert.equal(await page.getAttribute('#sizeScreen','aria-pressed'),'true')
  await tap('#beginWalk');await ready()
@@ -45,7 +46,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  assert(await ev(()=>bridgeOn&&canStep(1225,911)&&onIsland(roam.x,roam.y)))
  await tap('#quitWalk');await ready()
  assert(await ev(()=>!bridgeOn&&!roam.active))
- await page.reload();await ready();await tap('#avatarLaunch')
+ await page.reload();await ready();await ui.nav(page,'walk')
  assert(await page.locator('#spawn option:checked').innerText().then(s=>s.includes('虚构栈桥')))
  await tap('#beginWalk');await ready()
  assert(await ev(()=>bridgeOn&&onIsland(roam.x,roam.y)))

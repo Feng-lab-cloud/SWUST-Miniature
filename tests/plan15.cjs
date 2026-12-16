@@ -1,5 +1,5 @@
 // 对照平面图时上下方向应与指北一致，旋转地图后点「看近景」必须保留目标。
-const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
 const home=require('node:url').pathToFileURL('index.html').href
 const errors=[]
 async function run(browser,mobile){
@@ -26,7 +26,7 @@ async function run(browser,mobile){
  await key(']');await ready()
  await key('.');await ready()
  const tilt=await ev(()=>orbit.pitch)
- await key('v');await ready();await tap('#about')
+ await key('v');await ready();await ui.nav(p,'favorites')
  assert.deepEqual(await checkButtons('#cameraPrefs button'),[])
  await tap('#northUp');await ready()
  assert.ok(await ev(()=>{
@@ -36,7 +36,7 @@ async function run(browser,mobile){
  }))
  const code=await ev(()=>encodeView())
  assert(code.endsWith('&p=90'))
- await tap('#overview');await ready()
+ await ui.pick(p,'#overview');await ready()
  await ev(()=>{$('toast').hidden=true});await shot('campus')
  await key('v');await ready()
  assert.equal(await ev(()=>orbit.pitch),tilt)
@@ -101,7 +101,8 @@ async function run(browser,mobile){
  fs.mkdirSync('work/tests',{recursive:true})
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
+  // sites.length 现为 105（新增北苑上层楼）：每个点 12 个 yaw × 4 档 pitch = 48，桌面 1 档 + 手机 3 档 → 105*48*4=20160。
   const total=await run(browser,false)+await run(browser,true)
-  assert.equal(total,18816);assert.deepEqual(errors,[])
+  assert.equal(total,20160);assert.deepEqual(errors,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

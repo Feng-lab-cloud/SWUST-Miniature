@@ -5,6 +5,7 @@
   const LS = {welcome: 'swust-ux-welcome-seen-v1', primary: 'swust-ux-primary-mode-v1'};
   let welcomeStep = 0;
   let welcome = null, settings = null, scrim = null;
+  let uxSettingsOpener = null;
   let stateFrame = 0;
 
   /* ---------- 操作指南：校园探索者任务书（游戏化指引） ---------- */
@@ -16,35 +17,35 @@
     {name:'初到校园', sub:'序章 · 教学关', kicker:'序章 · 教学关', title:'先学会在校园里走', lead:'欢迎，探索者！完成下面的任务，就能在地图上行动自如。',
       tasks:[
         {id:'g-drag', title:'拖动地图', desc:'按住画面拖动，就能平移整张校园地图。', keys:['拖动']},
-        {id:'g-zoom', title:'缩放地图', desc:'滚轮或双指缩放；双击也能放大。放大后拖动，看清楼和路。', keys:['滚轮 / 双指','双击']},
-        {id:'g-building', title:'点一栋楼', desc:'轻点楼体看简介；点「看近景」看代表立面，或「从这里出发」走到楼外。', keys:['点楼体']},
-        {id:'g-search', title:'搜一个地点', desc:'按 / 或点左上角放大镜，搜楼号、用途或旧称：试试「东苑二十五」「西苑7A」「二食堂」。', keys:['/'], go:'search'}
+        {id:'g-zoom', title:'缩放地图', desc:'双指捏合缩小，张开放大。也可以滚动鼠标滚轮或双击放大。', keys:['双指','滚轮','双击']},
+        {id:'g-building', title:'点一栋楼', desc:'轻点楼体看简介。选「从这里出发」，就能在楼外开始漫游。', keys:['点楼体']},
+        {id:'g-search', title:'搜一个地点', desc:'点放大镜找楼，或按 / 搜索。试试「东苑二十五」「西苑7A」或「二食堂」。', keys:['找楼','/'], go:'search'}
       ]},
-    {name:'校园导览', sub:'第一关 · 路线探索', kicker:'第一关 · 路线探索', title:'跟着 49 站，逛遍校园', lead:'点校名或按 M 进入导览；照着任务走，一圈就看完整座校园。',
+    {name:'校园导览', sub:'第一关 · 路线探索', kicker:'第一关 · 路线探索', title:'跟着 49 站，逛遍校园', lead:'点手机底栏的「导览」，或在电脑上点「开始导览」。',
       tasks:[
-        {id:'g-tour', title:'打开校园导览', desc:'点校名，或按 M 打开校园导览。里面有 49 个地标和「自动巡游」。', keys:['M'], go:'tour'},
-        {id:'g-next', title:'上一站 / 下一站', desc:'导览中按 ← / → 翻站，空格 暂停或继续；屏幕上的进度会告诉你第几站。', keys:['←','→','空格']},
-        {id:'g-bird', title:'全校鸟瞰', desc:'点导览面板里的「全校鸟瞰」看全图；点选一个位置再看近景。', keys:['全校鸟瞰']},
-        {id:'g-steps', title:'看台阶', desc:'点校名 →「看台阶」，可切换台阶路口、东门叠水、东八舞池。', keys:['看台阶']},
-        {id:'g-season', title:'四季漫游', desc:'按 R 开始或结束四季漫游。', keys:['R']}
+        {id:'g-tour', title:'打开校园导览', desc:'在列表里选一个地点，或点「自动巡游」依次游览 49 个地标。', keys:['导览','M'], go:'tour'},
+        {id:'g-next', title:'换站和暂停', desc:'巡游时用进度条旁的箭头换站，点暂停键停留。再点一次继续。', keys:['←','→','空格']},
+        {id:'g-bird', title:'全校鸟瞰', desc:'点「全校鸟瞰」看全图，再点地图上的任意位置看近景。', keys:['全校鸟瞰']},
+        {id:'g-steps', title:'看台阶', desc:'在导览里点「看台阶」，可切换台阶路口、东门叠水和东八舞池。', keys:['看台阶']},
+        {id:'g-season', title:'四季漫游', desc:'点「四季漫游」看八幕校园风景。电脑上也可以按 R 开始或结束。', keys:['R']}
       ]},
-    {name:'我的角色', sub:'第二关 · 角色养成', kicker:'第二关 · 角色养成', title:'创建你的校园分身', lead:'你的角色就是你：挑外观、取昵称、选一个出发地点，然后开始漫游。',
+    {name:'我的角色', sub:'第二关 · 角色养成', kicker:'第二关 · 角色养成', title:'创建你的校园分身', lead:'点手机底栏的「角色」，或在电脑上点「我的角色」。',
       tasks:[
-        {id:'g-role', title:'打开「我的角色」', desc:'点顶部「我的角色」：挑外观、取昵称、选出发地点，点「开始漫游」。', keys:['我的角色'], go:'role'},
-        {id:'g-walk', title:'用 WASD 走起来', desc:'小人漫游：WASD、方向键或手机左手摇杆移动；点空地会自动绕路，点旗帜可搜 100 个地点。', keys:['W','A','S','D']},
-        {id:'g-run', title:'跑、挥手、跟随', desc:'按住 Shift 跑步，E 挥手，F 跟随，X 停止自动步行。', keys:['Shift','E','F','X']},
-        {id:'g-wear', title:'换一套造型', desc:'漫游中按 P 换装；弹层底部可在「固定屏幕大小」和「与路人等比例」间切换。', keys:['P'], go:'role'},
-        {id:'g-leave', title:'退出漫游', desc:'Esc 先停止自动步行，再按一次退出，回到普通地图。', keys:['Esc']}
+        {id:'g-role', title:'选一个出发地点', desc:'挑外观、取昵称、选起点，再点「开始漫游」。', keys:['角色','P'], go:'role'},
+        {id:'g-walk', title:'移动和转头', desc:`左手按住摇杆移动，右手滑动画面转头。点空地可自动绕路，点小旗能搜 ${sites.length} 个地点。`, keys:['摇杆','WASD','方向键']},
+        {id:'g-run', title:'跑步和挥手', desc:'按住摇杆时，另一只手也能点「跑步」或「挥手」。点顶部调节图标切换天气和视角。', keys:['Shift 跑步','E 挥手','F 跟随','X 停步']},
+        {id:'g-wear', title:'换一套造型', desc:'漫游时点头像或按 P 换装。在衣柜底部可选「固定屏幕大小」或「与路人等比例」。', keys:['头像','P'], go:'role'},
+        {id:'g-leave', title:'退出漫游', desc:'点工具栏的「退出」回到地图。自动步行时，按 Esc 停步，再按一次退出。', keys:['退出','Esc']}
       ]},
-    {name:'显示设置', sub:'第三关 · 场景魔术', kicker:'第三关 · 场景魔术', title:'把校园调成你喜欢的样子', lead:'四季、天气、时间、地形、视角和收藏，都收在这一关的「显示设置」里。',
+    {name:'显示设置', sub:'第三关 · 场景魔术', kicker:'第三关 · 场景魔术', title:'把校园调成你喜欢的样子', lead:'点手机底栏的「设置」，或在电脑上点「显示设置」。',
       tasks:[
-        {id:'g-seasonw', title:'四季与天气', desc:'打开「显示设置 → 季节与天气」，切换四季、查看天气变化。', keys:['显示设置'], go:'settings'},
-        {id:'g-time', title:'时间与光影', desc:'拖时间条看一天的光影；空格 播放一天，点太阳或月亮切换昼夜。', keys:['空格']},
-        {id:'g-terrain', title:'地形与等高线', desc:'按 Y 或点「地形」：地形 → 10 米等高线 → 关闭，循环切换。', keys:['Y']},
-        {id:'g-free', title:'自由视角', desc:'按 C 在环绕、第一人称和地图间切换；WASD 移动，方向键转头，G 锁定鼠标，0 返回地图。', keys:['C','G','0']},
-        {id:'g-rotate', title:'旋转与俯仰', desc:'按 [ / ] 转 15°，, / . 调俯仰；V 正俯视，N 北向上，0 回正，O 环看。', keys:['[',']',',','.','V','N','O']},
-        {id:'g-hide', title:'隐藏界面', desc:'按 H 隐藏或恢复界面；T 移轴景深，L 地名标注。', keys:['H','T','L']},
-        {id:'g-favorite', title:'收藏一个视角', desc:'按 B 打开「我的视角」。点书签收藏当前视角，点复制图标得视角码。', keys:['B'], go:'favorites'}
+        {id:'g-seasonw', title:'四季与天气', desc:'在「季节与天气」里选一个季节，再点天气按钮，试试雨天或雪天。', keys:['设置'], go:'settings'},
+        {id:'g-time', title:'时间与光影', desc:'拖动时间条看光影变化，点太阳或月亮切换昼夜。普通地图下按空格可播放或暂停一天。', keys:['空格']},
+        {id:'g-terrain', title:'地形与等高线', desc:'点「地形」或按 Y 查看起伏，再点一次显示 10 米等高线，第三次关闭地形。', keys:['Y']},
+        {id:'g-free', title:'自由视角', desc:'点「自由视角」或按 C，在环绕、第一人称和地图间切换。拖动画面看四周，按 0 返回地图。', keys:['C','0']},
+        {id:'g-rotate', title:'旋转与俯仰', desc:'双指转动地图，或按住鼠标右键拖动。横向调整方位，纵向调整俯仰。', keys:['双指','右键拖动']},
+        {id:'g-hide', title:'隐藏界面', desc:'点「隐藏界面」看完整画面，点左下角按钮恢复。电脑上按 H 切换。', keys:['H']},
+        {id:'g-favorite', title:'收藏一个视角', desc:'点手机底栏的「收藏」或按 B，再点「收藏」保存当前视角。点「复制视角码」可在另一个页面打开同一机位。', keys:['收藏','B'], go:'favorites'}
       ]},
     {name:'键位图鉴', sub:'隐藏关 · 高手速查', kicker:'隐藏关 · 键位图鉴', title:'全部快捷键，一图收好', lead:'把这张键位图收进口袋。', keys:true},
     {name:'地图图鉴', sub:'设定集 · 地图来源', kicker:'设定集 · 地图来源', title:'这座校园是怎么画出来的', lead:'地图由代码绘制，楼高、线路和班次均为示意。', lore:true}
@@ -66,6 +67,28 @@
 #uxContext{position:fixed;left:50%;top:calc(var(--top) + 58px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 13px;background:#183c34;color:#fff8df;border-radius:999px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #uxContext button{border:0;border-radius:999px;background:#fff8df;color:#183c34;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px}
 body.walking #uxNav,body.walking #uxHelpBtn,body.walking #uxHintBar{display:none!important}
+body:has(#route:not([hidden])) :is(#uxNav,#uxContext){display:none!important}
+#uxContext button{flex:none;white-space:nowrap}
+@media(max-width:820px){
+  #uxContext{width:max-content;max-width:calc(100vw - 28px)}
+  body:has(#tour:not([hidden])) #uxContext{display:none!important}
+}
+@media(max-width:820px) and (max-height:600px){
+  body:has(#tour:not([hidden])) #uxNav{display:none!important}
+  #tour{max-height:calc(100dvh - var(--top) - var(--bottom) - 68px);overflow-y:auto}
+}
+@media (min-width:821px){
+  body.ux-opt #quickFind span{display:inline}
+  body.ux-opt :is(#quickFind,#uxHelpBtn){min-width:44px;min-height:44px}
+}
+/* 单排时为左侧校徽和搜索保留 274px，另留间隙及半排导航的宽度。 */
+@media (min-width:1025px){
+  #uxNav{left:max(50%,calc(var(--space) + 532px))}
+}
+@media (min-width:821px) and (max-width:1024px){
+  #uxNav{top:calc(var(--top) + 70px)}
+  #uxContext{top:calc(var(--top) + 136px)}
+}
 body.ux-opt #avatarLaunch{display:none!important}
 body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#tools,body.ux-opt>#dock{display:none!important}
 #uxScrim{position:fixed;inset:0;z-index:59;background:rgba(18,42,34,.34)}
@@ -84,7 +107,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 #uxSettings h3{margin:0 0 6px;font-size:14px}
 #uxSettings .ux-set-note{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:#3f5647}
 .ux-set-btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.ux-softbtn{border:1px solid var(--rim);border-radius:999px;background:#fffdf0;padding:4px 11px;cursor:pointer;font:inherit;font-size:12px}
+.ux-softbtn{border:1px solid var(--rim);border-radius:999px;background:#fffdf0;padding:4px 11px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;color:#1c3d33}
 .ux-softbtn:hover{background:#e1ecd5}
 .ux-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,38,31,.64);backdrop-filter:blur(3px)}
 .ux-welcome-card{width:min(680px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--paper);border:3px solid var(--rim);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:22px 28px 20px;color:var(--ink)}
@@ -223,12 +246,38 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 #uxSettings #seasons,#uxSettings #weatherBox,#uxSettings #utility .box,#uxSettings #tools .box{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;width:100%!important}
 #uxSettings .ux-set-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:42px!important;padding:6px 11px!important;text-align:left!important}
 #uxSettings .ux-set-row[hidden]{display:none!important}
-#uxSettings .ux-set-row .ux-set-tip{margin-left:auto;flex:none;font-size:11.5px;line-height:1.3;font-weight:500;color:inherit;opacity:.7;white-space:nowrap}
+#uxSettings .ux-set-row .ux-set-tip{margin-left:auto;flex:0 1 auto;min-width:0;font-size:13px;line-height:1.4;font-weight:600;color:inherit;opacity:1;white-space:normal;text-align:right}
+#uxSettings #controls #weatherChoices[hidden]{display:none!important}
+#uxSettings #controls #weatherChoices:not([hidden]){position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;padding:0;box-shadow:none;border:none}
+#uxSettings #controls #weatherChoices button{justify-content:center!important;min-height:44px!important;border:1px solid #c0cfc2}
+#uxSettings #clockBtn.active{color:var(--ink);background:#e8efe3}
+@media (min-width:1025px), (min-width:821px) and (min-height:541px){
+  #uxSettings{align-items:stretch;scroll-padding-top:56px;padding-top:0}
+  #uxSettings>*{flex:none}
+  #uxSettings .ux-set-head{align-items:center;position:sticky;top:0;z-index:5;min-height:52px;background:var(--paper);padding:5px 0;border-bottom:1px solid #a9b9a4}
+  #uxSettings .ux-set-head h2{font-size:19px;margin:0}
+  #uxSettings #uxSettingsClose{background:var(--rim);color:var(--paper);border-radius:11px;min-height:44px;font-size:14px;padding-inline:12px}
+  #uxSettings #controls #seasons{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));background:#e8efe3;border:0;box-shadow:none}
+  #uxSettings #controls #seasons button{justify-content:center!important;min-height:44px!important}
+  #uxSettings #controls #seasons .ux-set-tip{display:none}
+  #uxSettings #weatherBox{box-shadow:none;border:1px solid #c0cfc2}
+  #uxSettings #dock #play{border-radius:11px}
+}
 #uxSettings #dock #hour{width:100%!important;min-width:0!important}
 #uxSettings #orbitPad #orbitDial{flex:none}
 @media (max-width:820px){
   #uxSettings #controls,#uxSettings #orbitPad,#uxSettings #utility,#uxSettings #tools,#uxSettings #dock{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
   #uxSettings #utility .box{flex-direction:column!important;width:100%!important}
+}
+/* 仅嵌入带右下角悬浮工具栏的宿主（window.claude.use 可用）时避让；离线版保持原布局。 */
+@media (max-width:820px){
+  html.ux-host-embed #uxNav{bottom:calc(var(--bottom) + 67px)}
+  html.ux-host-embed #uxContext{bottom:calc(var(--bottom) + 132px)}
+  html.ux-host-embed #uxSettings{bottom:calc(var(--bottom) + 134px)}
+  html.ux-host-embed #mapScale{bottom:calc(var(--bottom) + 136px)}
+}
+@media (min-width:901px) and (min-height:601px){
+  html.ux-host-embed #mapScale{bottom:calc(var(--bottom) + 64px)}
 }
 `;
   const style = document.createElement('style');
@@ -236,6 +285,11 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
   style.textContent = css;
   document.head.appendChild(style);
   document.body.classList.add('ux-opt');
+
+  const syncHostEmbed = () => {
+    if (window.claude?.use) document.documentElement.classList.add('ux-host-embed');
+  };
+  syncHostEmbed();
 
   const hasSeen = () => { try { return localStorage.getItem(LS.welcome) === '1'; } catch (e) { return false; } };
   const markSeen = () => { try { localStorage.setItem(LS.welcome, '1'); } catch (e) {} };
@@ -290,7 +344,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     byId('uxContextBack').addEventListener('click', uxBackToCampus);
   }
 
-  /* ---------- 角色中心 / 首次进入创建角色 ---------- */
+  /* ---------- 角色中心 / 手动创建角色 ---------- */
   let roleOnboarding = false;
   function buildRoleBoot() {
     if (byId('uxRoleBoot')) return;
@@ -311,6 +365,15 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       roleOnboarding = false;
       uxRoleChrome(false);
     });
+    byId('closet').addEventListener('close', () => {
+      if (!roleOnboarding) return;
+      roleOnboarding = false;
+      uxRoleChrome(false);
+    });
+    const clo = byId('closet');
+    if (clo) new MutationObserver(() => {
+      if (!clo.open && roleOnboarding) { roleOnboarding = false; uxRoleChrome(false); }
+    }).observe(clo, {attributes: true, attributeFilter: ['open']});
   }
   function uxRoleChrome(on) {
     const boot = byId('uxRoleBoot');
@@ -421,8 +484,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
           <tr><td><span class="uxg-key">/</span></td><td>搜地点</td></tr>
           <tr><td><span class="uxg-key">M</span> <span class="uxg-key">L</span> <span class="uxg-key">R</span> <span class="uxg-key">T</span></td><td>导览 · 标注 · 四季漫游 · 景深</td></tr>
           <tr><td><span class="uxg-key">B</span> <span class="uxg-key">P</span> <span class="uxg-key">H</span> <span class="uxg-key">?</span></td><td>收藏 · 我的角色 · 隐藏界面 · 本指南</td></tr>
-          <tr><td><span class="uxg-key">Esc</span> <span class="uxg-key">Home</span> <span class="uxg-key">空格</span></td><td>返回 · 回到四海湖畔 · 播放一天</td></tr>
-          <tr><td><span class="uxg-key">+</span> <span class="uxg-key">-</span> <span class="uxg-key">方向键</span></td><td>缩放 · 平移</td></tr>
+          <tr><td><span class="uxg-key">Esc</span> <span class="uxg-key">Home</span></td><td>返回 · 地图回到四海湖畔</td></tr>
+          <tr><td><span class="uxg-key">+</span> <span class="uxg-key">-</span> <span class="uxg-key">方向键</span> <span class="uxg-key">空格</span></td><td>普通地图下缩放、平移、播放或暂停一天</td></tr>
+          <tr><td><span class="uxg-key">←</span> <span class="uxg-key">→</span> <span class="uxg-key">空格</span></td><td>巡游时换站、暂停或继续</td></tr>
+          <tr><td><span class="uxg-key">WASD</span> <span class="uxg-key">方向键</span> <span class="uxg-key">G</span></td><td>自由视角下移动、转头、锁定鼠标</td></tr>
           <tr><td><span class="uxg-key">[</span> <span class="uxg-key">]</span> <span class="uxg-key">,</span> <span class="uxg-key">.</span></td><td>旋转 15° · 俯仰 5°</td></tr>
           <tr><td><span class="uxg-key">0</span> <span class="uxg-key">Y</span> <span class="uxg-key">V</span> <span class="uxg-key">N</span> <span class="uxg-key">O</span> <span class="uxg-key">C</span></td><td>回正 · 地形 · 正俯视 · 北向上 · 环看 · 自由视角</td></tr>
         </tbody></table></div>
@@ -432,7 +497,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
           <tr><td><span class="uxg-key">Home</span> <span class="uxg-key">Esc</span></td><td>返回正面 · 关闭近看</td></tr>
         </tbody></table>
         <h3>小人漫游</h3><table class="uxg-keytable"><tbody>
-          <tr><td><span class="uxg-key">WASD</span></td><td>移动（普通地图也可用方向键）</td></tr>
+          <tr><td><span class="uxg-key">WASD</span> <span class="uxg-key">方向键</span></td><td>移动角色</td></tr>
           <tr><td><span class="uxg-key">Shift</span> <span class="uxg-key">E</span> <span class="uxg-key">F</span> <span class="uxg-key">X</span></td><td>跑步 · 挥手 · 跟随 · 停止自动步行</td></tr>
           <tr><td><span class="uxg-key">P</span> <span class="uxg-key">Esc</span></td><td>原地换装 · 退出漫游</td></tr>
         </tbody></table></div>
@@ -456,8 +521,12 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     if (document.body.classList.contains('walking')) { byId('quitWalk').click(); return; }
     if (typeof tourHandle !== 'undefined' && tourHandle) { try { stopTour(); } catch (e) {} }
     else if (typeof panel !== 'undefined' && panel) { try { toggle(); } catch (e) {} return; }
-    if (document.body.classList.contains('freeView')) { const fl = byId('freeLook'); if (fl && fl.getAttribute('aria-pressed') === 'true') fl.click(); }
-    try { if (typeof orbit !== 'undefined' && orbit && orbit.active) byId('orbitToggle').click(); } catch (e) {}
+    if (document.body.classList.contains('freeView') || (typeof freeCam !== 'undefined' && freeCam && freeCam.mode)) {
+      try { if (typeof closeFree === 'function') { closeFree(); return; } } catch (e) {}
+    }
+    if (typeof orbit !== 'undefined' && orbit && orbit.active) {
+      try { byId('orbitToggle').click(); return; } catch (e) {}
+    }
     byId('home').click();
   }
 
@@ -475,9 +544,8 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     settings.hidden = true;
     settings.setAttribute('aria-label', '显示设置');
     settings.innerHTML = `
-      <div class="ux-set-head"><div><span class="ux-kicker">显示设置</span><h2>按你的方式看校园</h2></div><button type="button" id="uxSettingsClose" class="ux-set-close">关闭</button></div>
-      <p class="ux-set-note">常用显示项在这里，其余浏览类设置在「校园导览」或「收藏与分享」。点击遮罩或按 Esc 关闭。</p>
-      <section class="ux-set"><h3>季节与天气</h3><div id="uxSetWeather"></div><p class="ux-set-note">切换四季、查看天气变化；数值即时生效。</p></section>
+      <div class="ux-set-head"><h2>显示设置</h2><button type="button" id="uxSettingsClose" class="ux-set-close">关闭</button></div>
+      <section class="ux-set"><h3>季节与天气</h3><div id="uxSetWeather"></div></section>
       <section class="ux-set"><h3>地图工具与视角</h3><div id="uxSetView"></div><p class="ux-set-note">旋转、地形与自由视角都在这里。</p></section>
       <section class="ux-set"><h3>时间与光影</h3><div id="uxSetPlay"></div><p class="ux-set-note">拖动时间条看一天的光影。</p></section>
       <section class="ux-set"><h3>更多</h3>
@@ -539,16 +607,30 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
 
   function uxOpenSettings() {
     if (!settings) return;
+    try { if (typeof panel !== 'undefined' && (panel === 'info' || panel === 'tour')) toggle(panel); } catch (e) {}
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && !(settings && settings.contains(ae))) uxSettingsOpener = ae;
     settings.hidden = false;
     scrim.hidden = false;
     document.body.classList.add('ux-settings-open');
+    try { byId('uxSettingsClose').focus({preventScroll: true}); } catch (e) {}
   }
   function uxCloseSettings() {
     if (!settings) return;
+    const wasOpen = !settings.hidden;
     settings.hidden = true;
     scrim.hidden = true;
     document.body.classList.remove('ux-settings-open');
-    try { if (typeof panel !== 'undefined' && panel) toggle(); } catch (e) {}
+    try { if (typeof panel !== 'undefined' && (panel === 'weatherChoices' || panel === 'lightPicker')) toggle(); } catch (e) {}
+    if (wasOpen) {
+      const op = uxSettingsOpener;
+      uxSettingsOpener = null;
+      if (op && op.focus && document.contains(op) && op.offsetParent !== null) { try { op.focus({preventScroll: true}); } catch (e) {} }
+      else {
+        const navBtn = document.querySelector('#uxNav [data-uxact="settings"]');
+        if (navBtn && navBtn.offsetParent !== null) { try { navBtn.focus({preventScroll: true}); } catch (e) {} }
+      }
+    }
   }
 
   /* ---------- welcome / onboarding ---------- */
@@ -639,7 +721,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
   }
 
   /* ---------- state strip ---------- */
+  let uxStateKey = null, uxStateMsg = null, uxStateActive = null;
   function uxSetActive(key) {
+    if (uxStateActive === key) return;
+    uxStateActive = key;
     document.querySelectorAll('.ux-navbtn').forEach(b => {
       const active = b.dataset.uxact === key;
       b.classList.toggle('ux-active', active);
@@ -650,9 +735,12 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     const ctx = byId('uxContext');
     const text = byId('uxContextText');
     if (!ctx || !text) return;
+    if (document.body.classList.contains('clean') && settings && !settings.hidden) uxCloseSettings();
+    if (settings && !settings.hidden && ((byId('info') && !byId('info').hidden) || (byId('tour') && !byId('tour').hidden))) uxCloseSettings();
     let key = 'browse', msg = '';
     const room = byId('modelRoom');
-    if (room && room.open) { key = 'browse'; msg = '建筑近看中 · 拖动看立面 · 按 Esc 返回'; }
+    if (settings && !settings.hidden) { key = 'settings'; }
+    else if (room && room.open) { key = 'browse'; msg = '建筑近看中 · 拖动看立面 · 按 Esc 返回'; }
     else if (document.body.classList.contains('walking')) { key = 'walk'; msg = '小人漫游中 · WASD 移动 · P 换装 · Esc 退出'; }
     else if (typeof tourHandle !== 'undefined' && tourHandle) {
       key = 'tour';
@@ -660,8 +748,11 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       msg = (tourHandle === 2 ? '四季漫游' : '校园导览') + (t ? ' · ' + t : '');
     } else if (byId('tour') && !byId('tour').hidden) {
       key = 'tour'; msg = '校园导览已打开 · 选一个地点开始';
-    } else if (document.body.classList.contains('freeView')) { key = 'browse'; msg = '自由视角中 · 按 0 返回地图'; }
+    } else if (byId('info') && !byId('info').hidden) { key = 'favorites'; }
+    else if (document.body.classList.contains('freeView')) { key = 'browse'; msg = '自由视角中 · 按 0 返回地图'; }
     else if (document.body.classList.contains('clean')) { msg = ''; }
+    if (key === uxStateKey && msg === uxStateMsg) return;
+    uxStateKey = key; uxStateMsg = msg;
     ctx.hidden = !msg;
     if (msg) text.textContent = '正在：' + msg;
     uxSetActive(key);
@@ -704,17 +795,20 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       e.stopImmediatePropagation();
       return;
     }
-    if (e.key === '?') { e.preventDefault(); e.stopImmediatePropagation(); uxOpenGuide(); }
+    if (e.key === '?') {
+      if (e.isComposing || e.keyCode === 229) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || (t.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+      e.preventDefault(); e.stopImmediatePropagation(); uxOpenGuide();
+    }
   }, true);
 
   window.addEventListener('load', () => setTimeout(uxAfterLoad, 150), {once: true});
   if (document.readyState === 'complete') setTimeout(uxAfterLoad, 150);
 
   function uxAfterLoad() {
-    let hasProfile = false;
-    try { hasProfile = !!localStorage.getItem('swust.qingyi.walk.v1'); } catch (e) {}
-    if (!hasSeen() && !hasProfile) uxBeginRoleOnboarding();
-    else if (!hasSeen()) markSeen();
+    // 首次打开、刷新或打开视角链接时只显示可操作地图；角色与欢迎页都由用户主动进入。
+    syncHostEmbed();
     uxSyncState();
     uxTick();
   }

@@ -2,7 +2,14 @@
 // 网格取自用户所给等高距 10 米的青义校区参考图，不能作为校方测绘、路线坡度或无障碍依据。
 const relief={on:false,lines:false,grid:null,unit:zPerMetre,cols:241,rows:321,base:470,cache:null};
 function reliefGrid(){
- if(relief.grid)return relief.grid;
+ if(!relief.grid){
+  const grid=districtGrid();
+  levelNorthDorms(grid);
+  relief.grid=grid
+ }
+ return relief.grid
+}
+function districtGrid(){
  const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
  const first=atob(reliefFirst),deltas=reliefSteps.replace(/\s/g,'');
  const {cols,rows}=relief,grid=new Float32Array(cols*rows);
@@ -16,7 +23,34 @@ function reliefGrid(){
   }
  }
  levelDistrict(grid,cols,rows);
- return relief.grid=grid
+ return grid
+}
+// 北苑沿山坡分栋落地。先在未整平的地形上为每栋取九个样点，保留楼间的自然高差。
+function levelNorthDorms(grid){
+ const {cols,rows}=relief,dx=W/(cols-1),dy=H/(rows-1);
+ const beds=northRows.map(([,,x,y,w,d])=>[x,y,w,d,.682]);
+ for(const [,x,y,w,d,r] of northUpperRows)beds.push([x,y,w,d,r]);
+ const apron=4,fade=17,changes=new Map();
+ for(const [x,y,w,d,r] of beds){
+  const p=project(x,y,r);
+  let level=0;
+  for(const u of [-w/3,0,w/3])for(const v of [-d/3,0,d/3])level+=sampleAltitude(grid,...p(u,v));
+  level/=9;
+  // 仅遍历楼外过渡带可触及的格点。两处坡脚相接时按权重混合，结果与楼栋顺序无关。
+  const radius=hypot(w,d)/2+apron+fade;
+  const i0=ceil((x-leftEdge-radius)/dx),i1=floor((x-leftEdge+radius)/dx);
+  const j0=ceil((y-radius*AXIS_Y)/dy),j1=floor((y+radius*AXIS_Y)/dy);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+   const [u,v]=localXY(leftEdge+i*dx,j*dy,x,y,r);
+   const distance=hypot(max(0,abs(u)-w/2),max(0,abs(v)-d/2));
+   if(distance>=apron+fade)continue;
+   const k=j*cols+i,t=slopeBlend(1-(distance-apron)/fade);
+   const q=changes.get(k)||{sum:0,weight:0,blend:0};
+   q.sum+=level*t*t;q.weight+=t*t;q.blend=max(q.blend,t);
+   changes.set(k,q)
+  }
+ }
+ for(const [k,q] of changes)grid[k]=lerp(grid[k],q.sum/q.weight,q.blend)
 }
 // 在高程格网内一次性整平跑道、草坪及相邻平台。缓坡过渡保留在场外，
 // 不让原 DEM 的树冠起伏把一块球场掰成几段坡地。
@@ -73,8 +107,9 @@ function diningGround(x,y,h){
  const level=diningLow+(diningHigh-diningLow)*slopeBlend((19-r)/9);
  return lerp(h,level,slopeBlend(1-apron/13))
 }
-function altitude(x,y){
- const g=reliefGrid(),w=relief.cols,h=relief.rows;
+function altitude(x,y){return sampleAltitude(reliefGrid(),x,y)}
+function sampleAltitude(g,x,y){
+ const w=relief.cols,h=relief.rows;
  const u=clamp((x-leftEdge)*(w-1)/W,0,w-1),v=clamp(y*(h-1)/H,0,h-1);
  const a=min(w-2,floor(u)),b=min(h-2,floor(v)),i=b*w+a,tx=u-a,ty=v-b;
  // 依照 WebGL 中同一条对角线做三角插值。人物脚底与路面使用完全相同的高程。

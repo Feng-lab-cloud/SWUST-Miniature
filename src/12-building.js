@@ -90,10 +90,13 @@ function inspectSite(a,b){
  if(i<0){closeBuilding();return}
  const [name]=sites[i],[type,note]=siteInfo(i),card=$('buildingCard'),mark=$('buildingMark');
  clearTimeout(toastTimer);$('toast').hidden=true;
- $('buildingName').textContent=name;$('buildingKind').textContent=type;$('buildingNote').textContent=note;
+ const north=name.startsWith('北苑');
+ const base=north?buildings.find(b=>b.badge===name&&b.volume)?.volume:null;
+ $('buildingName').textContent=siteTitle(i);$('buildingKind').textContent=type;
+ $('buildingNote').textContent=note+(base?' 模型楼基海拔约 '+round(altitude(base.x,base.y))+' 米。':'');
  $('walkFrom').textContent=i===1?'从湖岸出发':'从这里出发';
  const central=new Map([[4,[338,31,3.35]],[5,[43,51,2.5]],[29,[322,28,3.51]],[practiceIndex,[40,62,3.3]],[clinicStepsIndex,[32,34,3.7]]]);
- const angle=central.get(i);
+ const angle=central.get(i)??(north?[332,43,3.35]:null);
  $('showFront').hidden=!angle&&!studyPlaces.has(i);
  $('showFront').textContent=angle?'看地势':i===15||stairSite(i)?'看台阶':'看正面';
  $('showFront').onclick=()=>{

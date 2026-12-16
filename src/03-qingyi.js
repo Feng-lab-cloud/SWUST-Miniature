@@ -1,5 +1,6 @@
 // 按青义校界图估算，模型底面每单位约一米。先还原原画的纵轴压缩再量距。
 // 绘图、导航、航拍和近景都从同一组平面坐标及标高生成。
+// 校界反投影约 249.5 万平方单位，按参考图经纬度估算的 249 万平方米折算线性比例。
 const AXIS_Y=.578,AXIS_Z=Math.sqrt(1-AXIS_Y**2),metresPerUnit=.999;
 const planMetres=m=>m/metresPerUnit,zPerMetre=AXIS_Z/metresPerUnit;
 function groundDistance(dx,dy){return hypot(dx,dy/AXIS_Y)*metresPerUnit}

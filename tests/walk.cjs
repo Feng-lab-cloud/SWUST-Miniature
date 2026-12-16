@@ -1,4 +1,5 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[]
@@ -7,12 +8,12 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  page.setDefaultTimeout(13000)
  page.on('pageerror',e=>{if(errors.length<3)console.log(e.stack.slice(0,540));errors.push(e.message)})
  const label=process.argv[2]||'walk'
- const ev=(f,x)=>page.evaluate(f,x),wait=t=>page.waitForTimeout(t),btn=s=>page.locator(s).click()
+ const ev=(f,x)=>page.evaluate(f,x),wait=t=>page.waitForTimeout(t),btn=s=>ui.tap(page,s)
  const snap=async name=>{await wait(85);await page.screenshot({path:'work/tests/'+label+'-'+name+'.png'})}
  const ready=()=>page.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!transit&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
  await page.goto(pathToFileURL(process.argv[3]||'index.html').href)
  await ready();await snap('landing')
- await btn('#avatarLaunch');await snap('make')
+ await ui.nav(page,'walk');await snap('make')
  await page.fill('#nick','青团呀')
  await btn('[data-kind=hair][data-value="2"]');await btn('[data-kind=hairDye][data-value="1"]');await btn('[data-kind=addon][data-value="1"]');await btn('[data-kind=shirt][data-value="1"]')
  await btn('#tryWave');await snap('custom')
@@ -37,10 +38,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  assert(await ev(()=>hypot(roam.x-1235,roam.y-926)<1))
  await page.keyboard.press('e');await wait(260);await snap('wave')
  await btn('#chooseGoal');await btn('#bridgeMode');assert(await ev(()=>!bridgeOn&&canStep(roam.x,roam.y)&&roam.x===shoreStart[0]));await btn('#modeJump');await btn('#places button:nth-child(11)');await ready();await snap('gate')
- await btn('#timeIcon');await wait(180);await snap('night')
+ await ui.pick(page,'#timeIcon');await wait(180);await snap('night')
  await btn('#styleWalker');await btn('#shuffle');await btn('#cancelLook');assert(await ev(()=>myLook.nick==='青团呀'&&myLook.shirt===1))
  await btn('#quitWalk');await ready();assert(await ev(()=>!roam.active))
- await page.reload();await ready();await btn('#avatarLaunch')
+ await page.reload();await ready();await ui.nav(page,'walk')
  console.log('restored',await ev(()=>[myLook,storedPoint,$('spawn').value]))
  assert(await ev(()=>myLook.nick==='青团呀'&&$('spawn').value==='saved'))
  await btn('#beginWalk');await ready()

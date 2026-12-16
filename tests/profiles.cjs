@@ -27,7 +27,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await ready()
    assert.equal(await p.evaluate(()=>myLook.nick),file?'小杉':'小西')
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),modern),null)
-   await p.click('#avatarLaunch');await p.fill('#nick','湖小青')
+   await p.click('#uxNav [data-uxact="walk"]');await p.fill('#nick','湖小青')
    await p.click('[data-kind="hair"][data-value="3"]')
    await p.click('[data-kind="shirt"][data-value="2"]')
    await p.selectOption('#spawn','26');await p.click('#beginWalk');await ready()

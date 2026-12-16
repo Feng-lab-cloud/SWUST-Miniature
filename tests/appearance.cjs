@@ -1,5 +1,6 @@
 // 对照固定时刻的像素、模拟真实滑杆输入，并检查异步光照不会覆盖新的时刻。
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('node:assert/strict')
+const ui=require('./ui-nav.cjs')
 const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
@@ -69,7 +70,7 @@ const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
    if(window.live)watch.push([stamp,minutes,cur,!!seekingLight])
    if(window.live)requestAnimationFrame(track)
   };window.live=true;requestAnimationFrame(track)})
-  const b=await page.locator('#hour').boundingBox(),y=b.y+b.height*.5
+  const box=await ui.scrollTo(page,'#hour'),b={x:box.x-box.width/2,y:box.y-box.height/2,width:box.width,height:box.height},y=b.y+b.height*.5
   await page.mouse.move(b.x+b.width*.29,y);await page.mouse.down();await page.mouse.move(b.x+b.width*.85,y,{steps:100});await page.mouse.up()
   let last=await ev(()=>performance.now());await ready()
   const rec=await ev(last=>{
@@ -79,8 +80,8 @@ const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
    return {delay:Math.round(performance.now()-last),samples:watch.length,touched:v.length,scene:activeLayer.ticket,exact:waitForSun(),value:minutes,map:solarCache?.minute,lagMid:dif[Math.floor(dif.length/2)],lag95:dif[Math.floor(dif.length*.95)],frames:new Set(v.map(a=>a[2])).size,worker:!!lightThread,stats:lightStats}
   },last)
   console.log('real scrub',JSON.stringify(rec));assert(rec.exact&&rec.worker&&rec.samples>10&&rec.delay<2100)
-  await page.click('#play');await page.waitForTimeout(160);await page.click('#seasons button:nth-child(3)');await page.click('#weather');await page.click('#weatherChoices button:nth-child(2)')
-  await page.click('#clockBtn');await page.click('#momentList button:nth-child(4)');await ready()
+  await ui.tap(page,'#play');await page.waitForTimeout(160);await ui.tap(page,'#seasons button:nth-child(3)');await ui.tap(page,'#weather');await ui.tap(page,'#weatherChoices button:nth-child(2)')
+  await ui.tap(page,'#clockBtn');await ui.tap(page,'#momentList button:nth-child(4)');await ready()
   await page.waitForTimeout(450);assert(await ev(()=>waitForSun()&&!auto&&season===2&&weather===1&&minutes===phaseMinutes()[3]&&!lightFailed))
   const stats=await ev(()=>({light:lightStats,frames:layerCache.map(l=>l.fields?.size),n:layerCache.length}))
   console.log('rapid changes',stats)

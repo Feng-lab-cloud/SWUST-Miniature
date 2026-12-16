@@ -13,6 +13,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const visible=()=>ev(()=>!$('buildingCard').hidden&&!$('buildingMark').hidden)
    const ready=()=>page.waitForFunction(()=>!firstPaint&&!transit&&activeLayer&&!dirty&&!activeLayer.mini&&canDraw(activeLayer))
    const snap=k=>page.screenshot({path:'work/tests/pick-'+width+'-'+k+'.png'})
+   await page.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
    await page.goto(pathToFileURL('index.html').href);await ready()
    const test=await ev(()=>{
     const start=performance.now();indexBuildings();const took=performance.now()-start;
@@ -66,16 +67,16 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     }),'unavailable action or misplaced card '+name+' '+width)
     return i
    }
-   await page.waitForFunction(()=>!!overview);await tap('#brand')
+   await page.waitForFunction(()=>!!overview);await tap('#uxNav [data-uxact="tour"]')
    await tap('#kinds button:nth-child(3)');assert.equal(await page.locator('#places button:visible').count(),6)
-   await snap('dining');await tap('#kinds button:nth-child(4)');assert.equal(await page.locator('#places button:visible').count(),46)
+   await snap('dining');await tap('#kinds button:nth-child(4)');assert.equal(await page.locator('#places button:visible').count(),51)
    await page.fill('#placeQuery','西苑七号楼Ａ')
    assert.equal(await page.locator('#places button:visible').count(),1)
    assert(await ev(()=>$('placeHint').textContent.includes('龙山苑')))
    await page.fill('#placeQuery','东苑二十五');assert.equal(await page.locator('#places button:visible').count(),1)
    await snap('dorm');assert(await ev(()=>!$('startFound').hidden))
    await tap('#startFound');assert.equal(await page.locator('#spawn').inputValue(),String(test.sites.indexOf('东苑25号楼')))
-   await page.keyboard.press('Escape');await tap('#brand');await tap('#kinds button:first-child');assert.equal(await page.locator('#places button:visible').count(),100)
+   await page.keyboard.press('Escape');await tap('#uxNav [data-uxact="tour"]');await tap('#kinds button:first-child');assert.equal(await page.locator('#places button:visible').count(),105)
    assert(await ev(()=>$('tour').scrollWidth<=$('tour').clientWidth+1&&[...$('places').children].every(b=>b.scrollWidth<=b.clientWidth+1)))
    await tap('#tour [data-close]')
    await go('西9201实训车间');await snap('west')
@@ -91,7 +92,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    assert.equal(await page.locator('#places button:visible').count(),1);assert(await ev(()=>$('startFound').hidden))
    await tap('#tour [data-close]')
    const j=test.sites.indexOf('西区图书馆')
-   await tap('#minus');await tap('#minus');await ready()
+   await page.keyboard.press('-');await page.keyboard.press('-');await ready()
    const aim=await point(j)
    assert(await ev(([x,y])=>document.elementFromPoint(x,y)===view,aim),'target hidden '+width+' '+aim)
    await click(aim);await page.waitForFunction(()=>roam.moving&&roam.goalTitle==='西区图书馆')
@@ -106,8 +107,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     const [a,b]=await point(n),initial=await ev(()=>cam.zoom)
     await page.mouse.dblclick(a,b);await ready()
     assert(await ev(()=>cam.zoom)>initial&&!(await visible()))
-    await go('东8楼');await tap('#plus');assert(!await visible())
-    await tap('#brand');await tap('#walkTour');await tap('#routeBack')
+    await go('东8楼');await page.keyboard.press('=');assert(!await visible())
+    await tap('#uxNav [data-uxact="tour"]');await tap('#walkTour');await tap('#routeBack')
     assert(await ev(()=>tourHandle===1&&destination===48&&$('chapter').textContent.includes('49 / 49')))
     await tap('#routeNext');assert(await ev(()=>destination===0));await tap('#routeExit')
    }
