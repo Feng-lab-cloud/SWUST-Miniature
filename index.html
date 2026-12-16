@@ -15509,6 +15509,19 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
   .uxg-shortcutwrap{grid-template-columns:1fr}
   .uxg-foot{padding:5px 8px}.uxg-foot .uxg-where{display:none}
 }
+
+/* ---------- 显示设置：每个图标单独成行，并带一行中文说明 ---------- */
+#uxSettings #controls,#uxSettings #orbitPad,#uxSettings #utility,#uxSettings #tools,#uxSettings #dock{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;width:100%!important}
+#uxSettings #seasons,#uxSettings #weatherBox,#uxSettings #utility .box,#uxSettings #tools .box{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;width:100%!important}
+#uxSettings .ux-set-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:42px!important;padding:6px 11px!important;text-align:left!important}
+#uxSettings .ux-set-row[hidden]{display:none!important}
+#uxSettings .ux-set-row .ux-set-tip{margin-left:auto;flex:none;font-size:11.5px;line-height:1.3;font-weight:500;color:inherit;opacity:.7;white-space:nowrap}
+#uxSettings #dock #hour{width:100%!important;min-width:0!important}
+#uxSettings #orbitPad #orbitDial{flex:none}
+@media (max-width:820px){
+  #uxSettings #controls,#uxSettings #orbitPad,#uxSettings #utility,#uxSettings #tools,#uxSettings #dock{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+  #uxSettings #utility .box{flex-direction:column!important;width:100%!important}
+}
 `;
   const style = document.createElement('style');
   style.id = 'ux-opt-style';
@@ -15784,6 +15797,36 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     // Keep wheel scrolling inside the settings sheet from zooming the map.
     settings.addEventListener('wheel', e => e.stopPropagation(), {passive: true});
     settings.addEventListener('pointerdown', e => e.stopPropagation());
+    uxDecorateSettings();
+  }
+
+  /* ---------- settings rows: every icon gets its own row and a Chinese hint ---------- */
+  const UX_SET_TIPS = {
+    overview: '查看全校全景', tags: '显示或隐藏地名标注', sound: '打开或关闭环境音', about: '收藏与分享 · 操作说明',
+    motion: '暂停或继续场景动画', snap: '保存无界面截图', clean: '隐藏或恢复界面', plus: '放大画面', home: '回到四海湖畔', minus: '缩小画面',
+    play: '播放一天的光影', timeIcon: '白天与夜晚切换', clockBtn: '选择光影时段',
+    terrainToggle: '查看西高东低的地形 · Y', freeLook: '拖动画面看四周 · C', orbitToggle: '右键拖动或双指旋转',
+    freeCapture: '锁定鼠标，移动鼠标转头 · G', orbitLeft: '向左旋转 15° · [', orbitRight: '向右旋转 15° · ]',
+    orbitUp: '升高视点 · 俯看', orbitDown: '降低视点 · 看立面', orbitReset: '恢复原始方向与俯仰 · 0'
+  };
+  function uxDecorateSettings() {
+    const root = byId('uxSettings');
+    if (!root) return;
+    root.querySelectorAll('#controls button, #orbitPad button, #utility button, #tools button, #dock button').forEach(b => {
+      if (b.dataset.uxSetRow === '1') return;
+      b.dataset.uxSetRow = '1';
+      b.classList.add('ux-set-row');
+      let tip = UX_SET_TIPS[b.id] || b.title || b.getAttribute('aria-label') || '';
+      if (b.id === 'orbitReset') tip = '恢复原始方向与俯仰 · 0';
+      const txt = (b.textContent || '').trim();
+      if (!b.id && ['春', '夏', '秋', '冬'].includes(txt)) tip = '切换到' + txt + '季';
+      if (b.id === 'weather') tip = '点击切换天气';
+      if (!tip) return;
+      const span = document.createElement('span');
+      span.className = 'ux-set-tip';
+      span.textContent = tip;
+      b.appendChild(span);
+    });
   }
 
   function uxOpenSettings() {
