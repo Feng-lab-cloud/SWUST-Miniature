@@ -14,7 +14,12 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   const ev=(f,a)=>p.evaluate(f,a),ready=()=>p.waitForFunction(()=>!firstPaint&&!transit&&!busy&&!dirty&&activeLayer&&overview&&activeLayer.season===season&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
   const tap=s=>touch?p.tap(s):p.click(s),snap=k=>p.screenshot({path:'work/tests/lake-'+width+'-'+k+'.png'})
   await p.goto(pathToFileURL('index.html').href);await ready()
-  assert(await ev(()=>minutes===1031&&season===0&&cam.x===1194&&cam.y===866&&cam.zoom===1.235))
+  // 无视角码启动默认就是立体地形加全校斜视，本测试其余部分沿用旧平面机位。
+  const boot=await ev(()=>[minutes,season,cam.x,cam.y,cam.zoom,!!cam.overall,relief.on,orbit.active])
+  // 竖屏沿用 09-render.js 的 worldTop 偏移，cam.y 为 715 而非 723。
+  assert(boot[0]===1031&&boot[1]===0&&boot[5]&&boot[6]&&boot[7]&&boot[2]===1230&&boot[3]===(touch?715:723),JSON.stringify(boot))
+  await ev(()=>receiveView('#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0',true));await ready()
+  assert(await ev(()=>minutes===1031&&season===0&&cam.x===1194&&cam.y===866&&cam.zoom===1.235&&!cam.overall&&!relief.on))
   assert(await ev(rows=>sites.length===rows.length&&rows.every((row,i)=>{
    const [name,a,b,c]=sites[i],p=decodeView(row[6])
    return row[1]===name&&p.x===a&&p.y===b&&p.z===c&&row[2]===siteInfo(i)[0]

@@ -10,7 +10,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack.slice(0,330))})
    page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
    const ev=(f,a)=>page.evaluate(f,a)
-   const ready=()=>page.waitForFunction(()=>!transit&&activeLayer&&activeLayer.season===season&&!dirty&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
+   const ready=()=>page.waitForFunction(()=>!transit&&activeLayer&&activeLayer.season===season&&!dirty&&
+    (orbit.active?orbit.ready&&orbit.settled&&orbit.land?.season===season:cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
    const settle=async()=>{await ready();await page.waitForTimeout(450);await ready()}
    await page.goto(home+hash);await settle()
    return {page,ev,ready,settle}
@@ -33,12 +34,16 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   // 1. 全新浏览器环境（无欢迎标记、无角色存档）直接进入地图。
   const fresh=await open(),p=fresh.page,ev=fresh.ev
   await quiet(p)
-  const initial=await ev(()=>({welcome:localStorage.getItem('swust-ux-welcome-seen-v1'),profile:localStorage.getItem('swust.qingyi.walk.v1'),drawn:canDraw(activeLayer)}))
+  const initial=await ev(()=>({welcome:localStorage.getItem('swust-ux-welcome-seen-v1'),profile:localStorage.getItem('swust.qingyi.walk.v1'),overall:!!cam.overall,drawn:cam.overall?!!activeLayer.mini:canDraw(activeLayer)}))
   assert.equal(initial.welcome,null,'首次进入不应自动写入欢迎标记')
   assert.equal(initial.profile,null,'首次进入不应自动创建角色存档')
   assert.equal(initial.drawn,true,'地图图层应已绘制')
+  assert.equal(initial.overall,true,'无视角码首屏应为全校斜视，因此首帧用整校缩略图层')
   const z0=await ev(()=>cam.zoom)
-  await p.mouse.move(640,400);await p.mouse.wheel(0,-480);await p.waitForTimeout(450);await fresh.ready()
+  // 默认是全校斜视，缩放后仍可能停留在整校缩略图层，这里只断言镜头确实放大且画面已稳定。
+  await p.mouse.move(640,400);await p.mouse.wheel(0,-480)
+  await p.waitForFunction(z=>cam.zoom>z*1.4&&!transit&&!dirty,z0)
+  await p.waitForTimeout(300)
   const z1=await ev(()=>cam.zoom)
   assert.notEqual(z1,z0,'首次进入应能直接滚轮缩放地图')
 

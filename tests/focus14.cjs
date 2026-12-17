@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   for(const [width,height,dpr] of [[1366,800,1],[390,844,2],[740,360,2]]){
    const p=await browser.newPage({offline:true,viewport:{width,height},deviceScaleFactor:dpr,isMobile:dpr===2,hasTouch:dpr===2,reducedMotion:'reduce'})
    p.on('pageerror',e=>errors.push(e.message))
-   await p.goto(pathToFileURL('index.html').href)
+   await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
    await p.waitForFunction(()=>activeLayer&&overview&&!firstPaint&&!busy&&!transit&&!dirty)
    const measured=await p.evaluate(()=>{
     const start={...cam},prior=flight,oldPaint=redrawAt,oldBake=typicalBake

@@ -3,6 +3,8 @@ const ui=require('./ui-nav.cjs')
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[]
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
  try{
  const page=await browser.newPage({viewport:{width:1420,height:855},acceptDownloads:true})
  page.setDefaultTimeout(13000)
@@ -11,7 +13,7 @@ const ui=require('./ui-nav.cjs')
  const ev=(f,x)=>page.evaluate(f,x),wait=t=>page.waitForTimeout(t),btn=s=>ui.tap(page,s)
  const snap=async name=>{await wait(85);await page.screenshot({path:'work/tests/'+label+'-'+name+'.png'})}
  const ready=()=>page.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!transit&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
- await page.goto(pathToFileURL(process.argv[3]||'index.html').href)
+ await page.goto(pathToFileURL(process.argv[3]||'index.html').href+PLANAR)
  await ready();await snap('landing')
  await ui.nav(page,'walk');await snap('make')
  await page.fill('#nick','青团呀')

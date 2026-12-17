@@ -3,6 +3,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  let fail=[]
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
  try{
  const p=await browser.newPage({viewport:{width:1280,height:800},acceptDownloads:true,reducedMotion:'reduce'})
  p.setDefaultTimeout(19000)
@@ -10,7 +12,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  p.on('pageerror',e=>{fail.push(e.message);console.log(e.message.slice(0,120))})
  p.on('request',r=>{if(/^https?:/.test(r.url()))fail.push('network')})
  await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-  await p.goto(pathToFileURL(process.argv[2]||'index.html').href);await ready()
+  await p.goto(pathToFileURL(process.argv[2]||'index.html').href+PLANAR);await ready()
  await p.keyboard.press('p');await p.fill('#nick','小乙')
  await btn('[data-kind=cut][data-value="3"]');await btn('[data-kind=hair][data-value="3"]')
  await btn('#turnR');assert.equal(await ev(()=>studioAngle),1)

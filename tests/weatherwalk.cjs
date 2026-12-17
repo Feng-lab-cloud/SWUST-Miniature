@@ -2,6 +2,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[]
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
  try{
  const page=await browser.newPage({viewport:{width:1120,height:700},acceptDownloads:true,reducedMotion:'reduce'})
  const label=process.argv[2]||'weatherwalk'
@@ -11,7 +13,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  const snap=async name=>{await wait(60);await page.screenshot({path:'work/tests/'+label+'-'+name+'.png'})}
  const ready=()=>page.waitForFunction(()=>activeLayer&&!transit&&!activeLayer.mini&&activeLayer.season===season&&canDraw(activeLayer)&&layerReady(activeLayer,cameraPlan(cam.x,cam.y,cam.zoom)))
  if(process.argv.includes('fallback'))await page.addInitScript(()=>{window.Worker=undefined})
- await page.goto(pathToFileURL('index.html').href)
+ await page.goto(pathToFileURL('index.html').href+PLANAR)
  await ready();await page.keyboard.press('p');await page.fill('#nick','桃子');await btn('[data-kind=hair][data-value="4"]');await btn('[data-kind=shirt][data-value="4"]')
  await page.selectOption('#spawn','15');await btn('#beginWalk');await ready()
  const meta=await ev(()=>{clearTimeout(toastTimer);$('toast').hidden=true;return [navStats,!!activeLayer.soil,!!fallback]});console.log('meta',meta)

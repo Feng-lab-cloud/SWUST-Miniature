@@ -51,7 +51,8 @@ async function desktop(browser){
  await key('n');await ready()
  assert.ok(await ev(()=>Math.abs(orbit.yaw-317.3)<.5))
  await key('0');await ready()
- assert.ok(await ev(()=>!freeCam.mode&&!orbit.active&&!relief.on))
+ // 无视角码启动时默认就是立体地形的全校斜视，按 0 应回到这个进入前的视角。
+ assert.ok(await ev(()=>!freeCam.mode&&orbit.active&&relief.on&&cam.overall))
  await walk(box)
  const px=await ev(()=>playerPixelSize(1))
  await drag(751,410,-131,35,'right');await ready()
@@ -125,7 +126,7 @@ async function touch(browser){
  await input('Start',[held,[305,465]])
  for(let i=1;i<=8;i++)await input('Move',[held,[305-i*18,465-i*7]])
  await p.waitForFunction(s=>freeCam.mode===1&&roam.steps>s+1&&orbit.ready,initial[0])
- assert.ok(await ev(([,id,a])=>roam.active&&roam.follow&&roam.stickId===id&&roam.padY<-.5&&orbit.yaw-a>34&&freeCam.tilt<12,initial))
+ assert.ok(await ev(([,id,a])=>roam.active&&roam.follow&&roam.stickId===id&&roam.padY<-.5&&mapHeading(orbit.yaw-a)>34&&mapHeading(orbit.yaw-a)<180&&freeCam.tilt<12,initial))
  await shot('two-fingers')
  await input('End',[]);await ready()
  assert.ok(await ev(()=>!pointers.size&&roam.stickId===null&&roam.follow&&!roam.goal&&!roam.pointer))

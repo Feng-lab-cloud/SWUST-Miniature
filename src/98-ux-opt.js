@@ -41,7 +41,7 @@
       tasks:[
         {id:'g-seasonw', title:'四季与天气', desc:'在「季节与天气」里选一个季节，再点天气按钮，试试雨天或雪天。', keys:['设置'], go:'settings'},
         {id:'g-time', title:'时间与光影', desc:'拖动时间条看光影变化，点太阳或月亮切换昼夜。普通地图下按空格可播放或暂停一天。', keys:['空格']},
-        {id:'g-terrain', title:'地形与等高线', desc:'点「地形」或按 Y 查看起伏，再点一次显示 10 米等高线，第三次关闭地形。', keys:['Y']},
+        {id:'g-terrain', title:'地形与等高线', desc:'打开页面已是立体地形；点「立体地形」或按 Y 切到 10 米等高线，再按一次关闭地形起伏，再按一次恢复立体地形。', keys:['Y']},
         {id:'g-free', title:'自由视角', desc:'点「自由视角」或按 C，在环绕、第一人称和地图间切换。拖动画面看四周，按 0 返回地图。', keys:['C','0']},
         {id:'g-rotate', title:'旋转与俯仰', desc:'双指转动地图，或按住鼠标右键拖动。横向调整方位，纵向调整俯仰。', keys:['双指','右键拖动']},
         {id:'g-hide', title:'隐藏界面', desc:'点「隐藏界面」看完整画面，点左下角按钮恢复。电脑上按 H 切换。', keys:['H']},
@@ -524,9 +524,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     if (document.body.classList.contains('freeView') || (typeof freeCam !== 'undefined' && freeCam && freeCam.mode)) {
       try { if (typeof closeFree === 'function') { closeFree(); return; } } catch (e) {}
     }
-    if (typeof orbit !== 'undefined' && orbit && orbit.active) {
-      try { byId('orbitToggle').click(); return; } catch (e) {}
-    }
+    // 环看演示（O）正在转时，「地图」只停住转台，与 Esc 和罗盘旋钮同一语义。
+    if (typeof orbit !== 'undefined' && orbit && orbit.reel) { stopOrbitReel(); return; }
+    // 普通地图「回到校园」与 Home 同义：飞回四海湖畔，保留立体地形和当前朝向。
+    // 不再顺手点 #orbitToggle —— 普通状态下那等于误转罗盘 45°，会把默认朝向改掉。
     byId('home').click();
   }
 
@@ -581,7 +582,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     overview: '查看全校全景', tags: '显示或隐藏地名标注', sound: '打开或关闭环境音', about: '收藏与分享 · 操作说明',
     motion: '暂停或继续场景动画', snap: '保存无界面截图', clean: '隐藏或恢复界面', plus: '放大画面', home: '回到四海湖畔', minus: '缩小画面',
     play: '播放一天的光影', timeIcon: '白天与夜晚切换', clockBtn: '选择光影时段',
-    terrainToggle: '查看西高东低的地形 · Y', freeLook: '拖动画面看四周 · C', orbitToggle: '右键拖动或双指旋转',
+    terrainToggle: '立体地形与 10 米等高线 · Y', freeLook: '拖动画面看四周 · C', orbitToggle: '右键拖动或双指旋转',
     freeCapture: '锁定鼠标，移动鼠标转头 · G', orbitLeft: '向左旋转 15° · [', orbitRight: '向右旋转 15° · ]',
     orbitUp: '升高视点 · 俯看', orbitDown: '降低视点 · 看立面', orbitReset: '恢复原始方向与俯仰 · 0'
   };
@@ -592,7 +593,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       if (b.dataset.uxSetRow === '1') return;
       b.dataset.uxSetRow = '1';
       b.classList.add('ux-set-row');
-      let tip = UX_SET_TIPS[b.id] || b.title || b.getAttribute('aria-label') || '';
+      let tip = (b.id === 'terrainToggle' && typeof reliefTip === 'function') ? reliefTip() : (UX_SET_TIPS[b.id] || b.title || b.getAttribute('aria-label') || '');
       if (b.id === 'orbitReset') tip = '恢复原始方向与俯仰 · 0';
       const txt = (b.textContent || '').trim();
       if (!b.id && ['春', '夏', '秋', '冬'].includes(txt)) tip = '切换到' + txt + '季';

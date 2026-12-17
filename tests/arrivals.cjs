@@ -1,11 +1,13 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('node:assert/strict')
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 ;(async()=>{
  const b=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
   const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:1310,height:823}})
   const pageErrors=[];p.on('pageerror',e=>{console.log(e.message);pageErrors.push(e.message)})
   await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-  await p.goto(pathToFileURL('index.html').href)
+  await p.goto(pathToFileURL('index.html').href+PLANAR)
   await p.waitForFunction(()=>overview&&!dirty&&!busy&&activeLayer&&!firstPaint)
   const points=await p.evaluate(async()=>{
    const painted=new Map(),renderer=createDrawingWorker('workerEntry')

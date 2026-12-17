@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
  const page=await browser.newPage({viewport:{width:1110,height:730},reducedMotion:'reduce'})
  let errors=[]
  page.on('pageerror',e=>{if(errors.length<2)console.log(e.stack);errors.push(e.message)})
- await page.goto(pathToFileURL('index.html').href)
+ await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
  await page.waitForFunction(()=>activeLayer&&!activeLayer.mini&&overview)
  const result=await page.evaluate(()=>rides.filter(r=>r.bus).map(r=>{
   const {total,offset,sample,stages}=r.route,L=r.a.len

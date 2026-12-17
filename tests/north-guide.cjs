@@ -50,6 +50,11 @@ async function test(browser,width,height){
  try{
   await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
   await p.goto(url);await ready()
+  // 无视角码启动默认是立体地形加全校斜视；本用例其余步骤沿用旧平面流程，先回到平面机位。
+  const boot=await state()
+  assert.ok(boot.terrain&&boot.orbit&&boot.overall,JSON.stringify(boot))
+  await p.evaluate(()=>receiveView('#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0',true));await ready()
+  assert.ok(await p.evaluate(()=>!relief.on&&!orbit.active&&!cam.overall))
   const rows=await p.evaluate(()=>{
    if(typeof northUpperRows==='undefined')throw Error('页面缺少 northUpperRows，请先构建新版')
    createWalkMap()

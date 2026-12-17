@@ -27,6 +27,11 @@ function updateMapScale(){
  $('scaleLength').style.width=width+'px';$('scaleLength').textContent=metres+' 米';
  $('scaleHeight').hidden=!height;$('scaleHeight').textContent=height?'中心海拔约 '+height+' 米':''
 }
+// 地形按钮在「显示设置」里的一行动作说明：从默认的立体地形起算，三态各说下一步。
+function reliefTip(){
+ const on=relief.on;
+ return on?(relief.lines?'点按关闭地形起伏 · Y':'点按切到 10 米等高线 · Y'):'点按打开立体地形 · Y'
+}
 function updateRelief(){
  const on=relief.on,button=$('terrainToggle'),label=$('terrainLabel'),stat=$('terrainStat');
  const x=roam.active?roam.x:cam.x,y=roam.active?roam.y:cam.y;
@@ -42,6 +47,10 @@ function updateRelief(){
  button.setAttribute('aria-pressed',String(on));
  button.title=on?(roam.active?'小人脚下':'地图中心')+' · '+meter+' · '+(relief.lines?'等高距 10 米 · 点按关闭':'点按显示 10 米等高线')+' · Y':'查看西高东低的地形 · Y';
  button.setAttribute('aria-label',button.title);
+ // 「显示设置」里的说明行与按钮标题同源，随三态同步，避免同一控件两处说法矛盾。
+ const tip=reliefTip();
+ button.dataset.uxTip=tip;
+ const tipEl=button.querySelector('.ux-set-tip');if(tipEl)tipEl.textContent=tip;
  document.body.classList.toggle('relief',on);
  document.body.classList.toggle('contours',relief.lines)
 }
@@ -58,6 +67,15 @@ $('northOverview').onclick=()=>{
  else{setRelief(true);configureOrbit(350,43)}
  travel(855,313,zoom);view.focus({preventScroll:true})
 };
+// 全校斜视取景：北朝上、俯角 29°。首次按 Y 与无视角码启动共用，只设状态。
+function campusReliefView(){
+ cam.overall=true;cam.x=middleX;cam.y=723;
+ configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+}
+// 无视角码打开页面时的默认状态：立体地形加全校斜视，与首次按 Y 的结果一致。
+function defaultReliefView(){
+ setRelief(true,false);campusReliefView()
+}
 function nextRelief(){
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
@@ -68,10 +86,7 @@ function nextRelief(){
  if(!orbit.active&&!roam.active){
   if(insetFocus>=0&&sites[insetFocus][0].startsWith('北苑')){
    configureOrbit(332,43)
-  }else{
-   cam.overall=true;cam.x=middleX;cam.y=723;
-   configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
-  }
+  }else campusReliefView()
  }else if(!orbit.active)configureOrbit(0,defaultPitch);
  else viewport();
  if(freeCam.saved){freeCam.saved.relief=relief.on;freeCam.saved.lines=relief.lines}

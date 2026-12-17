@@ -6,7 +6,9 @@ const home=pathToFileURL('index.html').href
 const near=(n,m,eps=.001)=>assert.ok(Math.abs(n-m)<eps,n+' vs '+m)
 const delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const errors=[]
-async function open(browser,width,height,touch=false,hash='',fallback=false){
+// 本测试只校验轨道操作本身，统一从旧平面视角码进入，避免依赖默认立体地形。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
+async function open(browser,width,height,touch=false,hash=PLANAR,fallback=false){
  const context=await browser.newContext({offline:true,viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:touch?1.5:1,reducedMotion:'reduce'})
  const p=await context.newPage()
  if(fallback)await p.addInitScript(()=>{window.Worker=undefined})
@@ -22,9 +24,13 @@ async function open(browser,width,height,touch=false,hash='',fallback=false){
  return {p,context,ev,shot,state,settled,click:s=>p.click('#'+s)}
 }
 async function desktop(browser){
- const {p,ev,click,settled,shot,state,context}=await open(browser,1360,816)
+ const {p,ev,click,settled,shot,state,context}=await open(browser,1360,816,false,'')
  const orig=await ev(()=>encodeView())
- assert.ok(!orig.includes('&r='))
+ // 无视角码启动即为立体地形加全校斜视，随后回到平面机位做轨道操作断言。
+ assert.ok(await ev(()=>relief.on&&orbit.active&&cam.overall))
+ assert.ok(/&o=1&r=317\.31&p=29&g=1$/.test(orig),orig)
+ await ev(code=>receiveView(code,true),PLANAR);await settled()
+ assert.ok(await ev(()=>!relief.on&&!orbit.active&&!cam.overall))
  const drag=async(x,y,dx,dy,button='right')=>{
   await p.mouse.move(x,y);await p.mouse.down({button});await p.mouse.move(x+dx,y+dy,{steps:7});await p.mouse.up({button});await settled()
  }

@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),ui=re
  const page=await context.newPage(),name=process.argv[2]||'phone'
  page.on('pageerror',e=>{err.push(e.message);console.log(e.stack)})
  const wait=n=>page.waitForTimeout(n),ev=(f,a)=>page.evaluate(f,a),ready=()=>page.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!transit&&(scale<.94?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
- await page.goto(pathToFileURL('index.html').href)
+ await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
  await ready()
  console.log('touch initial',await ev(()=>[ambient,cam.zoom,cam.x,cam.y,scale]))
  let client=await context.newCDPSession(page)

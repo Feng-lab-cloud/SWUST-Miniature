@@ -12,8 +12,9 @@ async function verify(browser){
  const click=async id=>{await p.click('#'+id);await ready()}
  const shot=name=>p.screenshot({path:'work/tests/terrain16-'+name+'.png'})
  await p.goto(url);await ready()
- await ui.pick(p,'#terrainToggle');await ready()
+ // 无视角码打开页面即立体地形加全校斜视，不再需要先按一次 Y。
  assert.ok(await ev(()=>relief.on&&!relief.lines&&orbit.active&&cam.overall&&orbit.gpu&&!orbit.software))
+ assert.ok(await ev(()=>abs(orbit.pitch-29)<.001))
  const model=await ev(()=>{
   const g=reliefGrid(),h=buildHills()
   const values={west:altitude(645,563),east:altitude(1736,1180),sports:altitude(858,578),lake:altitude(1241,920)}

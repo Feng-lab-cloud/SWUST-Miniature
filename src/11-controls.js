@@ -558,7 +558,10 @@ window.onresize=()=>{if(transit)moveCamera(transit.start+transit.duration+1);res
 document.onvisibilitychange=()=>{lastPaint=performance.now();dirty=true};
 function start(){
  if(!hasViewport()){requestAnimationFrame(start);return}
- refreshTour();changeWeather(0);seasonUI();resize();if(location.hash)showLinkedScene(location.hash,true);initLandscape();rebuild();
+ refreshTour();changeWeather(0);seasonUI();resize();
+ // 无视角码时默认进入立体地形的全校斜视；任何显式视角码（含旧平面码、近看码）仍按码恢复。
+ if(location.hash)showLinkedScene(location.hash,true);else defaultReliefView();
+ initLandscape();rebuild();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ambient=false;setIcon('motion','play','继续场景动画')}
  requestAnimationFrame(frame)
 }

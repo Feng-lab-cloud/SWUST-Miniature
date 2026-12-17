@@ -21,7 +21,7 @@ const ui=require('./ui-nav.cjs')
      return draw.apply(this,[img,...args])
     }
    })
-   await p.goto(pathToFileURL(process.argv[2]||'index.html').href)
+   await p.goto(pathToFileURL(process.argv[2]||'index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
    const ready=()=>p.waitForFunction(()=>activeLayer&&!transit&&!dirty&&canDraw(activeLayer)&&!activeLayer.mini)
    await ready()
    await ui.nav(p,'walk')

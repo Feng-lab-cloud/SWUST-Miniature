@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const ready=()=>p.waitForFunction(()=>activeLayer&&overview&&!activeLayer.mini&&!firstPaint&&!busy&&!dirty&&!transit&&!seekingLight)
    const waitRoom=()=>p.waitForFunction(()=>room.open&&!roomFrame)
    const state=()=>ev(()=>[cam.x,cam.y,cam.zoom,season,weather,minutes,roam.active,myLook.nick])
-   await p.goto(pathToFileURL('index.html').href);await ready()
+   await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0');await ready()
    const before=await state()
    await tap('#brand');await tap('#exploreModels');await waitRoom();await snap('front')
    const rv=await ev(async()=>{

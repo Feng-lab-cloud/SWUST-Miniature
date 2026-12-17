@@ -11,7 +11,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),fs=re
  const assert=(x,msg)=>{if(!x){failures.push(msg);console.log('FAIL',msg)}}
  const snap=async(name)=>{await ready();await wait(100);await page.screenshot({path:'work/tests/'+(process.argv[2]||'qa')+'-'+name+'.png'})}
  const t=Date.now()
- await page.goto(pathToFileURL('index.html').href)
+ await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
  await ready()
  result.init=Date.now()-t
  result.baseline=await ev(()=>({mode:fallback,scale:scale,layer:activeLayer.q,actors:actors.length,vehicles:rides.length}))

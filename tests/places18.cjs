@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
    page.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.stack)})
    if(fallback)await page.addInitScript(()=>{window.OffscreenCanvas=undefined})
    await page.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-    await page.goto(pathToFileURL('index.html').href)
+    await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
    const waitForFinal=async()=>{await page.waitForTimeout(690);console.log('at fit',await ev(()=>[cam,scale,!!overview,activeLayer.mini,!!transit,dirty,season,activeLayer.season]));await settle()};const settle=()=>page.waitForFunction(()=>activeLayer&&!!overview&&overview.season===season&&activeLayer.season===season&&!transit&&!dirty&&(scale<.94?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
    await settle()
    console.log('fallback',fallback,'actual',await ev(()=>window.eval('fallback')))

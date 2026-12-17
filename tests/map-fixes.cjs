@@ -51,9 +51,15 @@ async function test(browser,width,height){
   await p.goto(url);await ready()
 
   // 1. 地形三态文案与 aria，非全校视角给出中心海拔
-  // 第一次按 Y 会切到全校取景，随后定位到东八舞池中心，验证两处同口径。
+  // 无视角码打开页面已是立体地形加全校取景；先退回关闭态，再验证第一次按 Y 的升起与后续三态。
   step='地形三态'
   await p.evaluate(()=>{if(panel)toggle();stopTour()});await ready()
+  const boot=await state()
+  assert.ok(boot.terrain&&!boot.lines&&boot.overall&&boot.orbit,JSON.stringify(boot))
+  await p.keyboard.press('y');await ready()
+  assert.ok((await state()).lines)
+  await p.keyboard.press('y');await ready()
+  assert.ok(!(await state()).terrain)
   await p.keyboard.press('y');await ready()
   assert.ok((await state()).terrain)
   await p.evaluate(()=>travel(1186,866.5,1.6));await ready()
@@ -253,7 +259,8 @@ async function test(browser,width,height){
     if(changed[id])assert.equal(s[id],s[id+'Title'],`${label}:${id} 说明应等于当前动作`)
     assert.equal(s[id+'Title'],want[id],`${label}:${id} 标题应等于当前动作`)
    }
-   assert.equal(s.terrain,'查看西高东低的地形 · Y',`${label}:地形说明被破坏 ${JSON.stringify(s)}`)
+   // 设置说明从默认的立体地形起算：此时再按 Y 是切等高线。
+   assert.equal(s.terrain,'点按切到 10 米等高线 · Y',`${label}:地形说明被破坏 ${JSON.stringify(s)}`)
    return s
   }
   const before=await tips()
@@ -262,7 +269,8 @@ async function test(browser,width,height){
   // 因此这里只要求非空且与标题同源，动作文案由切换后的 check 逐项核对。
   for(const id of ['play','motion','sound'])
    if(before[id]!==before[id+'Title'])assert.ok(before[id].length>2,`${id} 说明异常 ${JSON.stringify(before)}`)
-  assert.equal(before.terrain,'查看西高东低的地形 · Y')
+  // 首屏默认立体地形，说明行与按钮标题同源，不能退回「查看地形」的关闭态文案。
+  assert.equal(before.terrain,'点按切到 10 米等高线 · Y')
   // 逐个点击可见按钮：关闭场景动画本身会联动 playTime(false)，合并点击会让 play 的断言
   // 读到被联动改写后的状态，所以每一项单独点、单独核对动作与说明。
   await click('#play');await p.waitForTimeout(160)

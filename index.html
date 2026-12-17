@@ -1123,7 +1123,7 @@ body.contours #terrainStat{color:#feecbe}
 <p>选「四海湖心岛」时，漫游默认走到岸边的四海湖观景台。点小旗，开启「虚构栈桥」可体验上岛。实景资料未见这座桥，请勿据此导航。</p>
 <p>按 / 搜「北苑」，点「查看北苑 4 至 8 栋地形」。右下角标尺表示画面横向的水平距离。北苑 4 至 8 号楼按校图楼群暂定位置，不能用于实地导航。<a href="https://ggzyjy.sc.gov.cn/jyxx/002003/002003002/20240904/cffe37de-7b37-4683-993d-3797f672be2c.html" target="_blank" rel="noopener noreferrer">四川省公共资源交易信息网公示</a>列有北苑 4、5、7 号楼，6、8 号楼的编号仍待核实。</p>
 <p>P 设置小人。身高默认与出发时的路人相近，缩放时固定。换装面板底部可切换为随路人等比例缩放。漫游时用 WASD、方向键或摇杆移动，Shift 跑步，E 挥手，F 跟随，X 停止步行。点空地自动绕路，点旗帜可搜索 105 个地点，也可以直接点楼体走到楼外。Esc 停止自动步行，再按退出。浏览器会尝试保存造型和上次停留处。多个页面同时打开时，若提示存档已在其他页面更新，请在最新页面继续漫游。</p>
-<p>在「显示设置」中点「地形」或按 Y 查看西高东低的校园。再按一次显示 10 米等高线，第三次关闭地形。地图中心的海拔按当地地面估算，包含台阶和下沉广场的高差。漫游时，地形按钮显示小人脚下的海拔。模型对水面、操场和楼基做了局部调整，不能用作测量依据。</p>
+<p>打开页面时已经是立体地形和全校斜视。在「显示设置」中点「立体地形」或按 Y 切到 10 米等高线，再按一次关闭地形起伏，再按一次恢复立体地形；关闭后随时可以再按 Y 打开。按 0 或「回正」会退回平面的普通地图，那是普通地图视角的操作；在立体地形里点「地图」只回到四海湖畔，地形与朝向都保留。地图中心的海拔按当地地面估算，包含台阶和下沉广场的高差。漫游时，地形按钮显示小人脚下的海拔。模型对水面、操场和楼基做了局部调整，不能用作测量依据。</p>
 <p>点「自由视角」或按 C 切换环绕、第一人称和地图。拖动画面看四周、抬头或低头，滚轮或双指调整远近。WASD 移动，方向键转头。按 G 可锁定鼠标，Esc 释放。小人漫游时也能按右键拖动，手机左手摇杆、右手滑动。按 0 返回地图。</p>
 <p>在「显示设置」中切换立体视角。按住右键或 Shift 拖动，横向旋转，纵向调整俯仰。手机双指旋转或拖动罗盘。按 [ 和 ] 转向，逗号和句号调俯仰，按 0 回正。按 V 切换正俯视和斜视，按 N 让北方朝上。点建筑卡片的「环看」绕该地点一周，或按 O 绕当前画面转一圈。拖动、缩放或点「停止」随时接手。收藏视角时一起保存方位和俯角。</p>
 <p>点放大镜或按 / 搜地点。可以输入楼号、用途或旧称，如「东苑二十五」「西苑7A」「二食堂」。轻点楼体查看简介或从楼外出发。全校鸟瞰时，点地图看近景。拖动平移，滚轮或双指缩放，双击放大。</p>
@@ -8233,7 +8233,10 @@ window.onresize=()=>{if(transit)moveCamera(transit.start+transit.duration+1);res
 document.onvisibilitychange=()=>{lastPaint=performance.now();dirty=true};
 function start(){
  if(!hasViewport()){requestAnimationFrame(start);return}
- refreshTour();changeWeather(0);seasonUI();resize();if(location.hash)showLinkedScene(location.hash,true);initLandscape();rebuild();
+ refreshTour();changeWeather(0);seasonUI();resize();
+ // 无视角码时默认进入立体地形的全校斜视；任何显式视角码（含旧平面码、近看码）仍按码恢复。
+ if(location.hash)showLinkedScene(location.hash,true);else defaultReliefView();
+ initLandscape();rebuild();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ambient=false;setIcon('motion','play','继续场景动画')}
  requestAnimationFrame(frame)
 }
@@ -15507,6 +15510,11 @@ function updateMapScale(){
  $('scaleLength').style.width=width+'px';$('scaleLength').textContent=metres+' 米';
  $('scaleHeight').hidden=!height;$('scaleHeight').textContent=height?'中心海拔约 '+height+' 米':''
 }
+// 地形按钮在「显示设置」里的一行动作说明：从默认的立体地形起算，三态各说下一步。
+function reliefTip(){
+ const on=relief.on;
+ return on?(relief.lines?'点按关闭地形起伏 · Y':'点按切到 10 米等高线 · Y'):'点按打开立体地形 · Y'
+}
 function updateRelief(){
  const on=relief.on,button=$('terrainToggle'),label=$('terrainLabel'),stat=$('terrainStat');
  const x=roam.active?roam.x:cam.x,y=roam.active?roam.y:cam.y;
@@ -15522,6 +15530,10 @@ function updateRelief(){
  button.setAttribute('aria-pressed',String(on));
  button.title=on?(roam.active?'小人脚下':'地图中心')+' · '+meter+' · '+(relief.lines?'等高距 10 米 · 点按关闭':'点按显示 10 米等高线')+' · Y':'查看西高东低的地形 · Y';
  button.setAttribute('aria-label',button.title);
+ // 「显示设置」里的说明行与按钮标题同源，随三态同步，避免同一控件两处说法矛盾。
+ const tip=reliefTip();
+ button.dataset.uxTip=tip;
+ const tipEl=button.querySelector('.ux-set-tip');if(tipEl)tipEl.textContent=tip;
  document.body.classList.toggle('relief',on);
  document.body.classList.toggle('contours',relief.lines)
 }
@@ -15538,6 +15550,15 @@ $('northOverview').onclick=()=>{
  else{setRelief(true);configureOrbit(350,43)}
  travel(855,313,zoom);view.focus({preventScroll:true})
 };
+// 全校斜视取景：北朝上、俯角 29°。首次按 Y 与无视角码启动共用，只设状态。
+function campusReliefView(){
+ cam.overall=true;cam.x=middleX;cam.y=723;
+ configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
+}
+// 无视角码打开页面时的默认状态：立体地形加全校斜视，与首次按 Y 的结果一致。
+function defaultReliefView(){
+ setRelief(true,false);campusReliefView()
+}
 function nextRelief(){
  if(room.open||closet.open||pointers.size||orbit.drag||firstPaint)return;
  if(orbit.software){toast('需要启用 WebGL 2 才能查看立体地形');return}
@@ -15548,10 +15569,7 @@ function nextRelief(){
  if(!orbit.active&&!roam.active){
   if(insetFocus>=0&&sites[insetFocus][0].startsWith('北苑')){
    configureOrbit(332,43)
-  }else{
-   cam.overall=true;cam.x=middleX;cam.y=723;
-   configureOrbit(mapHeading(atan2(-.678,.735)*180/PI),29)
-  }
+  }else campusReliefView()
  }else if(!orbit.active)configureOrbit(0,defaultPitch);
  else viewport();
  if(freeCam.saved){freeCam.saved.relief=relief.on;freeCam.saved.lines=relief.lines}
@@ -15722,7 +15740,7 @@ const bodyFaces=[
       tasks:[
         {id:'g-seasonw', title:'四季与天气', desc:'在「季节与天气」里选一个季节，再点天气按钮，试试雨天或雪天。', keys:['设置'], go:'settings'},
         {id:'g-time', title:'时间与光影', desc:'拖动时间条看光影变化，点太阳或月亮切换昼夜。普通地图下按空格可播放或暂停一天。', keys:['空格']},
-        {id:'g-terrain', title:'地形与等高线', desc:'点「地形」或按 Y 查看起伏，再点一次显示 10 米等高线，第三次关闭地形。', keys:['Y']},
+        {id:'g-terrain', title:'地形与等高线', desc:'打开页面已是立体地形；点「立体地形」或按 Y 切到 10 米等高线，再按一次关闭地形起伏，再按一次恢复立体地形。', keys:['Y']},
         {id:'g-free', title:'自由视角', desc:'点「自由视角」或按 C，在环绕、第一人称和地图间切换。拖动画面看四周，按 0 返回地图。', keys:['C','0']},
         {id:'g-rotate', title:'旋转与俯仰', desc:'双指转动地图，或按住鼠标右键拖动。横向调整方位，纵向调整俯仰。', keys:['双指','右键拖动']},
         {id:'g-hide', title:'隐藏界面', desc:'点「隐藏界面」看完整画面，点左下角按钮恢复。电脑上按 H 切换。', keys:['H']},
@@ -16205,9 +16223,10 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     if (document.body.classList.contains('freeView') || (typeof freeCam !== 'undefined' && freeCam && freeCam.mode)) {
       try { if (typeof closeFree === 'function') { closeFree(); return; } } catch (e) {}
     }
-    if (typeof orbit !== 'undefined' && orbit && orbit.active) {
-      try { byId('orbitToggle').click(); return; } catch (e) {}
-    }
+    // 环看演示（O）正在转时，「地图」只停住转台，与 Esc 和罗盘旋钮同一语义。
+    if (typeof orbit !== 'undefined' && orbit && orbit.reel) { stopOrbitReel(); return; }
+    // 普通地图「回到校园」与 Home 同义：飞回四海湖畔，保留立体地形和当前朝向。
+    // 不再顺手点 #orbitToggle —— 普通状态下那等于误转罗盘 45°，会把默认朝向改掉。
     byId('home').click();
   }
 
@@ -16262,7 +16281,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
     overview: '查看全校全景', tags: '显示或隐藏地名标注', sound: '打开或关闭环境音', about: '收藏与分享 · 操作说明',
     motion: '暂停或继续场景动画', snap: '保存无界面截图', clean: '隐藏或恢复界面', plus: '放大画面', home: '回到四海湖畔', minus: '缩小画面',
     play: '播放一天的光影', timeIcon: '白天与夜晚切换', clockBtn: '选择光影时段',
-    terrainToggle: '查看西高东低的地形 · Y', freeLook: '拖动画面看四周 · C', orbitToggle: '右键拖动或双指旋转',
+    terrainToggle: '立体地形与 10 米等高线 · Y', freeLook: '拖动画面看四周 · C', orbitToggle: '右键拖动或双指旋转',
     freeCapture: '锁定鼠标，移动鼠标转头 · G', orbitLeft: '向左旋转 15° · [', orbitRight: '向右旋转 15° · ]',
     orbitUp: '升高视点 · 俯看', orbitDown: '降低视点 · 看立面', orbitReset: '恢复原始方向与俯仰 · 0'
   };
@@ -16273,7 +16292,7 @@ body.ux-opt>#controls,body.ux-opt>#orbitPad,body.ux-opt>#utility,body.ux-opt>#to
       if (b.dataset.uxSetRow === '1') return;
       b.dataset.uxSetRow = '1';
       b.classList.add('ux-set-row');
-      let tip = UX_SET_TIPS[b.id] || b.title || b.getAttribute('aria-label') || '';
+      let tip = (b.id === 'terrainToggle' && typeof reliefTip === 'function') ? reliefTip() : (UX_SET_TIPS[b.id] || b.title || b.getAttribute('aria-label') || '');
       if (b.id === 'orbitReset') tip = '恢复原始方向与俯仰 · 0';
       const txt = (b.textContent || '').trim();
       if (!b.id && ['春', '夏', '秋', '冬'].includes(txt)) tip = '切换到' + txt + '季';

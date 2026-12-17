@@ -1,10 +1,12 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 ;(async()=>{
  let browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
  let page=await browser.newPage({viewport:{width:1120,height:726},reducedMotion:'reduce'})
  const errors=[];page.on('pageerror',e=>{if(!errors.length)console.error(e.message);errors.push(e.message)})
- await page.goto(pathToFileURL('index.html').href)
+ await page.goto(pathToFileURL('index.html').href+PLANAR)
  await page.waitForFunction(()=>activeLayer&&!activeLayer.mini)
  let z=await page.evaluate(full=>{
   createWalkMap();

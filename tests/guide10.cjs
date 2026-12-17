@@ -14,7 +14,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const ready=()=>page.waitForFunction(()=>!firstPaint&&!transit&&activeLayer&&!dirty&&!activeLayer.mini&&canDraw(activeLayer))
    const snap=k=>page.screenshot({path:'work/tests/pick-'+width+'-'+k+'.png'})
    await page.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-   await page.goto(pathToFileURL('index.html').href);await ready()
+   await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0');await ready()
    const test=await ev(()=>{
     const start=performance.now();indexBuildings();const took=performance.now()-start;
     const points=[],missing=[],mismatch=[],collide=[],badAlias=[];

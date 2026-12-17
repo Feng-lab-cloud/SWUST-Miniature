@@ -1,6 +1,6 @@
 // 对照平面图时上下方向应与指北一致，旋转地图后点「看近景」必须保留目标。
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),ui=require('./ui-nav.cjs')
-const home=require('node:url').pathToFileURL('index.html').href
+const home=require('node:url').pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 const errors=[]
 async function run(browser,mobile){
  const viewport=mobile?{width:390,height:844}:{width:1290,height:780}

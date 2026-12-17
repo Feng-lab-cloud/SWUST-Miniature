@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const ready=()=>page.waitForFunction(()=>!busy&&activeLayer&&!transit&&!dirty&&overview&&layerReady(activeLayer,cameraPlan(cam.x,cam.y,cam.zoom)))
    const tap=sel=>page.locator(sel).click(),query=q=>page.fill('#placeQuery',q)
    await page.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-    await page.goto(pathToFileURL('index.html').href);await ready()
+    await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0');await ready()
    const survey=await page.evaluate(()=>{
     createWalkMap()
     return sites.slice(26,30).map(([name,x,y,z,u,v],j)=>{

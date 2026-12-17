@@ -10,7 +10,7 @@ const ui=require('./ui-nav.cjs')
   p.on('pageerror',e=>{if(!fail.length)console.log(e.stack.slice(0,350));fail.push(e.message)})
   p.setDefaultTimeout(36000)
   const ev=(fn,args)=>p.evaluate(fn,args),click=async s=>mobile?p.tap(s):p.click(s),ready=()=>p.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!dirty&&!transit&&(cam.overall?activeLayer.mini:canDraw(activeLayer)&&!activeLayer.mini))
-  await p.goto(pathToFileURL('index.html').href);await ready()
+  await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0');await ready()
   await ev(()=>{ambient=false;simTime=4.2;dirty=true});await ready()
   const metrics=await ev(()=>{
    let z=[]

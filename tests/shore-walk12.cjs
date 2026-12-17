@@ -7,7 +7,7 @@ const ui=require('./ui-nav.cjs')
   const p=await b.newPage({offline:true,viewport:{width:1328,height:789},reducedMotion:'reduce'}),errors=[]
   p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
-  await p.goto(pathToFileURL('index.html').href)
+  await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
   await p.waitForFunction(()=>activeLayer&&!activeLayer.mini&&overview)
   await ui.nav(p,'walk');await p.selectOption('#spawn','22');await ui.tap(p,'#beginWalk')
   const ready=()=>p.waitForFunction(()=>roam.active&&!busy&&!dirty&&activeLayer&&!transit&&!activeLayer.mini&&canDraw(activeLayer)&&!seekingLight)

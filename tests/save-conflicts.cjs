@@ -7,6 +7,8 @@ const fs = require('node:fs'), path = require('node:path'), os = require('node:o
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const SITE = 'https://campus.test/';
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 
 function buildInline() {
   const js = fs.readdirSync(SRC).filter(n => n.endsWith('.js')).sort()
@@ -124,7 +126,7 @@ async function openViaNav(p) {
 }
 
 async function suite(browser, htmlPath, round) {
-  const url = pathToFileURL(htmlPath).href;
+  const url = pathToFileURL(htmlPath).href + PLANAR;
   const done = [];
 
   // 1) 迟到的读只填草稿：不挡地图，也不抹掉开始前已指定的楼号。
@@ -242,12 +244,12 @@ async function suite(browser, htmlPath, round) {
       return r.abort();
     });
     const p1 = await ctx.newPage(); const errs = collectErrors(p1);
-    await p1.goto(SITE + 'new'); await waitLoaded(p1);
+    await p1.goto(SITE + 'new' + PLANAR); await waitLoaded(p1);
     await openViaNav(p1); await p1.fill('#nick', '甲'); await p1.click('[data-kind="hair"][data-value="3"]');
     await p1.selectOption('#spawn', '26'); await p1.click('#beginWalk');
     await p1.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '甲');
     const p2 = await ctx.newPage(); const errs2 = collectErrors(p2);
-    await p2.goto(SITE + 'new'); await waitLoaded(p2);
+    await p2.goto(SITE + 'new' + PLANAR); await waitLoaded(p2);
     assert.equal(await p2.evaluate(() => myLook.nick), '甲');
     await openViaNav(p2); await p2.fill('#nick', '乙'); await p2.click('[data-kind="shirt"][data-value="2"]');
     await p2.selectOption('#spawn', '27'); await p2.click('#beginWalk');
@@ -343,11 +345,11 @@ async function suite(browser, htmlPath, round) {
       return r.abort();
     });
     const a = await ctx.newPage(); const errs = collectErrors(a);
-    await a.goto(SITE + 'new'); await waitLoaded(a);
+    await a.goto(SITE + 'new' + PLANAR); await waitLoaded(a);
     await openViaNav(a); await a.fill('#nick', '甲'); await a.selectOption('#spawn', '26'); await a.click('#beginWalk');
     await a.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '甲');
     const b = await ctx.newPage(); const errs2 = collectErrors(b);
-    await b.goto(SITE + 'new'); await waitLoaded(b);
+    await b.goto(SITE + 'new' + PLANAR); await waitLoaded(b);
     await openViaNav(b); await b.fill('#nick', '乙'); await b.selectOption('#spawn', '27'); await b.click('#beginWalk');
     await b.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '乙');
     const rawB = JSON.parse(await b.evaluate(() => localStorage.getItem('swust.qingyi.walk.v1')));
@@ -401,14 +403,14 @@ async function suite(browser, htmlPath, round) {
       return r.abort();
     });
     const a = await ctx.newPage(); const errs = collectErrors(a);
-    await a.goto(SITE + 'new'); await waitLoaded(a);
+    await a.goto(SITE + 'new' + PLANAR); await waitLoaded(a);
     await openViaNav(a); await a.fill('#nick', '甲'); await a.selectOption('#spawn', '26'); await a.click('#beginWalk');
     await a.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '甲');
     assert.equal(await a.evaluate(() => roam.active), true);
     const oldPoint = await a.evaluate(() => [short(roam.x), short(roam.y)]);
 
     const b = await ctx.newPage(); const errs2 = collectErrors(b);
-    await b.goto(SITE + 'new'); await waitLoaded(b);
+    await b.goto(SITE + 'new' + PLANAR); await waitLoaded(b);
     await openViaNav(b); await b.fill('#nick', '乙'); await b.selectOption('#spawn', '27'); await b.click('#beginWalk');
     await b.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '乙');
     const rawB = JSON.parse(await b.evaluate(() => localStorage.getItem('swust.qingyi.walk.v1')));
@@ -529,11 +531,11 @@ async function suite(browser, htmlPath, round) {
       return r.abort();
     });
     const a = await ctx.newPage(); const errs = collectErrors(a);
-    await a.goto(SITE + 'new'); await waitLoaded(a);
+    await a.goto(SITE + 'new' + PLANAR); await waitLoaded(a);
     await openViaNav(a); await a.fill('#nick', '甲'); await a.selectOption('#spawn', '26'); await a.click('#beginWalk');
     await a.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '甲');
     const b = await ctx.newPage(); const errs2 = collectErrors(b);
-    await b.goto(SITE + 'new'); await waitLoaded(b);
+    await b.goto(SITE + 'new' + PLANAR); await waitLoaded(b);
     await openViaNav(b); await b.fill('#nick', '乙'); await b.selectOption('#spawn', '27'); await b.click('#beginWalk');
     await b.waitForFunction(() => JSON.parse(localStorage.getItem('swust.qingyi.walk.v1')).look.nick === '乙');
     const rawB = await b.evaluate(() => localStorage.getItem('swust.qingyi.walk.v1'));
@@ -566,10 +568,10 @@ async function suite(browser, htmlPath, round) {
     // 这样“没有独占段”时乙一定读到旧版本并覆盖，而不是等甲落定后才来。
     const st = await addSharedHost(ctx, {cloud: CLOUD, setDelayAt: 1, setDelayMs: 2500});
     const a = await ctx.newPage(); const errsA = collectErrors(a);
-    await a.goto(SITE + 'new'); await waitLoaded(a);
+    await a.goto(SITE + 'new' + PLANAR); await waitLoaded(a);
     assert.equal(await a.evaluate(() => navigator.locks ? 'yes' : 'no'), 'yes', 'Web Locks must exist for this case');
     const b = await ctx.newPage(); const errsB = collectErrors(b);
-    await b.goto(SITE + 'new'); await waitLoaded(b);
+    await b.goto(SITE + 'new' + PLANAR); await waitLoaded(b);
     await openViaNav(a); await a.fill('#nick', '甲');
     await openViaNav(b); await b.fill('#nick', '乙');
     await a.click('#beginWalk');
@@ -612,11 +614,11 @@ async function suite(browser, htmlPath, round) {
     await ctx.addInitScript(() => { try { Object.defineProperty(navigator, 'locks', {value: undefined, configurable: true}); } catch (e) {} });
     const st = await addSharedHost(ctx, {cloud: CLOUD, setDelayAt: 1, setDelayMs: 500});
     const a = await ctx.newPage(); const errsA = collectErrors(a);
-    await a.goto(SITE + 'new'); await waitLoaded(a);
+    await a.goto(SITE + 'new' + PLANAR); await waitLoaded(a);
     assert.equal(await a.evaluate(() => navigator.locks ? 'yes' : 'no'), 'no', 'locks must be unavailable here');
     // 乙页必须在甲写回之前读到旧版本，否则它只是“读到新版本再改”，谈不上冲突。
     const b = await ctx.newPage(); const errsB = collectErrors(b);
-    await b.goto(SITE + 'new'); await waitLoaded(b);
+    await b.goto(SITE + 'new' + PLANAR); await waitLoaded(b);
     assert.equal(await b.evaluate(() => loadRev), 1, 'loser starts from the old revision');
     await openViaNav(a); await a.fill('#nick', '甲'); await a.click('#beginWalk');
     await waitHost(a, s => !!s.cloud && s.cloud.rev === 2);

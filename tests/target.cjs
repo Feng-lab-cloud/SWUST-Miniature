@@ -7,7 +7,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
    let page=await browser.newPage({viewport:mobile?{width:375,height:810}:{width:1340,height:817},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'})
    let ev=(fn,a)=>page.evaluate(fn,a),tap=(x,y)=>mobile?page.touchscreen.tap(x,y):page.mouse.click(x,y)
    page.on('pageerror',e=>{if(errors.length<2)console.log(e.stack);errors.push(e.message)})
-   await page.goto(pathToFileURL(process.argv[2]||'index.html').href)
+   await page.goto(pathToFileURL(process.argv[2]||'index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
    const ready=()=>page.waitForFunction(()=>!dirty&&!transit&&activeLayer?.season===season&&(cam.overall?activeLayer.mini:!activeLayer.mini&&canDraw(activeLayer)))
    await ready()
    for(let pt of [[481,719],[347,907],[1185,854],[1609,958],[1226,335]]){

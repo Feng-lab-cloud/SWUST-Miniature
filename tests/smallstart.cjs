@@ -13,11 +13,11 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
   const f=p.frames().at(-1)
   // 以渲染状态判断首帧完成，单独记录首屏用时，慢机器和多个画布并行时也能定位超时。
   const since=Date.now()
-  await f.waitForFunction(()=>view.width===1050&&view.height===700&&activeLayer&&!firstPaint&&canDraw(activeLayer)&&$('loading').hidden,null,{timeout:8500})
+  await f.waitForFunction(()=>view.width===1050&&view.height===700&&activeLayer&&!firstPaint&&(cam.overall?activeLayer.mini:canDraw(activeLayer))&&$('loading').hidden,null,{timeout:8500})
   const elapsed=Date.now()-since
-  const health=await f.evaluate(()=>[view.width,view.height,baseScale,cam.zoom,!!activeLayer,!!activeLayer?.mini,firstPaint,scale,!!painter])
+  const health=await f.evaluate(()=>[view.width,view.height,baseScale,cam.zoom,!!activeLayer,!!activeLayer?.mini,firstPaint,scale,!!painter,!!cam.overall])
   console.log([w,h].join('x'),JSON.stringify(health),elapsed+'ms')
-  if(health[0]!==1050||health[1]!==700||!health[4]||health[5]||health[6]||!(health[7]>0))issues.push([w,h,health])
+  if(health[0]!==1050||health[1]!==700||!health[4]||health[5]!==health[9]||health[6]||!(health[7]>0))issues.push([w,h,health])
  }
  console.log('issues',issues.length,'errors',errors.length)
  assert(!issues.length&&!errors.length)

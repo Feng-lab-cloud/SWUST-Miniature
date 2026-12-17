@@ -2,6 +2,8 @@
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),fs=require('node:fs'),assert=require('node:assert/strict')
 const ui=require('./ui-nav.cjs')
 const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  let errors=[]
@@ -22,7 +24,7 @@ const dir='work/bench/';fs.mkdirSync(dir,{recursive:true})
   const cast=/function collectSunGeometry\([^]*?\n\}/
   assert(cast.test(previous)&&cast.test(current))
   // 共用落点周围的绿化净空，避免把落点调树造成的像素差误认为光照误差。
-  await page.goto(pathToFileURL('index.html').href);await ready()
+  await page.goto(pathToFileURL('index.html').href+PLANAR);await ready()
   const clearings=await ev(()=>JSON.stringify([...startingSpots,islandStart]))
   const bounds=/const leftEdge=[^;]+;/
   assert(bounds.test(previous)&&bounds.test(current))

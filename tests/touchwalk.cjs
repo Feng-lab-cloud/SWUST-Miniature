@@ -2,6 +2,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
 ;(async()=>{
  const browser=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  const errors=[],issues=[]
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'})
   const page=await context.newPage(),label=process.argv[2]||'touchwalk'
@@ -40,7 +42,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
    }
    await page.setViewportSize({width:390,height:844});await wait(140)
   }
-  await page.goto(pathToFileURL(process.argv[3]||'index.html').href)
+  await page.goto(pathToFileURL(process.argv[3]||'index.html').href+PLANAR)
   await ready();await inspect('home')
   // #avatarLaunch 已被 body.ux-opt 隐藏，改走主导航「角色」（同一入口）。
   await ui.nav(page,'walk');await page.fill('#nick','小团子在校园漫游')

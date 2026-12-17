@@ -6,7 +6,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
   const page=await browser.newPage({viewport:{width:1380,height:865}})
   const ev=(fn,a)=>page.evaluate(fn,a),clk=id=>page.click('#'+id),ready=()=>page.waitForFunction(()=>activeLayer&&activeLayer.season===season&&!transit&&!activeLayer.mini&&canDraw(activeLayer))
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
-  await page.goto(pathToFileURL('index.html').href)
+  await page.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
   await ready()
   await clk('brand');await clk('seasonTour')
   await ready();await clk('routePause')

@@ -11,7 +11,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   p.setDefaultTimeout(21000)
   const ev=(fn,a)=>p.evaluate(fn,a),ready=()=>p.waitForFunction(()=>activeLayer&&!transit&&!dirty&&!activeLayer.mini&&canDraw(activeLayer)),tap=s=>p.locator(s).click(),type=s=>p.fill('#placeQuery',s)
   await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-  await p.goto(pathToFileURL('index.html').href);await ready()
+  await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0');await ready()
   const summary=await ev(()=>{
    createWalkMap()
    const samples=[],misses=[],spotErrors=[]

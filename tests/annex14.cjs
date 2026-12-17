@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const map=()=>p.waitForFunction(()=>!room.open&&!transit&&overview&&!busy&&!dirty&&activeLayer&&!activeLayer.mini&&canDraw(activeLayer))
    const near=i=>p.waitForFunction(i=>room.open&&!roomFrame&&studies[roomView.k][0]===i,i)
    await p.addInitScript(()=>localStorage.setItem('swust-ux-welcome-seen-v1','1'))
-   await p.goto(pathToFileURL('index.html').href)
+   await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
    await map()
    const fail=await ev(()=>{
     createWalkMap();indexBuildings()

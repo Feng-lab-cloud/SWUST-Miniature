@@ -11,7 +11,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
   await page.waitForTimeout(150)
   await page.screenshot({path:'work/tests/v6-'+name+'.png',clip:full?undefined:{x:332,y:213,width:616,height:385}})
  }
- await page.goto(pathToFileURL(process.argv[2]||'index.html').href)
+ await page.goto(pathToFileURL(process.argv[2]||'index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
  await ready()
  await ev(()=>{
   localStorage.setItem(walkStorage,JSON.stringify({look:{nick:'小杉',cut:1,hair:0,lockPx:0},point:[1186,866.5]}))

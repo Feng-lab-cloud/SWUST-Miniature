@@ -1,5 +1,7 @@
 // 用真实寻路、固定的绘制延迟和可控帧步长复现路线拐角，无需让用户的设备真的变慢。
 const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+// 无视角码启动默认是立体地形加全校斜视；本用例验证平面视图流程，统一从旧平面视角码进入。
+const PLANAR='#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0'
 ;(async()=>{
  const b=await chromium.launch({executablePath:require('../tools/browser.cjs'),headless:true})
  try{
@@ -7,7 +9,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    const p=await b.newPage({viewport:{width,height},offline:true,reducedMotion:'reduce',deviceScaleFactor:ratio,isMobile:ratio>1,hasTouch:ratio>1})
    p.setDefaultTimeout(70000)
    const errors=[];p.on('pageerror',e=>{errors.push(e.message)})
-   await p.goto(pathToFileURL('index.html').href)
+   await p.goto(pathToFileURL('index.html').href+PLANAR)
    await p.waitForFunction(()=>activeLayer&&!activeLayer.mini&&overview&&!busy&&!transit)
    const run=await p.evaluate(()=>{
     createWalkMap()

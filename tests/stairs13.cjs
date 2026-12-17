@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,260))})
  p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
- await p.goto(pathToFileURL('index.html').href)
+ await p.goto(pathToFileURL('index.html').href+'#1194,866,1.235&t=17.1833&s=0&w=0&d=1&l=0&o=0')
  const ready=()=>p.waitForFunction(()=>typeof activeLayer!=='undefined'&&activeLayer&&overview&&!activeLayer.mini&&canDraw(activeLayer)&&!transit&&!firstPaint&&!busy)
  await ready();await tap('#brand');await tap('#viewSteps')
  for(const [i,type] of [[93,'hill'],[94,'watersteps'],[15,'dance']]){
